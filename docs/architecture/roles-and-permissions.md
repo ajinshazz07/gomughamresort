@@ -1,0 +1,169 @@
+# KovalamResort — Roles and Permissions
+
+Addendum to `KovalamResort_Full_System_Design.pdf` (§10 Security, §14 "Need staff/front-desk roles?").
+Every migration in every phase must follow this file. If a table is not listed here, add it here before writing its migration.
+
+## 1. Principles
+
+1. **One role per user**, stored in `public.profiles.role` (`app_role` enum). Users can never write their own role.
+2. **Permissions, not role names, in code and policies.** RLS and server code check `has_permission('rates.manage')`, never `role = 'manager'`. Changing what a role can do means changing seed rows, not policies.
+3. **One source of truth:** the `public.role_permissions` table. TypeScript reads it through `get_my_permissions()`; it does not keep its own copy of the matrix.
+4. **Two layers, both required:** a server-side check in the route handler or server action, *and* RLS in Postgres.
+5. **Customers never write booking or payment tables directly.** Those writes go through `security definer` database functions called from server routes (Phase 4/5), or through the service-role client in webhooks.
+6. **The service-role key bypasses RLS** and is used only in server code for webhooks, the admin provisioning script, audit-log inserts and staff management.
+
+## 2. Roles
+
+| Role | Who | Login page | Lands on |
+|---|---|---|---|
+| `customer` | Guests who registered on the website | `/login` | `/my-bookings` |
+| `front_desk` | Reception staff: walk-ins, check-in/out, room assignment | `/admin/login` | `/admin/dashboard` |
+| `editor` | Marketing: website content, photos, offers, blog | `/admin/login` | `/admin/dashboard` |
+| `manager` | Resort manager: rooms, rates, inventory, refunds, reports | `/admin/login` | `/admin/dashboard` |
+| `admin` | Owner / technical admin: everything, plus staff, settings and OTA credentials | `/admin/login` | `/admin/dashboard` |
+
+- Every signup gets `customer`. Staff roles are given only by an `admin` (with `staff.manage`) or by `scripts/create-admin.ts`.
+- **Admin panel access** = any role other than `customer` (it has `dashboard.view`).
+- An admin cannot change their own role, and the last remaining `admin` cannot be demoted or deleted (enforced by a database trigger).
+- Deactivating staff: `profiles.is_active = false`. Inactive users have no permissions (`has_permission` returns false) and the admin layout signs them out.
+
+## 3. Permission catalogue and matrix
+
+✓ = granted. `customer` has no catalogue permissions; what a customer can see comes from ownership policies (§5).
+
+| Permission | Meaning | front_desk | editor | manager | admin |
+|---|---|:-:|:-:|:-:|:-:|
+| `dashboard.view` | Open the admin panel and dashboard | ✓ | ✓ | ✓ | ✓ |
+| `cms.view` | See draft and published pages and content | | ✓ | ✓ | ✓ |
+| `cms.edit` | Create/edit drafts of pages, sections, banners, facilities, offers, blogs, FAQs, testimonials | | ✓ | ✓ | ✓ |
+| `cms.publish` | Publish/unpublish content | | ✓ | ✓ | ✓ |
+| `media.manage` | Upload, replace, delete media | | ✓ | ✓ | ✓ |
+| `rooms.view` | See room types and physical rooms | ✓ | ✓ | ✓ | ✓ |
+| `rooms.manage` | Create/edit room types and physical rooms | | | ✓ | ✓ |
+| `rooms.status` | Set a physical room's status (clean / dirty / out of order) | ✓ | | ✓ | ✓ |
+| `rates.view` | See rate plans and daily rates | ✓ | | ✓ | ✓ |
+| `rates.manage` | Edit rate plans, daily rates, min stay, CTA, stop-sell | | | ✓ | ✓ |
+| `inventory.view` | See the inventory calendar | ✓ | | ✓ | ✓ |
+| `inventory.manage` | Change total rooms, out of order, manual adjustments | | | ✓ | ✓ |
+| `bookings.view` | See all bookings | ✓ | | ✓ | ✓ |
+| `bookings.create` | Create walk-in/phone bookings | ✓ | | ✓ | ✓ |
+| `bookings.update` | Edit guest details, assign rooms, check in/out | ✓ | | ✓ | ✓ |
+| `bookings.cancel` | Cancel a booking | | | ✓ | ✓ |
+| `guests.view` | See guest/customer details | ✓ | | ✓ | ✓ |
+| `guests.manage` | Edit guest details | ✓ | | ✓ | ✓ |
+| `payments.view` | See payments and refunds | ✓ | | ✓ | ✓ |
+| `refunds.create` | Start a refund | | | ✓ | ✓ |
+| `ota.view` | See OTA connections, mappings, events, sync logs | | | ✓ | ✓ |
+| `ota.sync` | Retry or trigger a sync manually | | | ✓ | ✓ |
+| `ota.manage` | Create/edit connections, credentials references, mappings | | | | ✓ |
+| `reports.view` | See revenue/occupancy reports | | | ✓ | ✓ |
+| `settings.view` | See site settings | | | ✓ | ✓ |
+| `settings.manage` | Change site settings (including sensitive ones) | | | | ✓ |
+| `staff.manage` | Create staff, change roles, deactivate | | | | ✓ |
+| `audit.view` | Read the admin audit log | | | ✓ | ✓ |
+
+## 4. Database objects (built in Phase 1, migration `20261212000001_foundation.sql`)
+
+```sql
+create type public.app_role as enum ('customer','front_desk','editor','manager','admin');
+
+-- profiles: role app_role not null default 'customer', is_active boolean not null default true
+
+create table public.permissions (
+  code text primary key,            -- e.g. 'rates.manage'
+  description text not null
+);
+
+create table public.role_permissions (
+  role public.app_role not null,
+  permission text not null references public.permissions(code) on delete cascade,
+  primary key (role, permission)
+);
+-- Both tables are seeded inside the migration (not seed.sql) from §3, so every environment matches.
+-- A new phase that adds permissions adds them in its own migration.
+```
+
+Functions (all `stable`, `security definer`, `set search_path = ''`, `execute` granted to `authenticated` only):
+
+| Function | Returns | Rule |
+|---|---|---|
+| `current_app_role()` | `app_role` or null | Role of `auth.uid()`; null when signed out |
+| `has_permission(p text)` | `boolean` | True when the caller's profile is active and `(role, p)` exists in `role_permissions` |
+| `is_admin_panel_user()` | `boolean` | `has_permission('dashboard.view')` |
+| `get_my_permissions()` | `text[]` | All permission codes for the caller; used by server code and to build the admin sidebar |
+
+Triggers:
+
+| Trigger | On | Rule |
+|---|---|---|
+| `on_auth_user_created` | `auth.users` insert | Inserts the profile with `role = 'customer'`; copies only `full_name` and `phone` from metadata |
+| `protect_profile_role` | `profiles` update of `role` or `is_active` | Allowed only for the service role or a caller with `staff.manage`; refuses a change to the caller's own row; refuses to demote/deactivate the last active `admin` |
+| `audit_role_change` | `profiles` update of `role` or `is_active` | Inserts `admin_audit_logs` (`action = 'staff.role_changed'` or `'staff.deactivated'`) with old and new values |
+
+Column grants on `profiles`: `revoke update on profiles from authenticated, anon; grant update (full_name, phone) on profiles to authenticated;`. Role changes from the admin panel go through a server action that checks `staff.manage` and uses the service-role client, so the trigger still runs.
+
+**Policy performance rule:** write permission checks in policies as `(select public.has_permission('x'))` so Postgres runs them once per query, not once per row.
+
+## 5. Table access matrix (RLS)
+
+Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the caller; `perm` = `has_permission('perm')`; **fn** = only through a `security definer` function; **svc** = service role only (no policy for users); — = no access.
+
+| Table | Phase | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|---|
+| `profiles` | 1 | own, or `guests.view` | — (trigger) | own (`full_name`, `phone` only); role/is_active via `staff.manage` + trigger | — (cascade from auth.users) |
+| `permissions`, `role_permissions` | 1 | `dashboard.view` | — (migrations) | — | — |
+| `resorts` | 1 | public | `settings.manage` | `settings.manage` | — |
+| `admin_audit_logs` | 1 | `audit.view` | svc / triggers | — | — |
+| `cms_pages`, `cms_sections` | 2 | public where page `status='published'`; all with `cms.view` | `cms.edit` | `cms.edit` (changing `status`/`published_at` needs `cms.publish`, enforced by trigger) | `cms.edit` on drafts; `cms.publish` on published |
+| `banners`, `facilities`, `offers`, `blogs`, `faqs`, `testimonials` | 2 | same as `cms_pages` | `cms.edit` | `cms.edit` / `cms.publish` (as above) | as above |
+| `media_library` | 2 | public | `media.manage` | `media.manage` | `media.manage` |
+| `site_settings` | 2 | public where `is_public`; all with `settings.view` | `settings.manage` | `settings.manage` | `settings.manage` |
+| `room_types` | 3 | public where `active`; all with `rooms.view` | `rooms.manage` | `rooms.manage` | — (set `active=false`) |
+| `rooms` | 3 | `rooms.view` | `rooms.manage` | `rooms.manage`; `status` column also `rooms.status` | — (set status `retired`) |
+| `rate_plans` | 3 | public where `active` (name, meal plan, policy); all with `rates.view` | `rates.manage` | `rates.manage` | — |
+| `daily_rates` | 3 | `rates.view` (public prices come from the availability function) | `rates.manage` | `rates.manage` | `rates.manage` |
+| `daily_inventory` | 3 | `inventory.view` | `inventory.manage` | `inventory.manage` | — |
+| `booking_sources` | 3 | `bookings.view` | svc (migration seed) | — | — |
+| `inventory_holds` | 4 | `bookings.view` | fn | fn | — (expire via fn) |
+| `bookings` | 4 | own (`customer_id = auth.uid()`), or `bookings.view` | fn (customer checkout, `bookings.create`), svc (OTA) | fn (status changes, `bookings.update`, `bookings.cancel`) | — |
+| `booking_nights`, `booking_guests`, `booking_rooms` | 4 | own via parent booking, or `bookings.view` | fn / svc | `bookings.update` (guests, room assignment) | — |
+| `payments` | 5 | own via booking, or `payments.view` | svc | svc | — |
+| `refunds` | 5 | own via payment, or `payments.view` | svc (server action checks `refunds.create`) | svc | — |
+| `ota_connections` | 6 | `ota.view` (column `secret_reference` revoked from `authenticated`) | `ota.manage` | `ota.manage` | `ota.manage` |
+| `ota_mappings` | 6 | `ota.view` | `ota.manage` | `ota.manage` | `ota.manage` |
+| `ota_events`, `ota_sync_logs` | 6 | `ota.view` | svc | svc (retry via server action with `ota.sync`) | — |
+
+Public pricing and availability: `public.search_availability(check_in date, check_out date, adults int, children int, rooms int)` (Phase 3) is `security definer` and executable by `anon`. It returns only room type IDs, names and calculated totals, never raw inventory or rate rows.
+
+## 6. Storage buckets
+
+| Bucket | Public read | Insert / update / delete |
+|---|---|---|
+| `media` (Phase 2) | yes | `has_permission('media.manage')` in `storage.objects` policies |
+
+No guest documents (IDs, passports) are stored in v1. If they are added later, they go in a private bucket readable only with `guests.view`, after the retention rules (§10 Privacy) are decided.
+
+## 7. API route access
+
+| Route | Check in the handler |
+|---|---|
+| `GET /api/availability` | public, rate-limited |
+| `POST /api/bookings/hold`, `POST /api/bookings` | signed-in user (any role), rate-limited |
+| `GET /api/bookings/[id]` | owner, or `bookings.view` |
+| `POST /api/payments/order`, `/verify` | owner of the booking |
+| `POST /api/payments/webhook`, `/api/ota/webhook/[provider]` | provider signature only (no user session) |
+| `POST/PATCH /api/admin/rooms` | `rooms.manage` |
+| `PATCH /api/admin/inventory` | `inventory.manage` |
+| `GET/POST/PATCH /api/admin/cms/pages` | `cms.view` / `cms.edit`; publishing needs `cms.publish` |
+| `POST /api/admin/ota/sync` | `ota.sync` |
+| `GET /api/admin/reports` | `reports.view` |
+
+Admin pages: each `src/app/admin/(panel)/<section>/page.tsx` calls `requirePermission('<section>.view')`. The sidebar shows only the sections the user can view.
+
+## 8. What gets audited
+
+Written to `admin_audit_logs` (by trigger or `logAdminAction`): staff created / role changed / deactivated, rate and inventory changes, booking create/cancel/check-in/check-out/room assignment by staff, refunds, CMS publish/unpublish, media delete, site settings changes, OTA connection and mapping changes, manual OTA syncs.
+
+## 9. Tests every phase must include
+
+For each new table, the pgTAP file for that phase checks: RLS is enabled; anon gets only the public rows listed in §5; a customer sees only their own rows; and for each permission in that table's row of §5, one role that has it succeeds and one role without it is refused.

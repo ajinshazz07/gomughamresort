@@ -1,0 +1,100 @@
+# KovalamResort Roadmap (Phases 0–7)
+
+**Spec:** `/Users/ajinsha/Downloads/KovalamResort_Full_System_Design.pdf` (8 pages; it starts mid-section 5 "CMS", sections 1–4 are not in the file)
+
+**Final architecture (from spec):** Next.js + React + TypeScript frontend. Next.js route handlers and server services + Supabase backend. PostgreSQL database. Supabase Auth with customer/admin roles and RLS. CMS from structured content tables + Supabase Storage. Booking engine with transactional inventory holds and server-side pricing. Razorpay with server-side verification. OTA through one channel manager behind an adapter.
+
+Each phase gets its **own detailed plan** in this folder, written when the phase before it is merged. Only Phase 1 is detailed now: `2026-12-12-kovalamresort-phase1-foundation.md`.
+
+**Roles and permissions:** `docs/architecture/roles-and-permissions.md` is part of the spec. Every migration follows its table access matrix (§5), and every phase adds its tables' rows there first.
+
+## How every phase is built (the build process)
+
+Each phase goes through the same eight steps. A phase is not started until the one before it passes its gate.
+
+1. **Inputs check.** Owner answers needed for this phase are in (see Phase 0). Anything missing is written as an assumption at the top of the phase plan.
+2. **Permissions first.** Add the phase's tables, permission codes and RLS rows to `roles-and-permissions.md` (§3, §5), and new audited actions (§8).
+3. **Detailed plan.** Write `docs/superpowers/plans/<date>-kovalamresort-phase<N>-<name>.md` with tasks, interfaces and tests. The user reviews it before coding.
+4. **Branch.** `git checkout -b phase-<N>-<name>` from `main`.
+5. **Database first.** Migration file(s) in `supabase/migrations/`, then pgTAP tests in `supabase/tests/database/` covering §9 of the permissions file, then `supabase db reset && npm run test:db`, then regenerate `src/types/database.ts`.
+6. **Services, then routes, then UI.** Business rules in `src/services/**` with Vitest tests; route handlers and server actions call services and check permissions; pages stay thin. Playwright tests for the user-facing flows.
+7. **Gate.** All of these pass from a clean reset: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db`, `npm run test:e2e`, `npm run build`, plus the phase's acceptance test below. One whole-branch code review.
+8. **Merge and deploy to staging.** Merge to `main`; `supabase db push` to the hosted (free) project; deploy; run the acceptance test on staging; update the project memory with what is done.
+
+## Environments
+
+| Environment | Database | Used for |
+|---|---|---|
+| Local | Supabase CLI in Docker (`npx supabase start`) | All development and tests |
+| Staging | Hosted Supabase **free** project | Checking each merged phase online; sandbox Razorpay and OTA keys |
+| Production | Hosted Supabase **Pro** project (backups, no pausing) + own email service (SMTP) | Real guests; created in Phase 7 |
+
+## Phase 0 — Confirm requirements (blocks Phases 3–6, not Phase 1)
+
+The resort owner signs off on these (spec §14):
+
+| Decision | Assumed until answered |
+|---|---|
+| Single resort or multiple properties | Single resort (spec's recommended first release); `resorts` table kept so multi-property is possible later |
+| Room count and categories | Unknown; seed data uses placeholders |
+| Pay full, deposit, or pay at property | Pay full online |
+| Cancellation and refund policy | Unknown; needed before Phase 4 |
+| Which OTA channels; existing channel manager | Unknown; needed before Phase 6 |
+| Staff / front-desk roles | Roles `customer`, `front_desk`, `editor`, `manager`, `admin` with the permission matrix in `docs/architecture/roles-and-permissions.md` (built in Phase 1) |
+| Tax, currency, pricing rules | INR, amounts in paise (integer), timezone Asia/Kolkata |
+
+**Acceptance:** owner signs off on scope and policies.
+
+## Phase 1 — Foundation (detailed plan written)
+
+Next.js app, design system (shadcn/ui), local + hosted Supabase, environments, migrations, customer login, admin login, role checks, RLS.
+Tables: `profiles`, `resorts`, `admin_audit_logs`.
+**Acceptance:** customer and admin login work; RLS blocks unauthorised access.
+
+## Phase 2 — Public CMS
+
+- Tables: `cms_pages`, `cms_sections`, `media_library`, `banners`, `facilities`, `offers`, `blogs`, `faqs`, `testimonials`, `site_settings`. Every content table has `status` (`draft|published`) + `published_at`.
+- Section types (no free page builder): `hero`, `text`, `image`, `room_cards`, `gallery`, `faq`, `cta`; `content_json` validated by a Zod schema per type.
+- Draft → preview → publish flow; public pages read only `status='published'`.
+- SEO fields per page: slug, title, meta description, canonical URL, OG image, index/no-index.
+- Storage bucket `media`; DB stores bucket/path/metadata.
+- Service: `src/services/cms/cms.service.ts`. API: `/api/admin/cms/pages` GET/POST/PATCH (admin + editor).
+- Website pages under `src/app/(website)/`.
+**Acceptance:** admin publishes a change and the website shows it without a code change; drafts never show publicly; media replace/remove doesn't break pages.
+
+## Phase 3 — PMS basics
+
+- Tables: `room_types`, `rooms`, `rate_plans`, `daily_rates` (`price_minor` integer, `min_stay`, `closed_to_arrival`, `stop_sell`), `daily_inventory` (`total_rooms`, `out_of_order`, `manual_adjustment`), `booking_sources`.
+- No stored "available_rooms" number: availability is calculated (spec §7 formula).
+- Services: `inventory.service.ts`, `pricing.service.ts`, `availability.service.ts`. API: `/api/admin/rooms` POST/PATCH, `/api/admin/inventory` PATCH, `/api/availability` GET.
+- Admin screens: rooms, rates, inventory calendar, guests. Audit log on every rate/inventory change.
+**Acceptance:** admin sets rates/closures and sees accurate availability across multi-night stays, closures and out-of-order rooms.
+
+## Phase 4 — Booking engine
+
+- Tables: `bookings`, `booking_rooms`, `booking_guests`, `booking_nights`, `inventory_holds`.
+- Statuses: `hold`, `pending_payment`, `confirmed`, `cancelled`, `failed`, `expired`, `checked_in`, `checked_out`.
+- Atomic Postgres function `create_inventory_hold(...)` with row locks on `daily_inventory`; nights are `check_in <= stay_date < check_out`. Scheduled job expires holds.
+- API: `/api/bookings/hold`, `/api/bookings` POST, `/api/bookings/[id]` GET. Customer `/my-bookings` lists own bookings.
+- `notification.service.ts`: confirmation email only after commit.
+**Acceptance:** a booking reduces inventory; expiry/cancel releases it; **two simultaneous requests cannot take the last room** (concurrency test required).
+
+## Phase 5 — Payments (Razorpay)
+
+- Tables: `payments`, `refunds`. Secret key server-only.
+- API: `/api/payments/order`, `/api/payments/verify`, `/api/payments/webhook` (signature, amount, currency, order↔booking checks; dedupe on event/payment ID).
+- Hold → confirmed exactly once; late payment on expired hold → manual-review/refund path.
+**Acceptance:** only a verified payment confirms an online booking; duplicate webhooks don't double-confirm.
+
+## Phase 6 — OTA integration
+
+- Tables: `ota_connections`, `ota_mappings`, `ota_events`, `ota_sync_logs`.
+- `src/services/ota/ota-adapter.interface.ts`, `channel-manager.adapter.ts`, `webhook-processor.service.ts`.
+- API: `/api/ota/webhook/[provider]`, `/api/admin/ota/sync`. Queue + retry; failures visible in admin.
+- No scraping or automated OTA logins; manual extranet workflow if no API access.
+**Acceptance:** reservation, modification, cancellation and inventory updates work in the provider sandbox.
+
+## Phase 7 — Production readiness
+
+Security review, concurrency tests, backups + tested restore, monitoring/error reporting, rate limits on login and booking endpoints, content, SEO, staging + production deploy, full spec §13 checklist.
+**Acceptance:** end-to-end test passes; restore and incident process documented.

@@ -1,0 +1,422 @@
+# KovalamResort Phase 1 — Foundation Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** A running Next.js app with Supabase where a customer can register, log in, reset their password and reach `/my-bookings`, and an admin (created only by script) can log in at `/admin/login` and reach `/admin/dashboard`, with RLS blocking everything else.
+
+**Architecture:** Next.js App Router (`src/`), with a Supabase browser client, a cookie-based server client (`@supabase/ssr`) and a server-only service-role client. A request proxy refreshes the session and sends signed-out users to the right login page. Role checks happen again in server layouts and server actions, and RLS enforces them in Postgres. Roles live in `profiles.role` and users can never write it.
+
+**Tech Stack:** Next.js (latest) + React + TypeScript, Tailwind, shadcn/ui, Supabase (Auth, Postgres, CLI for local), `@supabase/ssr`, Zod, React Hook Form, lucide-react, Vitest, Playwright, pgTAP (`supabase test db`).
+
+**Spec:** `/Users/ajinsha/Downloads/KovalamResort_Full_System_Design.pdf` (§10, §11, §12 Phase 1, §13) and `docs/architecture/roles-and-permissions.md` (§2–§5 for this phase). Roadmap: `docs/superpowers/plans/2026-12-12-kovalamresort-roadmap.md`.
+
+## Global Constraints
+
+- Project root: `/Users/ajinsha/vscode/kovalamresort`, created with `create-next-app --typescript --tailwind --eslint --app --src-dir --import-alias "@/*"`.
+- No public admin signup. Admin users are created only by `scripts/create-admin.ts`.
+- `SUPABASE_SERVICE_ROLE_KEY` and every other secret are never prefixed `NEXT_PUBLIC_` and are never imported by client code (`import 'server-only'`).
+- Server-side role checks **plus** RLS on every protected table.
+- All route and form input validated with Zod.
+- Timestamps `timestamptz` (UTC); resort timezone `Asia/Kolkata`; currency `INR`.
+- Schema changes only as files in `supabase/migrations/`, committed. `.env.local` is never committed.
+- Follow the current official Supabase Next.js SSR guide for the client and proxy code, not older auth-helpers examples.
+- Roles and permissions follow `docs/architecture/roles-and-permissions.md` exactly (roles `customer`, `front_desk`, `editor`, `manager`, `admin`; permission codes, matrix and table access from that file). Code and policies check permissions (`has_permission('x')`), never role names. The admin panel admits anyone with `dashboard.view`.
+
+## Review Focus
+
+1. **Self-assigned role at signup:** `signUp` with `options.data.role = 'admin'` still gives a `customer` profile. (Task 3 test)
+2. **Role change through the anon API:** a signed-in customer running `update profiles set role='admin'` on their own row is refused. (Task 3 test)
+3. **Customer credentials on the admin login form:** login is refused with "This account does not have admin access." and the session is signed out, not left logged in. (Task 7 e2e)
+4. **Open redirect through `next`:** `/login?next=//evil.example` or `https://evil.example` sends the user to `/` after login. (Task 4 unit test)
+5. **Last admin locks themselves out:** demoting or deactivating the only active `admin` is refused, and no admin can change their own role. (Task 3 test)
+6. **Customer going straight to `/admin/dashboard`:** a customer with a valid session is redirected to `/admin/login?error=forbidden`, even without the login page. (Task 7 e2e)
+
+---
+
+## File structure
+
+```
+kovalamresort/
+  .env.example                       # all var names, no values
+  supabase/
+    config.toml                      # from `supabase init`; local email confirmations off
+    migrations/20261212000001_foundation.sql   # roles, permissions, profiles, resorts, audit
+    seed.sql                         # one resort row
+    tests/database/foundation.test.sql
+  scripts/create-admin.ts
+  src/
+    proxy.ts                         # (middleware.ts on Next ≤15) session refresh + login redirects
+    lib/
+      env.ts                         # Zod-validated public + server env
+      supabase/client.ts             # browser client
+      supabase/server.ts             # cookie server client
+      supabase/admin.ts              # service-role client, server-only
+      supabase/proxy-session.ts      # updateSession() used by proxy
+      permissions/permissions.ts     # Permission type + pure helpers (no matrix copy)
+      validation/auth.ts             # Zod auth schemas
+      safe-redirect.ts               # sanitises ?next=
+    services/
+      auth/session.ts                # getCurrentUser, requireCustomer, requireAdminPanel, requirePermission
+      staff/staff.service.ts         # changeStaffRole, setStaffActive (staff.manage)
+      audit/audit.service.ts         # logAdminAction
+    types/database.ts                # generated by `supabase gen types`
+    app/
+      (website)/page.tsx             # placeholder home with Login link
+      (customer-auth)/login/{page.tsx,actions.ts}
+      (customer-auth)/register/{page.tsx,actions.ts}
+      (customer-auth)/forgot-password/{page.tsx,actions.ts}
+      (customer-auth)/reset-password/{page.tsx,actions.ts}
+      auth/callback/route.ts         # PKCE code exchange for email links
+      my-bookings/page.tsx           # guarded; empty state until Phase 4
+      admin/login/{page.tsx,actions.ts}
+      admin/(panel)/layout.tsx       # requireAdminPanel + sidebar
+      admin/(panel)/dashboard/page.tsx
+      actions/sign-out.ts            # shared sign-out server action
+    components/ui/                   # shadcn
+    components/admin/admin-sidebar.tsx
+  tests/
+    unit/*.test.ts                   # Vitest
+    e2e/*.spec.ts                    # Playwright
+```
+
+---
+
+### Task 1: Scaffold the app and tooling
+
+**Files:**
+- Create: the whole Next.js scaffold, `vitest.config.ts`, `playwright.config.ts`, `tests/unit/smoke.test.ts`, `components.json` (shadcn)
+- Modify: `package.json` scripts, `.gitignore`
+
+**Interfaces:**
+- Produces: npm scripts `dev`, `build`, `lint`, `typecheck` (`tsc --noEmit`), `test` (`vitest run`), `test:e2e` (`playwright test`), `test:db` (`supabase test db`).
+
+- [ ] **Step 1: Scaffold in the existing folder** (this `docs/` folder is allowed by create-next-app's empty-folder check)
+
+```bash
+cd /Users/ajinsha/vscode/kovalamresort
+npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm
+npx next --version   # note it: ≥16 → request file is src/proxy.ts exporting `proxy`; ≤15 → src/middleware.ts exporting `middleware`
+```
+
+- [ ] **Step 2: Install dependencies**
+
+```bash
+npm install @supabase/supabase-js @supabase/ssr zod react-hook-form @hookform/resolvers lucide-react server-only
+npm install -D vitest @vitejs/plugin-react vite-tsconfig-paths @playwright/test supabase tsx dotenv
+npx playwright install chromium
+npx shadcn@latest init        # defaults; then:
+npx shadcn@latest add button input label card form alert
+```
+
+- [ ] **Step 3: Write `tests/unit/smoke.test.ts`** with `expect(1 + 1).toBe(2)`, set up `vitest.config.ts` (tsconfig paths, `include: ['tests/unit/**/*.test.ts']`), and `playwright.config.ts` (`testDir: 'tests/e2e'`, `webServer: npm run dev` on `http://localhost:3000`).
+
+- [ ] **Step 4: Verify**
+
+Run: `npm run lint && npm run typecheck && npm test && npm run build`
+Expected: all pass; Vitest shows 1 passed.
+
+- [ ] **Step 5: Make sure `.gitignore` covers `.env*` except `.env.example`, `supabase/.temp`, `playwright-report`, `test-results`. Then init git and commit**
+
+```bash
+git init && git add -A && git commit -m "scaffold Next.js app with shadcn, Vitest and Playwright"
+git checkout -b phase-1-foundation
+```
+
+---
+
+### Task 2: Environment and Supabase clients
+
+**Files:**
+- Create: `.env.example`, `src/lib/env.ts`, `src/lib/supabase/{client,server,admin,proxy-session}.ts`, `supabase/config.toml` (via `npx supabase init`)
+- Test: `tests/unit/env.test.ts`
+
+**Interfaces:**
+- Produces:
+  - `parsePublicEnv(source: Record<string, string | undefined>): { NEXT_PUBLIC_SUPABASE_URL: string; NEXT_PUBLIC_SUPABASE_ANON_KEY: string; NEXT_PUBLIC_SITE_URL: string }`
+  - `parseServerEnv(source): { SUPABASE_SERVICE_ROLE_KEY: string }` (in `env.ts`, the server part behind `server-only`)
+  - `createClient()` in `supabase/client.ts` (browser), `async createClient()` in `supabase/server.ts` (uses `await cookies()`), `createAdminClient()` in `supabase/admin.ts` (service role, `persistSession: false`, starts with `import 'server-only'`)
+  - `updateSession(request: NextRequest): Promise<{ response: NextResponse; user: User | null }>` in `proxy-session.ts`
+
+- [ ] **Step 1: Write the failing tests** in `tests/unit/env.test.ts`
+
+```ts
+it('throws when NEXT_PUBLIC_SUPABASE_URL is missing', () => {
+  expect(() => parsePublicEnv({ NEXT_PUBLIC_SUPABASE_ANON_KEY: 'k', NEXT_PUBLIC_SITE_URL: 'http://localhost:3000' })).toThrow();
+});
+it('rejects a non-URL supabase url', () => {
+  expect(() => parsePublicEnv({ NEXT_PUBLIC_SUPABASE_URL: 'nope', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'k', NEXT_PUBLIC_SITE_URL: 'http://localhost:3000' })).toThrow();
+});
+it('never reads the service role key from a NEXT_PUBLIC_ name', () => {
+  expect(() => parseServerEnv({ NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY: 'x' })).toThrow();
+});
+```
+
+- [ ] **Step 2: Run** `npx vitest run tests/unit/env.test.ts` — Expected: FAIL (module not found).
+
+- [ ] **Step 3: Implement `env.ts` and the four client files.** Clients follow the current Supabase SSR guide (`createBrowserClient` / `createServerClient` with `getAll`/`setAll` cookie methods). `updateSession` must call `supabase.auth.getUser()` (not `getSession()`) and return the response that carries refreshed cookies.
+
+- [ ] **Step 4: Run** `npx vitest run tests/unit/env.test.ts` — Expected: 3 passed.
+
+- [ ] **Step 5: Start local Supabase and fill `.env.local`**
+
+```bash
+npx supabase init
+# in supabase/config.toml: [auth] site_url = "http://localhost:3000",
+#   additional_redirect_urls = ["http://localhost:3000/auth/callback"],
+#   [auth.email] enable_confirmations = false   (local only; hosted project keeps confirmations ON)
+npx supabase start            # needs Docker; prints API URL, anon key, service_role key
+```
+Put those three values plus `NEXT_PUBLIC_SITE_URL=http://localhost:3000` in `.env.local`, and the names with empty values in `.env.example`.
+
+- [ ] **Step 6: Commit** `git add -A && git commit -m "add env validation and Supabase clients"` (check that `.env.local` is not staged).
+
+---
+
+### Task 3: Foundation migration — roles, permissions and RLS
+
+**Files:**
+- Create: `supabase/migrations/20261212000001_foundation.sql`, `supabase/seed.sql`, `supabase/tests/database/foundation.test.sql`, `src/types/database.ts`
+
+**Interfaces:**
+- Produces (SQL):
+  - Everything in `roles-and-permissions.md` §4: `app_role` enum (`customer, front_desk, editor, manager, admin`), `permissions` and `role_permissions` tables seeded **in the migration** with every row of the §3 matrix, functions `current_app_role()`, `has_permission(p text)`, `is_admin_panel_user()`, `get_my_permissions() returns text[]`, triggers `on_auth_user_created`, `protect_profile_role`, `audit_role_change`
+  - `public.profiles (id uuid pk references auth.users on delete cascade, full_name text, phone text, role app_role not null default 'customer', is_active boolean not null default true, created_at timestamptz not null default now())`
+  - `public.resorts (id uuid pk default gen_random_uuid(), name text not null, slug text unique not null, address text, timezone text not null default 'Asia/Kolkata', currency char(3) not null default 'INR', phone text, email text, created_at timestamptz default now())`
+  - `public.admin_audit_logs (id bigint generated always as identity pk, actor_id uuid references profiles, action text not null, entity_type text not null, entity_id text, metadata jsonb not null default '{}', created_at timestamptz not null default now())`
+  - All functions: `stable` (trigger functions excepted), `security definer`, `set search_path = ''`; `revoke execute ... from public, anon`; `grant execute ... to authenticated`
+- Produces (TS): `Database` type in `src/types/database.ts`
+
+- [ ] **Step 1: Write the failing pgTAP tests** in `supabase/tests/database/foundation.test.sql`. Create users by inserting into `auth.users`, switch identity with `set local role authenticated; set local request.jwt.claims = '{"sub":"<uuid>"}'`. Assertions:
+  - `profiles`, `permissions`, `role_permissions`, `resorts` and `admin_audit_logs` have RLS enabled
+  - matrix seeded: `select count(*) from role_permissions where role='admin'` equals `select count(*) from permissions`; `customer` has 0 rows; spot checks from §3: `front_desk` has `bookings.update` but not `bookings.cancel`; `editor` has `cms.publish` but not `rates.view`; `manager` has `refunds.create` but not `staff.manage`
+  - a new auth user with `raw_user_meta_data = '{"role":"admin","full_name":"Eve"}'` gets profile role `customer` and full_name `Eve`
+  - customer A selects from `profiles` → only 1 row (their own)
+  - customer A `update profiles set full_name='A2' where id = A` → 1 row changed
+  - customer A `update profiles set role='admin' where id = A` → `throws_ok` (permission denied)
+  - customer A `update profiles set full_name='x' where id = B` → 0 rows changed
+  - customer A `select from admin_audit_logs` → 0 rows; `insert into admin_audit_logs` → throws
+  - anon `select from resorts` → 1 row (public info); anon `insert into resorts` → throws
+  - users created in setup with each staff role (role set as `postgres`, which counts as the service role for the trigger): `has_permission('dashboard.view')` true for all four, false for customer A and for anon
+  - `get_my_permissions()` for `editor` returns exactly the editor column of §3
+  - manager selects from `profiles` → all rows (`guests.view`); editor → only own row
+  - admin X sets customer A's role to `front_desk` → succeeds and inserts one `admin_audit_logs` row with `action='staff.role_changed'`
+  - manager sets A's role → throws (no `staff.manage`)
+  - admin X sets own role to `manager` → throws
+  - last-admin rule: create a second admin Y; X demotes Y to `manager` → succeeds. Now X is the only active admin: as the service role, demoting X → throws "last admin"; setting X `is_active=false` → throws "last admin"
+  - after `is_active=false` on the front_desk user, `has_permission('dashboard.view')` is false for them
+
+- [ ] **Step 2: Run** `npm run test:db` — Expected: FAIL (relation "profiles" does not exist).
+
+- [ ] **Step 3: Write the migration.** Policies:
+  - Exactly the Phase 1 rows of `roles-and-permissions.md` §5 (`profiles`, `permissions`/`role_permissions`, `resorts`, `admin_audit_logs`), with checks written as `(select public.has_permission('x'))`.
+  - `profiles` update of `role`/`is_active` by a staff manager: policy `using ((select public.has_permission('staff.manage')))` plus `grant update (role, is_active) on profiles to authenticated` — the `protect_profile_role` trigger is what stops customers, self-changes and the last-admin case, so it must check `has_permission('staff.manage')` itself, not rely on the grant.
+  - The service role is detected in the trigger with `auth.role() = 'service_role'` or `current_user in ('postgres','service_role')`.
+  - `seed.sql`: one resort `('Kovalam Resort','kovalam-resort','Kovalam, Thiruvananthapuram, Kerala')`.
+
+- [ ] **Step 4: Apply and test**
+
+Run: `npx supabase db reset && npm run test:db`
+Expected: every pgTAP assertion `ok`, `Result: PASS`.
+
+- [ ] **Step 5: Generate types** `npx supabase gen types typescript --local > src/types/database.ts`, type the three clients with `Database`, then `npm run typecheck` passes.
+
+- [ ] **Step 6: Commit** `git commit -am "add roles, permissions, profiles, resorts and audit log with RLS"` (add the new files first).
+
+---
+
+### Task 4: Permission helpers, safe redirects and the session service
+
+**Files:**
+- Create: `src/lib/permissions/permissions.ts`, `src/lib/safe-redirect.ts`, `src/services/auth/session.ts`, `src/services/staff/staff.service.ts`
+- Test: `tests/unit/permissions.test.ts`, `tests/unit/safe-redirect.test.ts`
+
+**Interfaces:**
+- Consumes: `createClient()` from `supabase/server.ts`; `AppRole` = `Database['public']['Enums']['app_role']`
+- Produces:
+  - `type Permission` — string-literal union of every code in `roles-and-permissions.md` §3 (names only, no role→permission mapping in TS)
+  - `hasPermission(perms: readonly string[], p: Permission): boolean`, `canAccessAdminPanel(perms: readonly string[]): boolean` (= has `dashboard.view`)
+  - `safeRedirectPath(next: string | null | undefined, fallback?: string): string` (default fallback `'/'`)
+  - `getCurrentUser(): Promise<{ id: string; email: string; role: AppRole; fullName: string | null; isActive: boolean; permissions: Permission[] } | null>` — `auth.getUser()`, the profile row, and `rpc('get_my_permissions')`; wrapped in React `cache()` so one request makes one lookup
+  - `requireCustomer(nextPath: string)` → redirects to `/login?next=<nextPath>` when signed out, else returns the user
+  - `requireAdminPanel()` → signed out: `redirect('/admin/login')`; no `dashboard.view` or inactive: `redirect('/admin/login?error=forbidden')`
+  - `requirePermission(p: Permission)` → like `requireAdminPanel`, then throws `ForbiddenError` (route handlers map it to 403) when `p` is missing; used by every admin page, action and route from Phase 2 on
+  - `changeStaffRole(targetId: string, role: AppRole)` and `setStaffActive(targetId: string, active: boolean)` in `staff.service.ts` — `requirePermission('staff.manage')`, refuse `targetId === current user`, then update through `createAdminClient()` (the DB trigger still enforces the last-admin rule and writes the audit row). No UI yet; the staff screen comes with Settings.
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+// permissions.test.ts
+expect(canAccessAdminPanel([])).toBe(false);
+expect(canAccessAdminPanel(['dashboard.view'])).toBe(true);
+expect(hasPermission(['cms.edit'], 'cms.publish')).toBe(false);
+expect(hasPermission(['cms.edit', 'cms.publish'], 'cms.publish')).toBe(true);
+
+// safe-redirect.test.ts
+expect(safeRedirectPath('/my-bookings')).toBe('/my-bookings');
+expect(safeRedirectPath('/my-bookings?x=1')).toBe('/my-bookings?x=1');
+expect(safeRedirectPath('//evil.example')).toBe('/');
+expect(safeRedirectPath('https://evil.example')).toBe('/');
+expect(safeRedirectPath('/\\evil.example')).toBe('/');
+expect(safeRedirectPath(undefined, '/admin/dashboard')).toBe('/admin/dashboard');
+```
+
+- [ ] **Step 2: Run** `npx vitest run tests/unit/permissions.test.ts tests/unit/safe-redirect.test.ts` — Expected: FAIL.
+
+- [ ] **Step 3: Implement.** `safeRedirectPath` accepts only values that start with a single `/` and contain no `\` or `//` at the start. `session.ts` starts with `import 'server-only'`.
+
+- [ ] **Step 4: Run the same command** — Expected: all pass.
+
+- [ ] **Step 5: Commit** `git add -A && git commit -m "add permission helpers, safe redirect, session and staff services"`
+
+---
+
+### Task 5: Request proxy and route guards
+
+**Files:**
+- Create: `src/proxy.ts` (or `src/middleware.ts`, see Task 1 Step 1), `src/app/my-bookings/page.tsx`, `src/app/(website)/page.tsx`
+- Test: `tests/e2e/guards.spec.ts`
+
+**Interfaces:**
+- Consumes: `updateSession` (Task 2), `requireCustomer` (Task 4)
+- Produces: guard rules later phases rely on:
+  - `/my-bookings/**` signed out → `/login?next=/my-bookings`
+  - `/admin/**` except `/admin/login` signed out → `/admin/login`
+  - matcher skips `_next/static`, `_next/image`, `favicon.ico`, image files, `/api/payments/webhook` and `/api/ota/webhook/*`
+
+The proxy checks only "is there a user"; role checks belong in layouts and actions (Task 7), because the proxy is not a security boundary on its own.
+
+- [ ] **Step 1: Write the failing e2e test**
+
+```ts
+test('signed-out visitor to /my-bookings goes to customer login', async ({ page }) => {
+  await page.goto('/my-bookings');
+  await expect(page).toHaveURL(/\/login\?next=%2Fmy-bookings/);
+});
+test('signed-out visitor to /admin/dashboard goes to admin login', async ({ page }) => {
+  await page.goto('/admin/dashboard');
+  await expect(page).toHaveURL(/\/admin\/login$/);
+});
+test('home page is public', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Login' })).toBeVisible();
+});
+```
+
+- [ ] **Step 2: Run** `npx playwright test tests/e2e/guards.spec.ts` — Expected: FAIL.
+
+- [ ] **Step 3: Implement** the proxy and the two pages. `/my-bookings` calls `requireCustomer('/my-bookings')` and shows "You have no bookings yet." (real list in Phase 4). The home page is a placeholder with the resort name and a `Login` link.
+
+- [ ] **Step 4: Run** the same command — Expected: 3 passed. The admin test passes before Task 7 builds the page, because the proxy redirects before routing.
+
+- [ ] **Step 5: Commit** `git add -A && git commit -m "add session proxy and route guards"`
+
+---
+
+### Task 6: Customer authentication
+
+**Files:**
+- Create: `src/lib/validation/auth.ts`, `src/app/(customer-auth)/{login,register,forgot-password,reset-password}/{page.tsx,actions.ts}`, `src/app/auth/callback/route.ts`, `src/app/actions/sign-out.ts`
+- Test: `tests/unit/auth-validation.test.ts`, `tests/e2e/customer-auth.spec.ts`
+
+**Interfaces:**
+- Consumes: `createClient()` (server), `safeRedirectPath`, `getCurrentUser`
+- Produces:
+  - `loginSchema = { email, password }`, `registerSchema = { fullName (2–100), email, phone (optional, E.164-ish, max 20), password (min 8, max 72), confirmPassword }` with a refine that sets the error on `confirmPassword` when they don't match, `forgotPasswordSchema = { email }`, `resetPasswordSchema = { password, confirmPassword }`
+  - Server actions return `type ActionResult = { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string[]> }`
+  - `signOut(redirectTo: '/' | '/admin/login')` in `actions/sign-out.ts`
+  - `/auth/callback?code=…&next=…` exchanges the code and redirects to `safeRedirectPath(next)`
+
+Behaviour:
+- Register calls `supabase.auth.signUp` with `options.data = { full_name, phone }` only (never role) and `emailRedirectTo = ${SITE_URL}/auth/callback`.
+- Wrong email or password → the one message "Incorrect email or password." (don't reveal which part was wrong).
+- Forgot password always shows "If an account exists for that email, we've sent a reset link." and uses `redirectTo = ${SITE_URL}/auth/callback?next=/reset-password`.
+- Forms use React Hook Form + `zodResolver` with the same schema; the server action validates again.
+
+- [ ] **Step 1: Write the failing unit tests**
+
+```ts
+expect(registerSchema.safeParse({ fullName: 'Asha', email: 'a@b.co', password: 'short', confirmPassword: 'short' }).success).toBe(false);
+const mismatch = registerSchema.safeParse({ fullName: 'Asha', email: 'a@b.co', password: 'longenough1', confirmPassword: 'different1' });
+expect(mismatch.success).toBe(false);
+expect(mismatch.error!.flatten().fieldErrors.confirmPassword).toBeDefined();
+expect(loginSchema.safeParse({ email: 'not-an-email', password: 'x' }).success).toBe(false);
+expect(registerSchema.safeParse({ fullName: 'Asha', email: 'a@b.co', password: 'longenough1', confirmPassword: 'longenough1' }).success).toBe(true);
+```
+
+- [ ] **Step 2: Write the failing e2e test** `customer-auth.spec.ts` using a unique email per run (`cust+${Date.now()}@example.test`):
+  - register → lands on `/my-bookings` showing "You have no bookings yet."
+  - sign out → `/`; visiting `/my-bookings` again redirects to login
+  - log in with a wrong password → "Incorrect email or password."
+  - log in from `/login?next=/my-bookings` → lands on `/my-bookings`
+  - log in from `/login?next=//evil.example` → lands on `/`
+
+- [ ] **Step 3: Run** `npx vitest run tests/unit/auth-validation.test.ts && npx playwright test tests/e2e/customer-auth.spec.ts` — Expected: FAIL.
+
+- [ ] **Step 4: Implement** the schemas, pages, actions, callback route and sign-out action.
+
+- [ ] **Step 5: Check password reset by hand against local Mailpit/Inbucket** (`http://127.0.0.1:54324`): request a reset, open the link, set a new password, log in with it. Expected: works and the old password is refused.
+
+- [ ] **Step 6: Run the Step 3 command again** — Expected: all pass.
+
+- [ ] **Step 7: Commit** `git add -A && git commit -m "add customer register, login, logout and password reset"`
+
+---
+
+### Task 7: Admin login, admin shell, provisioning script and audit log
+
+**Files:**
+- Create: `src/app/admin/login/{page.tsx,actions.ts}`, `src/app/admin/(panel)/layout.tsx`, `src/app/admin/(panel)/dashboard/page.tsx`, `src/components/admin/admin-sidebar.tsx`, `src/services/audit/audit.service.ts`, `scripts/create-admin.ts`
+- Test: `tests/e2e/admin-auth.spec.ts`, `tests/e2e/helpers/users.ts`
+
+**Interfaces:**
+- Consumes: `loginSchema`, `requireAdminPanel`, `canAccessAdminPanel`, `getCurrentUser`, `createAdminClient`, `signOut`
+- Produces:
+  - `logAdminAction(input: { actorId: string; action: string; entityType: string; entityId?: string; metadata?: Record<string, unknown> }): Promise<void>` — inserts with the service-role client; Phases 2–6 call it for every rate, inventory, booking, CMS-publish and staff change
+  - `npm run create-admin -- --email <e> --password <p> --name "<n>" [--role admin|manager|editor|front_desk]` — creates the auth user with `email_confirm: true`, then sets `profiles.role` with the service-role client, and logs `action='staff.created'`. It refuses to run if `NEXT_PUBLIC_SUPABASE_URL` is not localhost unless `--allow-remote` is passed.
+  - `tests/e2e/helpers/users.ts`: `createTestUser({ role }): Promise<{ email: string; password: string }>` using the service-role client
+
+Behaviour:
+- Admin login signs in, loads `getCurrentUser()`, and if `!canAccessAdminPanel(user.permissions)` or `!user.isActive` calls `auth.signOut()` and returns "This account does not have admin access."
+- `/admin/login?error=forbidden` shows the same message.
+- Layout `admin/(panel)/layout.tsx` calls `requireAdminPanel()` and renders the sidebar from spec §11: Dashboard, CMS, Rooms, Rates, Inventory, Bookings, Guests, Payments, OTA, Reports, Settings. Each item is shown only when the user has its view permission (`dashboard.view`, `cms.view`, `rooms.view`, `rates.view`, `inventory.view`, `bookings.view`, `guests.view`, `payments.view`, `ota.view`, `reports.view`, `settings.view`). Only Dashboard is live; the others show "Coming in a later phase" and are not links yet. The header shows the user's name, role and a Sign out button (`signOut('/admin/login')`).
+- Customer login (`/login`) works for admin-panel users too, but they land on `/` and are not sent to admin.
+
+- [ ] **Step 1: Write the failing e2e test** `admin-auth.spec.ts`:
+  - admin (from `createTestUser({ role: 'admin' })`) logs in at `/admin/login` → `/admin/dashboard` shows their name and role `admin`
+  - editor logs in → reaches `/admin/dashboard`; sidebar shows Dashboard, CMS and Rooms and does **not** show Rates, Bookings, Payments or Settings
+  - front_desk logs in → sidebar shows Bookings and Guests, not CMS or Reports
+  - a deactivated manager (`is_active=false`) at `/admin/login` → "This account does not have admin access."
+  - customer credentials at `/admin/login` → "This account does not have admin access."; afterwards visiting `/my-bookings` redirects to `/login` (proves the session was signed out)
+  - customer logged in through `/login`, then goes to `/admin/dashboard` → URL is `/admin/login?error=forbidden`
+  - admin signs out → `/admin/login`; `/admin/dashboard` redirects to `/admin/login`
+  - page source of `/admin/login` has no `service_role` and no `SUPABASE_SERVICE_ROLE_KEY` value
+
+- [ ] **Step 2: Run** `npx playwright test tests/e2e/admin-auth.spec.ts` — Expected: FAIL.
+
+- [ ] **Step 3: Implement** the files above. Add `"create-admin": "tsx --env-file=.env.local scripts/create-admin.ts"` to `package.json`.
+
+- [ ] **Step 4: Run** `npx playwright test tests/e2e/admin-auth.spec.ts` — Expected: all pass.
+
+- [ ] **Step 5: Check the script by hand:** `npm run create-admin -- --email owner@example.test --password 'ChangeMe123!' --name "Owner"`, log in at `/admin/login`, and check one `staff.created` row in `admin_audit_logs` (Supabase Studio at `http://127.0.0.1:54323`).
+
+- [ ] **Step 6: Commit** `git add -A && git commit -m "add admin login, admin shell, provisioning script and audit log"`
+
+---
+
+### Task 8: Phase 1 verification and README
+
+**Files:**
+- Create: `README.md` (replace the scaffold one)
+
+- [ ] **Step 1: Write README sections:** prerequisites (Node, Docker), `npx supabase start`, `.env.local` from `.env.example`, `npx supabase db reset`, `npm run create-admin`, `npm run dev`, the test commands, and "Hosted setup": create the Supabase project, link it, `supabase db push`, set Auth Site URL + redirect URL `<site>/auth/callback`, keep email confirmations ON, set env vars in the host, and never commit `.env.local`.
+
+- [ ] **Step 2: Run the full suite from clean**
+
+```bash
+npx supabase db reset && npm run lint && npm run typecheck && npm test && npm run test:db && npm run test:e2e && npm run build
+```
+Expected: everything passes. That covers the Phase 1 acceptance ("Customer and admin login work; RLS blocks unauthorised access") and the spec §13 items for login, logout, password reset and admin-route rejection.
+
+- [ ] **Step 3: Check that no client bundle has the service key:** `grep -r "SUPABASE_SERVICE_ROLE_KEY\|service_role" .next/static || echo clean` — Expected: `clean`.
+
+- [ ] **Step 4: Commit** `git add -A && git commit -m "document setup and verify Phase 1"`
