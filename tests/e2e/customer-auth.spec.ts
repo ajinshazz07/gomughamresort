@@ -1,0 +1,107 @@
+import { expect, test, type Page } from "@playwright/test";
+import { latestLinkFor } from "./helpers/mailpit";
+
+const password = "Kovalam-test-1";
+
+async function register(page: Page, email: string) {
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill("Test Guest");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+}
+
+async function login(page: Page, email: string, pwd: string, next?: string) {
+  await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(pwd);
+  await page.getByRole("button", { name: "Log in" }).click();
+}
+
+test("customer can register, sign out and log back in", async ({ page }) => {
+  const email = `cust+${Date.now()}@example.test`;
+
+  await register(page, email);
+  await expect(page).toHaveURL(/\/my-bookings$/);
+  await expect(page.getByText("You have no bookings yet.")).toBeVisible();
+  await expect(page.getByText("Signed in as Test Guest")).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/my-bookings");
+  await expect(page).toHaveURL(/\/login\?next=/);
+
+  await login(page, email, "wrong-password-1");
+  await expect(page.getByText("Incorrect email or password.")).toBeVisible();
+
+  await login(page, email, password, "/my-bookings");
+  await expect(page).toHaveURL(/\/my-bookings$/);
+});
+
+test("login ignores an off-site next parameter", async ({ page }) => {
+  const email = `cust+${Date.now()}-n@example.test`;
+  await register(page, email);
+  await page.getByRole("button", { name: "Sign out" }).click();
+
+  await login(page, email, password, "//evil.example");
+  await expect(page).toHaveURL("http://localhost:3000/my-bookings");
+});
+
+test("registering an email twice shows a clear error", async ({ page }) => {
+  const email = `cust+${Date.now()}-d@example.test`;
+  await register(page, email);
+  await page.getByRole("button", { name: "Sign out" }).click();
+
+  await register(page, email);
+  await expect(page.getByText("An account with this email already exists.")).toBeVisible();
+});
+
+test("register form shows field errors before submitting", async ({ page }) => {
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill("Test Guest");
+  await page.getByLabel("Email").fill("guest@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("longenough1");
+  await page.getByLabel("Confirm password").fill("different11");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Passwords do not match.")).toBeVisible();
+  await expect(page).toHaveURL(/\/register$/);
+});
+
+test("forgot password always shows the same message", async ({ page }) => {
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill(`nobody+${Date.now()}@example.test`);
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByText("If an account exists for that email, we've sent a reset link.")).toBeVisible();
+});
+
+test("password reset link lets the customer set a new password", async ({ page }) => {
+  const email = `cust+${Date.now()}-r@example.test`;
+  const newPassword = "Kovalam-new-2";
+  await register(page, email);
+  await page.getByRole("button", { name: "Sign out" }).click();
+
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByText("If an account exists for that email, we've sent a reset link.")).toBeVisible();
+
+  await page.goto(await latestLinkFor(email));
+  await expect(page).toHaveURL(/\/reset-password$/);
+  await page.getByLabel("New password", { exact: true }).fill(newPassword);
+  await page.getByLabel("Confirm new password").fill(newPassword);
+  await page.getByRole("button", { name: "Set new password" }).click();
+  await expect(page).toHaveURL(/\/my-bookings$/);
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await login(page, email, password);
+  await expect(page.getByText("Incorrect email or password.")).toBeVisible();
+  await login(page, email, newPassword);
+  await expect(page).toHaveURL(/\/my-bookings$/);
+});
+
+test("an invalid email link goes back to login with a message", async ({ page }) => {
+  await page.goto("/auth/callback?code=not-a-real-code");
+  await expect(page).toHaveURL(/\/login\?error=link$/);
+  await expect(page.getByText("That link is invalid or has expired. Please try again.")).toBeVisible();
+});

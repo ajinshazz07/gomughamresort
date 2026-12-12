@@ -1,0 +1,21 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { publicEnv } from "@/lib/env";
+import { forgotPasswordSchema, type ActionResult, type ForgotPasswordInput } from "@/lib/validation/auth";
+
+const SENT = "If an account exists for that email, we've sent a reset link.";
+
+export async function forgotPasswordAction(values: ForgotPasswordInput): Promise<ActionResult> {
+  const parsed = forgotPasswordSchema.safeParse(values);
+  if (!parsed.success) {
+    return { ok: false, error: "Check the highlighted fields.", fieldErrors: parsed.error.flatten().fieldErrors };
+  }
+
+  const supabase = await createClient();
+  // The result is ignored on purpose: the same message is shown whether or not the account exists.
+  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${publicEnv().NEXT_PUBLIC_SITE_URL}/auth/callback?next=/reset-password`,
+  });
+  return { ok: true, message: SENT };
+}

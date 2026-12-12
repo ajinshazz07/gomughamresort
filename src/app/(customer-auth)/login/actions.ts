@@ -1,0 +1,20 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { safeRedirectPath } from "@/lib/safe-redirect";
+import { loginSchema, type ActionResult, type LoginInput } from "@/lib/validation/auth";
+import { authErrorMessage } from "@/services/auth/auth-errors";
+
+export async function loginAction(values: LoginInput, next: string | null): Promise<ActionResult> {
+  const parsed = loginSchema.safeParse(values);
+  if (!parsed.success) {
+    return { ok: false, error: "Check the highlighted fields.", fieldErrors: parsed.error.flatten().fieldErrors };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) return { ok: false, error: authErrorMessage(error.code) };
+
+  redirect(safeRedirectPath(next, "/my-bookings"));
+}
