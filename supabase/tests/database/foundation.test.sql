@@ -5,6 +5,12 @@ create extension if not exists pgtap with schema extensions;
 select no_plan();
 
 -- ---------------------------------------------------------------- setup (as postgres)
+-- Isolate from admins already in the local database (dev accounts, e2e users).
+-- Everything here is rolled back at the end.
+alter table public.profiles disable trigger protect_profile_role;
+update public.profiles set is_active = false where role = 'admin';
+alter table public.profiles enable trigger protect_profile_role;
+
 insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
   ('00000000-0000-0000-0000-000000000000','11111111-1111-1111-1111-111111111111','authenticated','authenticated','a@test.local','{"full_name":"Asha"}',now(),now()),
   ('00000000-0000-0000-0000-000000000000','22222222-2222-2222-2222-222222222222','authenticated','authenticated','b@test.local','{"full_name":"Bindu"}',now(),now()),
