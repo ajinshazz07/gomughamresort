@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kovalam Resort
 
-## Getting Started
+Resort website and booking system: public site, customer accounts, and a staff admin panel.
+Next.js (App Router) + React + TypeScript, Supabase (Auth, Postgres, Storage), Tailwind + shadcn/ui.
 
-First, run the development server:
+- Design spec: `KovalamResort_Full_System_Design.pdf` (kept outside the repo)
+- Roles and permissions (part of the spec): `docs/architecture/roles-and-permissions.md`
+- Roadmap and build process: `docs/superpowers/plans/2026-12-12-kovalamresort-roadmap.md`
+
+## What works now (Phase 1)
+
+- Customers: register, log in, log out, reset password, `/my-bookings`.
+- Staff: log in at `/admin/login`, admin panel with a sidebar filtered by permission.
+- Roles `customer`, `front_desk`, `editor`, `manager`, `admin`, enforced by Postgres RLS and server-side checks.
+- No public admin signup: staff accounts come from `npm run create-admin`.
+
+## Prerequisites
+
+- Node.js 24+
+- Docker Desktop, running (the local Supabase stack runs in Docker)
+
+## Local setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start            # prints the local API URL and keys
+cp .env.example .env.local    # then fill in the values printed above
+npx supabase db reset         # applies migrations + supabase/seed.sql
+npm run create-admin -- --email you@example.com --password 'a-strong-password' --name "Your Name"
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Local tools: Supabase Studio http://127.0.0.1:54323, local email inbox (Mailpit) http://127.0.0.1:54324.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`create-admin` accepts `--role admin|manager|editor|front_desk` (default `admin`). It refuses to run against a
+non-local project unless `--allow-remote` is passed.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tests
 
-## Learn More
+| Command | What it checks |
+|---|---|
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:db` | Database tests (pgTAP): roles, permissions, RLS, triggers |
+| `npm run test:e2e` | Browser tests (Playwright) against the local stack |
+| `npm run build` | Production build |
 
-To learn more about Next.js, take a look at the following resources:
+Run everything from a clean database:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npx supabase db reset && npm run lint && npm run typecheck && npm test && npm run test:db && npm run test:e2e && npm run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+After changing the schema, regenerate types with `npm run gen:types`.
 
-## Deploy on Vercel
+## Database changes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Only through files in `supabase/migrations/`, committed to git. New tables must first be added to the
+access matrix in `docs/architecture/roles-and-permissions.md` (§5) and get pgTAP tests (§9).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Hosted setup (staging / production)
+
+1. Create a Supabase project (free plan is fine for staging; production needs Pro for backups).
+2. `npx supabase link --project-ref <ref>` then `npx supabase db push`.
+3. In Supabase Auth settings: Site URL = your site, add `<site>/auth/callback` to redirect URLs,
+   keep **email confirmations on**, and set up your own SMTP for real email volume.
+4. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` and
+   `SUPABASE_SERVICE_ROLE_KEY` in the hosting provider. Never prefix secrets with `NEXT_PUBLIC_`.
+5. Create the first admin: `npm run create-admin -- ... --allow-remote` with the hosted values in the environment.
+
+Never commit `.env.local`.
