@@ -67,9 +67,22 @@ select is((select count(*) from public.role_permissions)::int, 0, 'customer cann
 select is(public.has_permission('dashboard.view'), false, 'customer has no dashboard.view');
 select is(public.get_my_permissions(), '{}'::text[], 'customer permissions are empty');
 reset role;
+reset request.jwt.claims;
 
 select is((select full_name from public.profiles where id = '11111111-1111-1111-1111-111111111111'), 'A2', 'customer updated own full_name');
 select is((select full_name from public.profiles where id = '22222222-2222-2222-2222-222222222222'), 'Bindu', 'customer cannot update another profile');
+
+-- A future SECURITY DEFINER function (owned by postgres) must not let a signed-in user skip the role guard.
+reset role;
+reset request.jwt.claims;
+create function public.test_definer_set_role(target uuid, r public.app_role) returns void
+language sql security definer set search_path = '' as $$ update public.profiles set role = r where id = target $$;
+grant execute on function public.test_definer_set_role(uuid, public.app_role) to authenticated;
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
+select throws_ok($$ select public.test_definer_set_role('22222222-2222-2222-2222-222222222222', 'admin') $$, '42501', null, 'a definer function does not make a signed-in caller trusted');
+reset role;
+reset request.jwt.claims;
 
 -- ---------------------------------------------------------------- anon
 set local role anon;
@@ -79,6 +92,7 @@ select throws_ok($$ insert into public.resorts (name, slug) values ('x', 'x') $$
 select throws_ok($$ select count(*) from public.profiles $$, '42501', null, 'anon cannot read profiles');
 select throws_ok($$ select public.has_permission('dashboard.view') $$, '42501', null, 'anon cannot call has_permission');
 reset role;
+reset request.jwt.claims;
 
 -- ---------------------------------------------------------------- staff roles
 set local role authenticated;
@@ -91,11 +105,13 @@ select is(
   'editor permissions match the matrix');
 select is((select count(*) from public.profiles)::int, 1, 'editor sees only own profile');
 reset role;
+reset request.jwt.claims;
 
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"ffffffff-ffff-ffff-ffff-ffffffffffff","role":"authenticated"}';
 select is(public.has_permission('dashboard.view'), true, 'front_desk has dashboard.view');
 reset role;
+reset request.jwt.claims;
 
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}';
@@ -104,6 +120,7 @@ select is((select count(*) from public.profiles)::int, current_setting('test.pro
 update public.profiles set role = 'admin' where id = '22222222-2222-2222-2222-222222222222';
 select is((select count(*) from public.admin_audit_logs where entity_id = '22222222-2222-2222-2222-222222222222')::int, 0, 'manager''s refused role change wrote no audit row');
 reset role;
+reset request.jwt.claims;
 select is((select role::text from public.profiles where id = '22222222-2222-2222-2222-222222222222'), 'customer', 'manager cannot change roles');
 
 -- ---------------------------------------------------------------- admin X
@@ -114,6 +131,7 @@ select lives_ok($$ update public.profiles set role = 'front_desk' where id = '11
 select throws_ok($$ update public.profiles set role = 'manager' where id = '44444444-4444-4444-4444-444444444444' $$, '42501', null, 'admin cannot change own role');
 select is((select count(*) from public.admin_audit_logs where entity_id = '11111111-1111-1111-1111-111111111111' and action = 'staff.role_changed')::int, 1, 'role change is audited');
 reset role;
+reset request.jwt.claims;
 select is((select role::text from public.profiles where id = '11111111-1111-1111-1111-111111111111'), 'front_desk', 'role change applied');
 select is((select actor_id from public.admin_audit_logs where entity_id = '11111111-1111-1111-1111-111111111111'), '44444444-4444-4444-4444-444444444444'::uuid, 'audit row names the actor');
 
@@ -126,6 +144,7 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}';
 select lives_ok($$ update public.profiles set role = 'manager' where id = '55555555-5555-5555-5555-555555555555' $$, 'admin can demote another admin while one remains');
 reset role;
+reset request.jwt.claims;
 
 select throws_ok($$ update public.profiles set role = 'manager' where id = '44444444-4444-4444-4444-444444444444' $$, 'P0001', 'cannot remove the last active admin', 'last admin cannot be demoted, even by the service role');
 select throws_ok($$ update public.profiles set is_active = false where id = '44444444-4444-4444-4444-444444444444' $$, 'P0001', 'cannot remove the last active admin', 'last admin cannot be deactivated');
@@ -141,6 +160,7 @@ set local role service_role;
 select lives_ok($$ update public.profiles set role = 'manager' where id = '22222222-2222-2222-2222-222222222222' $$, 'service role can set a role');
 select throws_ok($$ update public.profiles set role = 'manager' where id = '44444444-4444-4444-4444-444444444444' $$, 'P0001', 'cannot remove the last active admin', 'service role is also bound by the last-admin rule');
 reset role;
+reset request.jwt.claims;
 select is((select role::text from public.profiles where id = '22222222-2222-2222-2222-222222222222'), 'manager', 'service role change applied');
 
 -- ---------------------------------------------------------------- deactivation
@@ -151,6 +171,7 @@ set local request.jwt.claims to '{"sub":"ffffffff-ffff-ffff-ffff-ffffffffffff","
 select is(public.has_permission('dashboard.view'), false, 'inactive staff have no permissions');
 select is(public.get_my_permissions(), '{}'::text[], 'inactive staff permission list is empty');
 reset role;
+reset request.jwt.claims;
 
 select * from finish();
 rollback;

@@ -25,7 +25,7 @@ Every migration in every phase must follow this file. If a table is not listed h
 - Every signup gets `customer`. Staff roles are given only by an `admin` (with `staff.manage`) or by `scripts/create-admin.ts`.
 - **Admin panel access** = any role other than `customer` (it has `dashboard.view`).
 - An admin cannot change their own role, and the last remaining `admin` cannot be demoted or deleted (enforced by a database trigger).
-- Deactivating staff: `profiles.is_active = false`. Inactive users have no permissions (`has_permission` returns false) and the admin layout signs them out.
+- Deactivating staff: `profiles.is_active = false`. Inactive users have no permissions (`has_permission` returns false) and the admin panel turns them away to `/admin/login?error=forbidden`.
 
 ## 3. Permission catalogue and matrix
 
@@ -97,10 +97,10 @@ Triggers:
 | Trigger | On | Rule |
 |---|---|---|
 | `on_auth_user_created` | `auth.users` insert | Inserts the profile with `role = 'customer'`; copies only `full_name` and `phone` from metadata |
-| `protect_profile_role` | `profiles` update of `role` or `is_active` | Allowed only for the service role or a caller with `staff.manage`; refuses a change to the caller's own row; refuses to demote/deactivate the last active `admin` |
+| `protect_profile_role` | `profiles` update of `role` or `is_active` | `SECURITY INVOKER`. Trusted only when no user is signed in (`auth.uid() is null`) and the caller is `postgres`/`service_role`; otherwise needs `staff.manage` and refuses a change to the caller's own row. Everyone, trusted or not, is refused when it would demote/deactivate the last active `admin` |
 | `audit_role_change` | `profiles` update of `role` or `is_active` | Inserts `admin_audit_logs` (`action = 'staff.role_changed'` or `'staff.deactivated'`) with old and new values |
 
-Column grants on `profiles`: `revoke update on profiles from authenticated, anon; grant update (full_name, phone) on profiles to authenticated;`. Role changes from the admin panel go through a server action that checks `staff.manage` and uses the service-role client, so the trigger still runs.
+Column grants on `profiles`: `revoke update on profiles from authenticated, anon; grant update (full_name, phone, role, is_active) on profiles to authenticated;`. The `role`/`is_active` columns are guarded by `protect_profile_role` (above), not by the grant. Role changes from the admin panel go through `src/services/staff/staff.service.ts`, which checks `staff.manage` and updates **with the signed-in admin's own client**, so RLS and the trigger apply and the audit row records the admin as the actor.
 
 **Policy performance rule:** write permission checks in policies as `(select public.has_permission('x'))` so Postgres runs them once per query, not once per row.
 
@@ -110,7 +110,7 @@ Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the calle
 
 | Table | Phase | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|---|
-| `profiles` | 1 | own, or `guests.view` | — (trigger) | own (`full_name`, `phone` only); role/is_active via `staff.manage` + trigger | — (cascade from auth.users) |
+| `profiles` | 1 | own, or `guests.view` | — (trigger) | own row (`full_name`, `phone`); `role`/`is_active` only with `staff.manage`, never on your own row, never removing the last admin (trigger) | — (cascade from auth.users) |
 | `permissions`, `role_permissions` | 1 | `dashboard.view` | — (migrations) | — | — |
 | `resorts` | 1 | public | `settings.manage` | `settings.manage` | — |
 | `admin_audit_logs` | 1 | `audit.view` | svc / triggers | — | — |

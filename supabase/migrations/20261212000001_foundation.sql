@@ -187,12 +187,14 @@ create trigger on_auth_user_created
 
 -- Guards role / is_active changes. SECURITY INVOKER on purpose: current_user is the real caller
 -- (postgres / service_role for trusted server code, authenticated for API users).
+-- Trusted only when no user is signed in: a SECURITY DEFINER function runs as postgres, but its
+-- signed-in caller still has auth.uid(), so it cannot bypass these checks.
 create function private.protect_profile_role()
 returns trigger
 language plpgsql set search_path = ''
 as $$
 declare
-  trusted boolean := current_user in ('postgres', 'service_role', 'supabase_admin');
+  trusted boolean := auth.uid() is null and current_user in ('postgres', 'service_role', 'supabase_admin');
 begin
   if new.role is not distinct from old.role and new.is_active is not distinct from old.is_active then
     return new;
