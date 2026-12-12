@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { hasPermission, type Permission } from "@/lib/permissions/permissions";
+
+/** Sections from the design spec §11. Only those built so far have an href. */
+const SECTIONS: { label: string; permission: Permission; href?: string }[] = [
+  { label: "Dashboard", permission: "dashboard.view", href: "/admin/dashboard" },
+  { label: "CMS", permission: "cms.view" },
+  { label: "Rooms", permission: "rooms.view" },
+  { label: "Rates", permission: "rates.view" },
+  { label: "Inventory", permission: "inventory.view" },
+  { label: "Bookings", permission: "bookings.view" },
+  { label: "Guests", permission: "guests.view" },
+  { label: "Payments", permission: "payments.view" },
+  { label: "OTA", permission: "ota.view" },
+  { label: "Reports", permission: "reports.view" },
+  { label: "Settings", permission: "settings.view" },
+];
+
+export function AdminSidebar({ permissions }: { permissions: readonly string[] }) {
+  const visible = SECTIONS.filter((s) => hasPermission(permissions, s.permission));
+  return (
+    <nav aria-label="Admin" className="grid gap-1 text-sm">
+      {visible.map((s) =>
+        s.href ? (
+          <Link key={s.label} href={s.href} className="rounded-md px-3 py-2 font-medium hover:bg-muted">
+            {s.label}
+          </Link>
+        ) : (
+          <div key={s.label} title="Coming in a later phase" className="flex items-center justify-between rounded-md px-3 py-2 text-muted-foreground">
+            <span>{s.label}</span>
+            <span className="text-xs">soon</span>
+          </div>
+        ),
+      )}
+    </nav>
+  );
+}

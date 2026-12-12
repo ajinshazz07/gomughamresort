@@ -158,9 +158,10 @@ language sql stable security definer set search_path = ''
 as $$
   select count(*)::int from public.profiles where role = 'admin' and is_active;
 $$;
-grant usage on schema private to authenticated;
+-- The role guard trigger runs as the caller (authenticated users, or service_role from server code).
+grant usage on schema private to authenticated, service_role;
 revoke execute on function private.active_admin_count() from public, anon;
-grant execute on function private.active_admin_count() to authenticated;
+grant execute on function private.active_admin_count() to authenticated, service_role;
 
 -- ============================================================ triggers (§4)
 

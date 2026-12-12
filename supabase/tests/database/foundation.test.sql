@@ -124,6 +124,19 @@ reset role;
 select throws_ok($$ update public.profiles set role = 'manager' where id = '44444444-4444-4444-4444-444444444444' $$, 'P0001', 'cannot remove the last active admin', 'last admin cannot be demoted, even by the service role');
 select throws_ok($$ update public.profiles set is_active = false where id = '44444444-4444-4444-4444-444444444444' $$, 'P0001', 'cannot remove the last active admin', 'last admin cannot be deactivated');
 
+-- ---------------------------------------------------------------- service role (server code, admin script)
+-- Checked as privileges: PL/pgSQL caches trigger plans per session, so a role switch mid-test
+-- would not re-check schema access the way a fresh API connection does.
+select ok(has_schema_privilege('service_role', 'private', 'usage'), 'service_role can use the private schema');
+select ok(has_function_privilege('service_role', 'private.active_admin_count()', 'execute'), 'service_role can run the last-admin check');
+select ok(has_function_privilege('authenticated', 'private.active_admin_count()', 'execute'), 'authenticated can run the last-admin check');
+select ok(not has_schema_privilege('anon', 'private', 'usage'), 'anon cannot use the private schema');
+set local role service_role;
+select lives_ok($$ update public.profiles set role = 'manager' where id = '22222222-2222-2222-2222-222222222222' $$, 'service role can set a role');
+select throws_ok($$ update public.profiles set role = 'manager' where id = '44444444-4444-4444-4444-444444444444' $$, 'P0001', 'cannot remove the last active admin', 'service role is also bound by the last-admin rule');
+reset role;
+select is((select role::text from public.profiles where id = '22222222-2222-2222-2222-222222222222'), 'manager', 'service role change applied');
+
 -- ---------------------------------------------------------------- deactivation
 update public.profiles set is_active = false where id = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
 select is((select count(*) from public.admin_audit_logs where entity_id = 'ffffffff-ffff-ffff-ffff-ffffffffffff' and action = 'staff.deactivated')::int, 1, 'deactivation is audited');

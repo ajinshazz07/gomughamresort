@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:db": "supabase test db",
-    "gen:types": "supabase gen types typescript > src/types/database.ts"
+    "gen:types": "supabase gen types typescript > src/types/database.ts",
+    "create-admin": "tsx --env-file=.env.local scripts/create-admin.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
