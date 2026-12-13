@@ -35,7 +35,7 @@ Every migration in every phase must follow this file. If a table is not listed h
 |---|---|:-:|:-:|:-:|:-:|
 | `dashboard.view` | Open the admin panel and dashboard | ✓ | ✓ | ✓ | ✓ |
 | `cms.view` | See draft and published pages and content | | ✓ | ✓ | ✓ |
-| `cms.edit` | Create/edit drafts of pages, sections, banners, facilities, offers, blogs, FAQs, testimonials | | ✓ | ✓ | ✓ |
+| `cms.edit` | Create/edit drafts of pages and sections, facilities (later: offers, blogs, testimonials) | | ✓ | ✓ | ✓ |
 | `cms.publish` | Publish/unpublish content | | ✓ | ✓ | ✓ |
 | `media.manage` | Upload, replace, delete media | | ✓ | ✓ | ✓ |
 | `rooms.view` | See room types and physical rooms | ✓ | ✓ | ✓ | ✓ |
@@ -114,10 +114,12 @@ Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the calle
 | `permissions`, `role_permissions` | 1 | `dashboard.view` | — (migrations) | — | — |
 | `resorts` | 1 | public | `settings.manage` | `settings.manage` | — |
 | `admin_audit_logs` | 1 | `audit.view` | svc / triggers | — | — |
-| `cms_pages`, `cms_sections` | 2 | public where page `status='published'`; all with `cms.view` | `cms.edit` | `cms.edit` (changing `status`/`published_at` needs `cms.publish`, enforced by trigger) | `cms.edit` on drafts; `cms.publish` on published |
-| `banners`, `facilities`, `offers`, `blogs`, `faqs`, `testimonials` | 2 | same as `cms_pages` | `cms.edit` | `cms.edit` / `cms.publish` (as above) | as above |
-| `media_library` | 2 | public | `media.manage` | `media.manage` | `media.manage` |
-| `site_settings` | 2 | public where `is_public`; all with `settings.view` | `settings.manage` | `settings.manage` | `settings.manage` |
+| `cms_pages` | 2 | **anon:** only rows with `status='published'`, and only the columns `slug`, `published_content`, `published_at` (column grant). **authenticated:** all rows and columns with `cms.view` | `cms.edit` | `cms.edit`; changing `status`, `published_content` or `published_at` also needs `cms.publish` (trigger `guard_cms_publish`) | `cms.publish` (and only when `status='draft'`) |
+| `cms_sections` (draft content) | 2 | `cms.view` (never public: the site reads `cms_pages.published_content`) | `cms.edit` | `cms.edit` | `cms.edit` |
+| `facilities` | 2 | public where `is_published`; all with `cms.view` | `cms.edit` | `cms.edit`; changing `is_published` needs `cms.publish` (trigger) | `cms.edit` |
+| `media_library` | 2 | public | `media.manage` | `media.manage` | `media.manage`, refused by the app while the item is used by a page, section, facility or setting |
+| `site_settings` | 2 | anon: rows where `is_public`; authenticated: all with `settings.view` | `settings.manage` | `settings.manage` | — (fixed set of keys, seeded by migration) |
+| `banners`, `offers`, `blogs`, `faqs`, `testimonials` | later | Not separate tables in v1. Banners are `hero` sections and FAQs are `faq` sections inside pages. Offers, blogs and testimonials come after launch, with the same pattern as `facilities` |  |  |  |
 | `room_types` | 3 | public where `active`; all with `rooms.view` | `rooms.manage` | `rooms.manage` | — (set `active=false`) |
 | `rooms` | 3 | `rooms.view` | `rooms.manage` | `rooms.manage`; `status` column also `rooms.status` | — (set status `retired`) |
 | `rate_plans` | 3 | public where `active` (name, meal plan, policy); all with `rates.view` | `rates.manage` | `rates.manage` | — |
@@ -139,7 +141,7 @@ Public pricing and availability: `public.search_availability(check_in date, chec
 
 | Bucket | Public read | Insert / update / delete |
 |---|---|---|
-| `media` (Phase 2) | yes | `has_permission('media.manage')` in `storage.objects` policies |
+| `media` (Phase 2) | yes (public bucket; images only: JPEG, PNG, WebP, AVIF, max 5 MB, enforced by bucket settings) | `has_permission('media.manage')` in `storage.objects` policies scoped to `bucket_id = 'media'` |
 
 No guest documents (IDs, passports) are stored in v1. If they are added later, they go in a private bucket readable only with `guests.view`, after the retention rules (§10 Privacy) are decided.
 
