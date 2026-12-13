@@ -51,7 +51,10 @@ Next.js app, design system (shadcn/ui), local + hosted Supabase, environments, m
 Tables: `profiles`, `resorts`, `admin_audit_logs`.
 **Acceptance:** customer and admin login work; RLS blocks unauthorised access.
 
-## Phase 2 — Public CMS
+## Phase 2 — Public CMS ✅ built 2026-12-13 (plan: `2026-12-13-kovalamresort-phase2-cms.md`)
+
+> **As built:** tables `cms_pages` (draft fields + frozen `published_content` snapshot), `cms_sections`, `media_library`, `facilities`, `site_settings`; bucket `media`. Section types `hero, text, image, gallery, faq, cta, facilities`. Banners are hero sections, FAQs are faq sections. **Moved:** `room_cards` section → Phase 3 (needs room types); `offers`, `blogs`, `testimonials` → after launch. Admin uses server actions, not `/api/admin/cms/*` routes. The original plan follows.
+
 
 - Tables: `cms_pages`, `cms_sections`, `media_library`, `banners`, `facilities`, `offers`, `blogs`, `faqs`, `testimonials`, `site_settings`. Every content table has `status` (`draft|published`) + `published_at`.
 - Section types (no free page builder): `hero`, `text`, `image`, `room_cards`, `gallery`, `faq`, `cta`; `content_json` validated by a Zod schema per type.

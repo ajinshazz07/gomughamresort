@@ -7,12 +7,21 @@ Next.js (App Router) + React + TypeScript, Supabase (Auth, Postgres, Storage), T
 - Roles and permissions (part of the spec): `docs/architecture/roles-and-permissions.md`
 - Roadmap and build process: `docs/superpowers/plans/2026-12-12-kovalamresort-roadmap.md`
 
-## What works now (Phase 1)
+## What works now (Phases 1–2)
 
 - Customers: register, log in, log out, reset password, `/my-bookings`.
 - Staff: log in at `/admin/login`, admin panel with a sidebar filtered by permission.
 - Roles `customer`, `front_desk`, `editor`, `manager`, `admin`, enforced by Postgres RLS and server-side checks.
 - No public admin signup: staff accounts come from `npm run create-admin`.
+- Public website built from the CMS: `/` is the page with the address `home`, other pages are at `/<address>`. Header menu, footer with contact details, SEO tags, `/sitemap.xml`, `/robots.txt`.
+- Admin → **CMS** (`/admin/cms`): pages made of blocks (hero, text, image, gallery, FAQ, call to action, facilities list), Preview, Publish and Unpublish; **Media** (upload, alt text, replace, delete only when unused); **Facilities**. Admin → **Settings**: contact details, check-in/out times, social links.
+- Drafts never show on the site: Publish saves a checked, frozen copy of the page and the site shows only that.
+
+### Publishing a page (local)
+
+1. `npx supabase db reset` loads demo pages: Home and About (published) and Contact (draft).
+2. Sign in at `/admin/login` as an editor, manager or admin, open **CMS**, pick a page.
+3. Edit blocks and **Save section**, use **Preview**, then **Publish**. The change is live at once.
 
 ## Prerequisites
 
