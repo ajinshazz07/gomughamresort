@@ -7,8 +7,8 @@ import { Label } from "@/components/ui/label";
 import { FormMessage } from "@/components/auth/form-message";
 import { uploadMediaAction } from "@/app/admin/(panel)/cms/media/actions";
 import { imageFormData } from "./image-dimensions";
+import { MAX_IMAGE_BYTES, TOO_BIG_MESSAGE } from "./upload-limits";
 
-const MAX_BYTES = 5 * 1024 * 1024;
 
 export function MediaUpload() {
   const formRef = useRef<HTMLFormElement>(null);
@@ -23,14 +23,18 @@ export function MediaUpload() {
     setError(null);
     setMessage(null);
     if (!(file instanceof File) || file.size === 0) return setError("Choose an image to upload.");
-    if (file.size > MAX_BYTES) return setError("Images must be 5 MB or smaller.");
+    if (file.size > MAX_IMAGE_BYTES) return setError(TOO_BIG_MESSAGE);
     startTransition(async () => {
-      const result = await uploadMediaAction(await imageFormData(file, { altText: String(data.get("altText") ?? "") }));
-      if (result.ok) {
-        formRef.current?.reset();
-        setMessage(result.message ?? null);
-      } else {
-        setError(result.error);
+      try {
+        const result = await uploadMediaAction(await imageFormData(file, { altText: String(data.get("altText") ?? "") }));
+        if (result.ok) {
+          formRef.current?.reset();
+          setMessage(result.message ?? null);
+        } else {
+          setError(result.error);
+        }
+      } catch {
+        setError("Something went wrong. Please try again.");
       }
     });
   }

@@ -50,6 +50,7 @@ set local request.jwt.claims to '{"role":"anon"}';
 select is((select count(*) from public.cms_pages where slug in ('pgtap-published','pgtap-draft'))::int, 1, 'anon sees only published pages');
 select is((select published_content->>'title' from public.cms_pages where slug = 'pgtap-published'), 'Published T', 'anon reads the published snapshot');
 select throws_ok($$ select title from public.cms_pages $$, '42501', null, 'anon cannot read draft columns');
+select throws_ok($$ select show_in_nav from public.cms_pages $$, '42501', null, 'anon reads menu settings only from the snapshot');
 select throws_ok($$ select * from public.cms_sections $$, '42501', null, 'anon cannot read draft sections');
 select is((select count(*) from public.facilities where id in ('f0000000-0000-0000-0000-000000000001','f0000000-0000-0000-0000-000000000002'))::int, 1, 'anon sees only published facilities');
 select is((select count(*) from public.media_library where id = 'd0000000-0000-0000-0000-000000000001')::int, 1, 'anon can read media metadata');

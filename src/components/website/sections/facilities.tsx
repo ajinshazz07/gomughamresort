@@ -1,3 +1,4 @@
+import { CmsImage } from "@/components/website/cms-image";
 import { FacilityGlyph } from "@/components/website/facility-glyph";
 import { getPublishedFacilities } from "@/services/cms/public-cms.service";
 import type { SectionProps } from "./types";
@@ -11,10 +12,17 @@ export async function FacilitiesSection({ content }: SectionProps<"facilities">)
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Facilities">
         {facilities.map((f) => {
           return (
-            <li key={f.id} className="rounded-xl border p-5">
+            <li key={f.id} className="overflow-hidden rounded-xl border">
+              {f.image ? (
+                <div className="relative aspect-[4/3] bg-muted">
+                  <CmsImage media={f.image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+                </div>
+              ) : null}
+              <div className="p-5">
               <FacilityGlyph name={f.icon} className="mb-3 size-6 text-primary" />
               <h3 className="font-medium">{f.name}</h3>
               {f.description ? <p className="mt-1 text-sm text-muted-foreground">{f.description}</p> : null}
+              </div>
             </li>
           );
         })}

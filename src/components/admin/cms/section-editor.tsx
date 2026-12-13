@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { SECTION_LABELS, sectionSchemas, type SectionType } from "@/lib/cms/sections";
 import { deleteSectionAction, moveSectionAction, updateSectionAction } from "@/app/admin/(panel)/cms/actions";
 import { MediaPicker, type MediaOption } from "./media-picker";
+import { useReportUnsaved } from "./unsaved-context";
 
 type Content = Record<string, unknown>;
 type FaqItem = { question: string; answer: string };
@@ -153,6 +154,9 @@ export function SectionEditor(props: {
   canEdit: boolean;
 }) {
   const [content, setContent] = useState<Content>(props.initialContent);
+  const [saved, setSaved] = useState<Content>(props.initialContent);
+  const dirty = JSON.stringify(content) !== JSON.stringify(saved);
+  useReportUnsaved(props.id, props.position, dirty);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -168,9 +172,13 @@ export function SectionEditor(props: {
     setFormError(null);
     setStatus(null);
     startTransition(async () => {
-      const result = await action();
-      if (result.ok) setStatus(result.message ?? null);
-      else setFormError(result.error ?? "Something went wrong.");
+      try {
+        const result = await action();
+        if (result.ok) setStatus(result.message ?? null);
+        else setFormError(result.error ?? "Something went wrong.");
+      } catch {
+        setFormError("Something went wrong. Please try again.");
+      }
     });
   }
 
@@ -187,7 +195,12 @@ export function SectionEditor(props: {
       return;
     }
     setErrors({});
-    run(() => updateSectionAction(props.id, content));
+    const submitted = content;
+    run(async () => {
+      const result = await updateSectionAction(props.id, submitted);
+      if (result.ok) setSaved(submitted);
+      return result;
+    });
   }
 
   const label = SECTION_LABELS[props.type];
@@ -197,6 +210,7 @@ export function SectionEditor(props: {
         <h3 id={headingId} className="font-semibold">
           Section {props.position}: {label}
         </h3>
+        {dirty ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">Unsaved changes</span> : null}
         {props.canEdit ? (
           <div className="flex gap-2">
             <Button type="button" variant="outline" size="sm" disabled={pending || props.position === 1} onClick={() => run(() => moveSectionAction(props.id, "up"))}>

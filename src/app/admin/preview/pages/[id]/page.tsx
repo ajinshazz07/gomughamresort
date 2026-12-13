@@ -22,6 +22,7 @@ async function Preview({ params }: { params: PageProps<"/admin/preview/pages/[id
     version: 1 as const,
     title: preview.title,
     seo: { title: preview.seoTitle, description: null, canonicalUrl: null, ogImageId: null, noIndex: true },
+    nav: { show: false, order: 0 },
   };
 
   return (

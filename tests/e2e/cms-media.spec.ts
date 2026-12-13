@@ -89,3 +89,22 @@ test("an editor can change alt text", async ({ page }) => {
   await expect(page.getByAltText(`New alt ${alt}`)).toBeVisible();
   expect((await getMediaRow(media.id))?.alt_text).toBe(`New alt ${alt}`);
 });
+
+test("a replacement file over 5 MB is refused with a clear message", async ({ page }, testInfo) => {
+  const alt = `Too big ${Date.now()}`;
+  const media = await createTestMedia(alt);
+  const big = testInfo.outputPath("big.jpg");
+  const { writeFileSync } = await import("node:fs");
+  const bytes = Buffer.alloc(8 * 1024 * 1024, 0);
+  bytes.set([0xff, 0xd8, 0xff, 0xe0]);
+  writeFileSync(big, bytes);
+
+  await page.goto("/admin/cms/media");
+  await itemFor(page, alt).getByLabel("Replace file").setInputFiles(big);
+  await expect(itemFor(page, alt).getByRole("alert")).toHaveText("Images must be 5 MB or smaller.");
+  expect((await getMediaRow(media.id))?.storage_path).toBe(media.storage_path);
+
+  await page.getByLabel("Image file").setInputFiles(big);
+  await page.getByRole("button", { name: "Upload" }).click();
+  await expect(page.locator("form").filter({ has: page.getByLabel("Image file") }).getByRole("alert")).toHaveText("Images must be 5 MB or smaller.");
+});

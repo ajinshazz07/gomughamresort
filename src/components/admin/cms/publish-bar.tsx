@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { publishPageAction, unpublishPageAction } from "@/app/admin/(panel)/cms/actions";
 import type { PageStatus } from "@/services/cms/pages.service";
+import { unsavedMessage, useUnsavedPositions } from "./unsaved-context";
 
 const formatter = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 
@@ -12,17 +13,28 @@ export function PublishBar({ pageId, status, publishedAt, canPublish }: { pageId
   const [error, setError] = useState<string | null>(null);
   const [sectionErrors, setSectionErrors] = useState<{ position: number; messages: string[] }[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  const unsavedPositions = useUnsavedPositions();
 
   function run(action: typeof publishPageAction, confirmText: string) {
+    if (action === publishPageAction && unsavedPositions.length) {
+      setMessage(null);
+      setSectionErrors([]);
+      setError(unsavedMessage(unsavedPositions));
+      return;
+    }
     if (!confirm(confirmText)) return;
     setError(null);
     setSectionErrors([]);
     setMessage(null);
     startTransition(async () => {
-      const result = await action(pageId);
-      if (result.ok) return setMessage(result.message ?? null);
-      setError(result.error);
-      if ("sectionErrors" in result) setSectionErrors(result.sectionErrors);
+      try {
+        const result = await action(pageId);
+        if (result.ok) return setMessage(result.message ?? null);
+        setError(result.error);
+        if ("sectionErrors" in result) setSectionErrors(result.sectionErrors);
+      } catch {
+        setError("Something went wrong. Please try again.");
+      }
     });
   }
 

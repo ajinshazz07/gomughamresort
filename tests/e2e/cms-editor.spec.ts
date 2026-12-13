@@ -195,3 +195,46 @@ test("unpublishing takes the page off the site", async ({ page }) => {
   await page.goto("/admin/cms");
   await expect(page.getByRole("row").filter({ hasText: "Unpublish me" }).first().getByText("Draft", { exact: true })).toBeVisible();
 });
+
+// ---------------------------------------------------------------- review fixes
+
+test("menu changes on a published page wait for Publish", async ({ page, browser }) => {
+  const slug = uniqueSlug("e2e-menu");
+  const title = `Menu ${slug}`;
+  const id = await publishTestPage({ slug, title, sections: [{ type: "text", content: { body: "x" } }] });
+  const header = async () => {
+    const v = await browser.newPage();
+    await v.goto("/");
+    const count = await v.getByRole("banner").getByRole("link", { name: title }).count();
+    await v.close();
+    return count;
+  };
+
+  await page.goto(`/admin/cms/pages/${id}`);
+  await page.getByLabel("Show in the site menu").check();
+  await page.getByRole("button", { name: "Save page settings" }).click();
+  await expect(page.getByText("Page settings saved.")).toBeVisible();
+
+  const { refreshPublicCms } = await import("./helpers/cms");
+  await refreshPublicCms(); // any other change that refreshes the public cache
+  expect(await header()).toBe(0);
+
+  await publish(page);
+  await expect(page.getByRole("status").filter({ hasText: "Published." })).toBeVisible();
+  expect(await header()).toBe(1);
+});
+
+test("Publish is held back while a section has unsaved edits", async ({ page }) => {
+  const ts = Date.now();
+  await createPage(page, `Unsaved ${ts}`);
+  await addSection(page, "Hero banner");
+  await section(page, 1).getByLabel("Heading").fill("Saved heading");
+  await section(page, 1).getByRole("button", { name: "Save section" }).click();
+  await expect(section(page, 1).getByText("Saved.")).toBeVisible();
+
+  await section(page, 1).getByLabel("Heading").fill("Typo fixed but not saved");
+  await expect(section(page, 1).getByText("Unsaved changes")).toBeVisible();
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Save" })).toHaveText("Save or undo the changes in section 1 before publishing.");
+  expect((await page.request.get(`/unsaved-${ts}`)).status()).toBe(404);
+});

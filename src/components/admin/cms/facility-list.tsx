@@ -23,8 +23,12 @@ function FacilityItem({ f, index, total, media, canEdit, canPublish }: { f: Admi
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>) =>
     startTransition(async () => {
       setError(null);
-      const r = await fn();
-      if (!r.ok) setError(r.error ?? "Something went wrong.");
+      try {
+        const r = await fn();
+        if (!r.ok) setError(r.error ?? "Something went wrong.");
+      } catch {
+        setError("Something went wrong. Please try again.");
+      }
     });
 
   return (

@@ -242,7 +242,7 @@ export type PublishFailure = { position: number; messages: string[] };
 async function loadForSnapshot(id: string) {
   const supabase = await createClient();
   const [{ data: page }, { data: sections, error }] = await Promise.all([
-    supabase.from("cms_pages").select("id, title, slug, seo_title, seo_description, canonical_url, og_image_id, no_index").eq("id", id).maybeSingle(),
+    supabase.from("cms_pages").select("id, title, slug, seo_title, seo_description, canonical_url, og_image_id, no_index, show_in_nav, nav_order").eq("id", id).maybeSingle(),
     supabase.from("cms_sections").select("id, section_type, content_json, sort_order").eq("page_id", id),
   ]);
   if (error) throw error;

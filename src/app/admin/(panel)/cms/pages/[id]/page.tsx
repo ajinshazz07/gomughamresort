@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PublishBar } from "@/components/admin/cms/publish-bar";
+import { UnsavedSectionsProvider } from "@/components/admin/cms/unsaved-context";
 import { PageSettingsForm } from "@/components/admin/cms/page-settings-form";
 import { SectionList } from "@/components/admin/cms/section-list";
 import { StatusBadge } from "@/components/admin/cms/status-badge";
@@ -14,7 +15,11 @@ export const metadata: Metadata = { title: "Edit page" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function Editor({ params }: { params: PageProps<"/admin/cms/pages/[id]">["params"] }) {
+async function Editor({
+  params,
+}: {
+  params: PageProps<"/admin/cms/pages/[id]">["params"];
+}) {
   const user = await requirePagePermission("cms.view");
   const { id } = await params;
   if (!UUID.test(id)) notFound();
@@ -23,37 +28,58 @@ async function Editor({ params }: { params: PageProps<"/admin/cms/pages/[id]">["
   const canEdit = hasPermission(user.permissions, "cms.edit");
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-semibold">{page.title}</h2>
-        <span className="text-sm text-muted-foreground">{page.slug === "home" ? "/" : `/${page.slug}`}</span>
-        <StatusBadge status={page.status} hasUnpublishedChanges={page.hasUnpublishedChanges} />
+    <UnsavedSectionsProvider>
+      <div className="grid gap-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-lg font-semibold">{page.title}</h2>
+          <span className="text-sm text-muted-foreground">
+            {page.slug === "home" ? "/" : `/${page.slug}`}
+          </span>
+          <StatusBadge
+            status={page.status}
+            hasUnpublishedChanges={page.hasUnpublishedChanges}
+          />
+        </div>
+        <PublishBar
+          pageId={page.id}
+          status={page.status}
+          publishedAt={page.publishedAt}
+          canPublish={hasPermission(user.permissions, "cms.publish")}
+        />
+        <PageSettingsForm
+          pageId={page.id}
+          canEdit={canEdit}
+          media={media}
+          defaults={{
+            title: page.title,
+            slug: page.slug,
+            seoTitle: page.seoTitle,
+            seoDescription: page.seoDescription,
+            canonicalUrl: page.canonicalUrl,
+            ogImageId: page.ogImageId,
+            noIndex: page.noIndex,
+            showInNav: page.showInNav,
+            navOrder: page.navOrder,
+          }}
+        />
+        <SectionList
+          pageId={page.id}
+          sections={page.sections}
+          media={media}
+          canEdit={canEdit}
+        />
       </div>
-      <PublishBar pageId={page.id} status={page.status} publishedAt={page.publishedAt} canPublish={hasPermission(user.permissions, "cms.publish")} />
-      <PageSettingsForm
-        pageId={page.id}
-        canEdit={canEdit}
-        media={media}
-        defaults={{
-          title: page.title,
-          slug: page.slug,
-          seoTitle: page.seoTitle,
-          seoDescription: page.seoDescription,
-          canonicalUrl: page.canonicalUrl,
-          ogImageId: page.ogImageId,
-          noIndex: page.noIndex,
-          showInNav: page.showInNav,
-          navOrder: page.navOrder,
-        }}
-      />
-      <SectionList pageId={page.id} sections={page.sections} media={media} canEdit={canEdit} />
-    </div>
+    </UnsavedSectionsProvider>
   );
 }
 
-export default function EditPagePage({ params }: PageProps<"/admin/cms/pages/[id]">) {
+export default function EditPagePage({
+  params,
+}: PageProps<"/admin/cms/pages/[id]">) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Loading page…</p>}>
+    <Suspense
+      fallback={<p className="text-sm text-muted-foreground">Loading page…</p>}
+    >
       <Editor params={params} />
     </Suspense>
   );

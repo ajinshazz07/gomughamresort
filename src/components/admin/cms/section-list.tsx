@@ -45,8 +45,12 @@ export function SectionList({ pageId, sections, media, canEdit }: { pageId: stri
             onClick={() =>
               startTransition(async () => {
                 setError(null);
-                const result = await addSectionAction(pageId, type);
-                if (!result.ok) setError(result.error);
+                try {
+                  const result = await addSectionAction(pageId, type);
+                  if (!result.ok) setError(result.error);
+                } catch {
+                  setError("Something went wrong. Please try again.");
+                }
               })
             }
           >

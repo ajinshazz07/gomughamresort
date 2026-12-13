@@ -27,6 +27,7 @@ on conflict (id) do nothing;
 update public.cms_pages set status = 'published', published_at = now(), published_content = jsonb_build_object(
   'version', 1, 'title', 'Home',
   'seo', jsonb_build_object('title', 'Home', 'description', 'Beachside stays in Kovalam, Kerala.', 'canonicalUrl', null, 'ogImageId', null, 'noIndex', false),
+  'nav', jsonb_build_object('show', false, 'order', 0),
   'sections', jsonb_build_array(
     jsonb_build_object('id', 'b1000000-0000-0000-0000-000000000001', 'type', 'hero', 'content', (select content_json from public.cms_sections where id = 'b1000000-0000-0000-0000-000000000001')),
     jsonb_build_object('id', 'b1000000-0000-0000-0000-000000000002', 'type', 'text', 'content', (select content_json from public.cms_sections where id = 'b1000000-0000-0000-0000-000000000002')),
@@ -36,6 +37,7 @@ where id = 'a1000000-0000-0000-0000-000000000001' and status = 'draft';
 update public.cms_pages set status = 'published', published_at = now(), published_content = jsonb_build_object(
   'version', 1, 'title', 'About',
   'seo', jsonb_build_object('title', 'About', 'description', 'Our story by the Arabian Sea.', 'canonicalUrl', null, 'ogImageId', null, 'noIndex', false),
+  'nav', jsonb_build_object('show', true, 'order', 1),
   'sections', jsonb_build_array(
     jsonb_build_object('id', 'b1000000-0000-0000-0000-000000000004', 'type', 'text', 'content', (select content_json from public.cms_sections where id = 'b1000000-0000-0000-0000-000000000004'))))
 where id = 'a1000000-0000-0000-0000-000000000002' and status = 'draft';

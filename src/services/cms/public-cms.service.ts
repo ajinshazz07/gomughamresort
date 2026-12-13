@@ -26,15 +26,12 @@ export async function getNavPages(): Promise<{ slug: string; title: string }[]> 
   "use cache";
   cacheTag("cms");
   cacheLife("days");
-  const { data } = await createPublicClient()
-    .from("cms_pages")
-    .select("slug, published_content, nav_order")
-    .eq("show_in_nav", true)
-    .order("nav_order")
-    .order("slug");
+  const { data } = await createPublicClient().from("cms_pages").select("slug, published_content");
   return (data ?? [])
-    .filter((p) => p.slug !== "home")
-    .map((p) => ({ slug: p.slug, title: (p.published_content as PublishedContent | null)?.title ?? p.slug }));
+    .map((p) => ({ slug: p.slug, content: p.published_content as PublishedContent | null }))
+    .filter((p) => p.slug !== "home" && p.content?.nav?.show)
+    .sort((a, b) => a.content!.nav.order - b.content!.nav.order || a.slug.localeCompare(b.slug))
+    .map((p) => ({ slug: p.slug, title: p.content!.title }));
 }
 
 export async function getPublishedSlugs(): Promise<{ slug: string; publishedAt: string; noIndex: boolean }[]> {

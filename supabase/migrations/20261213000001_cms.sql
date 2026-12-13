@@ -196,7 +196,8 @@ grant execute on function public.media_usage(uuid) to authenticated, service_rol
 revoke all on public.media_library, public.cms_pages, public.cms_sections, public.facilities, public.site_settings
   from anon, authenticated;
 
-grant select (slug, published_content, published_at, show_in_nav, nav_order) on public.cms_pages to anon;
+-- Anon reads only the frozen snapshot (menu settings included), never draft columns.
+grant select (slug, published_content, published_at) on public.cms_pages to anon;
 grant select, insert, update, delete on public.cms_pages to authenticated;
 grant select, insert, update, delete on public.cms_sections to authenticated;
 grant select on public.media_library to anon;

@@ -12,6 +12,8 @@ export type PublishedContent = {
     ogImageId: string | null;
     noIndex: boolean;
   };
+  /** Menu settings are frozen with the page, so they change only on Publish. */
+  nav: { show: boolean; order: number };
   sections: PublishedSection[];
 };
 
@@ -22,6 +24,8 @@ export type PageForPublish = {
   canonical_url: string | null;
   og_image_id: string | null;
   no_index: boolean;
+  show_in_nav?: boolean;
+  nav_order?: number;
 };
 
 export type SectionRow = { id: string; section_type: string; content_json: unknown; sort_order: number };
@@ -61,6 +65,7 @@ export function buildPublishedContent(
         ogImageId: page.og_image_id || null,
         noIndex: page.no_index,
       },
+      nav: { show: page.show_in_nav ?? false, order: page.nav_order ?? 0 },
       sections: published,
     },
   };

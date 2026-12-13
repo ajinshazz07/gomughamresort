@@ -43,3 +43,17 @@ describe("buildPublishedContent", () => {
     expect(r.ok && r.content.sections[0].content).toEqual({ body: "Hi" });
   });
 });
+
+describe("menu settings in the snapshot", () => {
+  it("freezes show-in-menu and menu position at publish time", () => {
+    const r = buildPublishedContent({ ...page, show_in_nav: true, nav_order: 3 }, [
+      { id: "a", section_type: "text", content_json: { body: "Hi" }, sort_order: 0 },
+    ]);
+    expect(r.ok && r.content.nav).toEqual({ show: true, order: 3 });
+  });
+
+  it("defaults to hidden from the menu", () => {
+    const r = buildPublishedContent(page, [{ id: "a", section_type: "text", content_json: { body: "Hi" }, sort_order: 0 }]);
+    expect(r.ok && r.content.nav).toEqual({ show: false, order: 0 });
+  });
+});

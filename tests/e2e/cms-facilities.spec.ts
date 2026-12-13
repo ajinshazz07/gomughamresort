@@ -66,3 +66,17 @@ test("an editor can edit and delete a facility", async ({ page }) => {
   await adminItem(page, `${name} and pool`).getByRole("button", { name: "Delete" }).click();
   await expect(adminItem(page, `${name} and pool`)).toHaveCount(0);
 });
+
+test("a facility's photo shows on the site", async ({ page }) => {
+  const { createTestMedia } = await import("./helpers/media");
+  const { serviceClient } = await import("./helpers/supabase-admin");
+  const { refreshPublicCms } = await import("./helpers/cms");
+  const alt = `Facility photo ${Date.now()}`;
+  const media = await createTestMedia(alt);
+  await serviceClient().from("facilities").insert({ name: `Photo facility ${Date.now()}`, icon: "waves", image_id: media.id, is_published: true });
+  const slug = uniqueSlug("e2e-fac-photo");
+  await publishTestPage({ slug, title: "Facility photo", sections: [{ type: "facilities", content: {} }] });
+  await refreshPublicCms();
+  await page.goto(`/${slug}`);
+  await expect(page.getByAltText(alt)).toBeVisible();
+});

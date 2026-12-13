@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { deleteMediaAction, replaceMediaAction, updateAltTextAction } from "@/app/admin/(panel)/cms/media/actions";
 import type { MediaListItem } from "@/services/cms/media.service";
 import { imageFormData } from "./image-dimensions";
+import { MAX_IMAGE_BYTES, TOO_BIG_MESSAGE } from "./upload-limits";
 
 function formatSize(bytes: number) {
   return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -23,9 +24,13 @@ function MediaCard({ item, canManage }: { item: MediaListItem; canManage: boolea
     setError(null);
     setStatus(null);
     startTransition(async () => {
-      const result = await action();
-      if (result.ok) setStatus(result.message ?? null);
-      else setError(result.error ?? "Something went wrong.");
+      try {
+        const result = await action();
+        if (result.ok) setStatus(result.message ?? null);
+        else setError(result.error ?? "Something went wrong.");
+      } catch {
+        setError("Something went wrong. Please try again.");
+      }
     });
   }
 
@@ -68,7 +73,10 @@ function MediaCard({ item, canManage }: { item: MediaListItem; canManage: boolea
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 e.target.value = "";
-                if (file) {
+                if (file && file.size > MAX_IMAGE_BYTES) {
+                  setStatus(null);
+                  setError(TOO_BIG_MESSAGE);
+                } else if (file) {
                   const form = await imageFormData(file);
                   run(() => replaceMediaAction(item.id, form));
                 }
