@@ -43,6 +43,98 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"cms_pages": {
+                  Row: {
+                    "canonical_url": string | null,"created_at": string,"created_by": string | null,"id": string,"nav_order": number,"no_index": boolean,"og_image_id": string | null,"published_at": string | null,"published_content": Json | null,"seo_description": string | null,"seo_title": string | null,"show_in_nav": boolean,"slug": string,"status": string,"title": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "canonical_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"nav_order"?: number,"no_index"?: boolean,"og_image_id"?: string | null,"published_at"?: string | null,"published_content"?: Json | null,"seo_description"?: string | null,"seo_title"?: string | null,"show_in_nav"?: boolean,"slug": string,"status"?: string,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "canonical_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"nav_order"?: number,"no_index"?: boolean,"og_image_id"?: string | null,"published_at"?: string | null,"published_content"?: Json | null,"seo_description"?: string | null,"seo_title"?: string | null,"show_in_nav"?: boolean,"slug"?: string,"status"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cms_pages_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cms_pages_og_image_id_fkey"
+      columns: ["og_image_id"]
+isOneToOne: false
+      referencedRelation: "media_library"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cms_pages_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cms_sections": {
+                  Row: {
+                    "content_json": NonNullable<Json>,"created_at": string,"id": string,"page_id": string,"section_type": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_json"?: NonNullable<Json>,"created_at"?: string,"id"?: string,"page_id": string,"section_type": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "content_json"?: NonNullable<Json>,"created_at"?: string,"id"?: string,"page_id"?: string,"section_type"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cms_sections_page_id_fkey"
+      columns: ["page_id"]
+isOneToOne: false
+      referencedRelation: "cms_pages"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"facilities": {
+                  Row: {
+                    "created_at": string,"description": string,"icon": string,"id": string,"image_id": string | null,"is_published": boolean,"name": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string,"icon"?: string,"id"?: string,"image_id"?: string | null,"is_published"?: boolean,"name": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"icon"?: string,"id"?: string,"image_id"?: string | null,"is_published"?: boolean,"name"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "facilities_image_id_fkey"
+      columns: ["image_id"]
+isOneToOne: false
+      referencedRelation: "media_library"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"media_library": {
+                  Row: {
+                    "alt_text": string,"created_at": string,"file_name": string,"height": number | null,"id": string,"mime_type": string,"size_bytes": number,"storage_bucket": string,"storage_path": string,"updated_at": string,"uploaded_by": string | null,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt_text"?: string,"created_at"?: string,"file_name": string,"height"?: number | null,"id"?: string,"mime_type": string,"size_bytes": number,"storage_bucket"?: string,"storage_path": string,"updated_at"?: string,"uploaded_by"?: string | null,"width"?: number | null
+                  }
+                  Update: {
+                    "alt_text"?: string,"created_at"?: string,"file_name"?: string,"height"?: number | null,"id"?: string,"mime_type"?: string,"size_bytes"?: number,"storage_bucket"?: string,"storage_path"?: string,"updated_at"?: string,"uploaded_by"?: string | null,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "media_library_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"permissions": {
                   Row: {
                     "code": string,"description": string
@@ -105,6 +197,26 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"site_settings": {
+                  Row: {
+                    "is_public": boolean,"setting_key": string,"setting_value": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "is_public"?: boolean,"setting_key": string,"setting_value"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "is_public"?: boolean,"setting_key"?: string,"setting_value"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -122,6 +234,11 @@ isOneToOne: false
                            },
 "is_admin_panel_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"media_usage":
+{ Args: { "p_media_id": string }; Returns: {
+              "kind": string,"label": string
+            }[]
                            }
           }
           Enums: {
