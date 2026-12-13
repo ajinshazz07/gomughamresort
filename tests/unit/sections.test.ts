@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { SECTION_TYPES, defaultSectionContent, parseSectionContent } from "@/lib/cms/sections";
+
+const id = "3f0c2b1e-8a4d-4c6b-9e2f-1a2b3c4d5e6f";
+
+describe("section schemas", () => {
+  it("covers the seven v1 section types", () => {
+    expect(SECTION_TYPES).toEqual(["hero", "text", "image", "gallery", "faq", "cta", "facilities"]);
+  });
+
+  it("accepts script text as plain text (the renderer escapes it)", () => {
+    expect(parseSectionContent("text", { body: "<script>alert(1)</script>" }).ok).toBe(true);
+  });
+
+  it("refuses unsafe button links", () => {
+    for (const href of ["javascript:alert(1)", "//evil.example", "http://plain.example", "data:text/html,x"]) {
+      expect(parseSectionContent("cta", { heading: "Book", buttonLabel: "Go", buttonHref: href }).ok).toBe(false);
+    }
+  });
+
+  it("accepts same-site paths and https, mailto and tel links", () => {
+    for (const href of ["/contact", "https://wa.me/919847012345", "mailto:stay@example.com", "tel:+919847012345"]) {
+      expect(parseSectionContent("cta", { heading: "Book", buttonLabel: "Go", buttonHref: href }).ok).toBe(true);
+    }
+  });
+
+  it("needs both or neither of the hero button label and link", () => {
+    expect(parseSectionContent("hero", { heading: "Hi", ctaLabel: "Book" }).ok).toBe(false);
+    expect(parseSectionContent("hero", { heading: "Hi", ctaLabel: "Book", ctaHref: "/book" }).ok).toBe(true);
+    expect(parseSectionContent("hero", { heading: "Hi" }).ok).toBe(true);
+  });
+
+  it("needs at least one gallery image and valid image ids", () => {
+    expect(parseSectionContent("gallery", { imageIds: [] }).ok).toBe(false);
+    expect(parseSectionContent("gallery", { imageIds: ["not-a-uuid"] }).ok).toBe(false);
+    expect(parseSectionContent("gallery", { imageIds: [id] }).ok).toBe(true);
+  });
+
+  it("validates FAQ items", () => {
+    expect(parseSectionContent("faq", { items: [{ question: "Pets?", answer: "Yes" }] }).ok).toBe(true);
+    expect(parseSectionContent("faq", { items: [{ question: "", answer: "Yes" }] }).ok).toBe(false);
+  });
+
+  it("returns readable error messages", () => {
+    const r = parseSectionContent("cta", { heading: "Book", buttonLabel: "Go", buttonHref: "javascript:x" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.join(" ")).toContain("Use a page path like /contact, or an https://, mailto: or tel: link.");
+  });
+
+  it("has a default for every type", () => {
+    for (const t of SECTION_TYPES) expect(defaultSectionContent(t)).toBeTypeOf("object");
+  });
+});
