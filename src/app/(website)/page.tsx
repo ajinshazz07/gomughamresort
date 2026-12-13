@@ -1,19 +1,31 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { SectionRenderer } from "@/components/website/sections/section-renderer";
+import { metadataFor } from "@/services/cms/page-metadata";
+import { getPublicSettings, getPublishedPage } from "@/services/cms/public-cms.service";
 
-export default function HomePage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPage("home");
+  if (page) return metadataFor(page, "/");
+  return {};
+}
+
+export default async function HomePage() {
+  const page = await getPublishedPage("home");
+  if (page) return <SectionRenderer content={page} />;
+
+  // Shown until an editor publishes a page with the address "home".
+  const settings = await getPublicSettings();
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-6 px-6 text-center">
-      <h1 className="text-4xl font-semibold tracking-tight">Kovalam Resort</h1>
-      <p className="text-muted-foreground">Beachside stays in Kovalam, Kerala. Online booking is coming soon.</p>
+    <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 py-24 text-center">
+      <h1 className="text-4xl font-semibold tracking-tight">{settings.resort_name || "Kovalam Resort"}</h1>
+      <p className="text-muted-foreground">{settings.tagline || "Beachside stays in Kovalam, Kerala. Online booking is coming soon."}</p>
       <div className="flex gap-3">
-        <Link href="/login" className={buttonVariants({ size: "lg" })}>
-          Login
-        </Link>
-        <Link href="/register" className={buttonVariants({ size: "lg", variant: "outline" })}>
+        <Link href="/register" className={buttonVariants({ size: "lg" })}>
           Create account
         </Link>
       </div>
-    </main>
+    </section>
   );
 }

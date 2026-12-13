@@ -2,3 +2,40 @@
 insert into public.resorts (name, slug, address)
 values ('Kovalam Resort', 'kovalam-resort', 'Kovalam, Thiruvananthapuram, Kerala')
 on conflict (slug) do nothing;
+
+-- Demo CMS pages (local only). Published pages carry a snapshot matching their sections,
+-- as the Publish button would build it.
+insert into public.cms_pages (id, title, slug, seo_description, show_in_nav, nav_order) values
+  ('a1000000-0000-0000-0000-000000000001', 'Home', 'home', 'Beachside stays in Kovalam, Kerala.', false, 0),
+  ('a1000000-0000-0000-0000-000000000002', 'About', 'about', 'Our story by the Arabian Sea.', true, 1),
+  ('a1000000-0000-0000-0000-000000000003', 'Contact', 'contact', null, true, 2)
+on conflict (slug) do nothing;
+
+insert into public.cms_sections (id, page_id, section_type, content_json, sort_order) values
+  ('b1000000-0000-0000-0000-000000000001', 'a1000000-0000-0000-0000-000000000001', 'hero',
+   '{"heading":"Wake up to the Arabian Sea","subheading":"A quiet beachside resort in Kovalam, Kerala.","ctaLabel":"About us","ctaHref":"/about"}', 0),
+  ('b1000000-0000-0000-0000-000000000002', 'a1000000-0000-0000-0000-000000000001', 'text',
+   '{"heading":"Stay with us","body":"Sea-view rooms, Kerala breakfast and the lighthouse beach a short walk away.\n\nOnline booking is coming soon."}', 1),
+  ('b1000000-0000-0000-0000-000000000003', 'a1000000-0000-0000-0000-000000000001', 'cta',
+   '{"heading":"Planning a trip?","body":"Ask us about dates and rooms.","buttonLabel":"Contact us","buttonHref":"/contact"}', 2),
+  ('b1000000-0000-0000-0000-000000000004', 'a1000000-0000-0000-0000-000000000002', 'text',
+   '{"heading":"About Kovalam Resort","body":"A family-run resort on the Kovalam coast."}', 0),
+  ('b1000000-0000-0000-0000-000000000005', 'a1000000-0000-0000-0000-000000000003', 'text',
+   '{"heading":"Contact","body":"Draft: contact details go here."}', 0)
+on conflict (id) do nothing;
+
+update public.cms_pages set status = 'published', published_at = now(), published_content = jsonb_build_object(
+  'version', 1, 'title', 'Home',
+  'seo', jsonb_build_object('title', 'Home', 'description', 'Beachside stays in Kovalam, Kerala.', 'canonicalUrl', null, 'ogImageId', null, 'noIndex', false),
+  'sections', jsonb_build_array(
+    jsonb_build_object('id', 'b1000000-0000-0000-0000-000000000001', 'type', 'hero', 'content', (select content_json from public.cms_sections where id = 'b1000000-0000-0000-0000-000000000001')),
+    jsonb_build_object('id', 'b1000000-0000-0000-0000-000000000002', 'type', 'text', 'content', (select content_json from public.cms_sections where id = 'b1000000-0000-0000-0000-000000000002')),
+    jsonb_build_object('id', 'b1000000-0000-0000-0000-000000000003', 'type', 'cta', 'content', (select content_json from public.cms_sections where id = 'b1000000-0000-0000-0000-000000000003'))))
+where id = 'a1000000-0000-0000-0000-000000000001' and status = 'draft';
+
+update public.cms_pages set status = 'published', published_at = now(), published_content = jsonb_build_object(
+  'version', 1, 'title', 'About',
+  'seo', jsonb_build_object('title', 'About', 'description', 'Our story by the Arabian Sea.', 'canonicalUrl', null, 'ogImageId', null, 'noIndex', false),
+  'sections', jsonb_build_array(
+    jsonb_build_object('id', 'b1000000-0000-0000-0000-000000000004', 'type', 'text', 'content', (select content_json from public.cms_sections where id = 'b1000000-0000-0000-0000-000000000004'))))
+where id = 'a1000000-0000-0000-0000-000000000002' and status = 'draft';
