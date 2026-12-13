@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PublishBar } from "@/components/admin/cms/publish-bar";
 import { PageSettingsForm } from "@/components/admin/cms/page-settings-form";
 import { SectionList } from "@/components/admin/cms/section-list";
 import { StatusBadge } from "@/components/admin/cms/status-badge";
@@ -28,6 +29,7 @@ async function Editor({ params }: { params: PageProps<"/admin/cms/pages/[id]">["
         <span className="text-sm text-muted-foreground">{page.slug === "home" ? "/" : `/${page.slug}`}</span>
         <StatusBadge status={page.status} hasUnpublishedChanges={page.hasUnpublishedChanges} />
       </div>
+      <PublishBar pageId={page.id} status={page.status} publishedAt={page.publishedAt} canPublish={hasPermission(user.permissions, "cms.publish")} />
       <PageSettingsForm
         pageId={page.id}
         canEdit={canEdit}

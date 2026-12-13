@@ -109,3 +109,89 @@ test("page SEO settings are saved", async ({ page }) => {
   await expect(page.getByLabel("SEO title")).toHaveValue("Ayurveda at Kovalam");
   await expect(page.getByLabel("Hide from search engines")).toBeChecked();
 });
+
+// ---------------------------------------------------------------- publishing (Task 6)
+
+async function pageIdFromUrl(page: Page) {
+  return page.url().split("/").pop()!;
+}
+
+async function publish(page: Page) {
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+}
+
+test("acceptance: an edit reaches the site only after Publish", async ({ page, browser }) => {
+  const ts = Date.now();
+  await createPage(page, `Yoga ${ts}`);
+  const id = await pageIdFromUrl(page);
+  await addSection(page, "Hero banner");
+  await section(page, 1).getByLabel("Heading").fill("Sunrise yoga");
+  await section(page, 1).getByRole("button", { name: "Save section" }).click();
+  await expect(section(page, 1).getByText("Saved.")).toBeVisible();
+
+  await publish(page);
+  await expect(page.getByRole("status").filter({ hasText: "Published." })).toBeVisible();
+
+  const visitor = await browser.newPage();
+  await visitor.goto(`/yoga-${ts}`);
+  await expect(visitor.getByRole("heading", { name: "Sunrise yoga" })).toBeVisible();
+
+  // Review Focus #1: a saved draft does not change the live page
+  await section(page, 1).getByLabel("Heading").fill("Sunset yoga");
+  await section(page, 1).getByRole("button", { name: "Save section" }).click();
+  await expect(section(page, 1).getByText("Saved.")).toBeVisible();
+  await expect(page.getByText("Published · unpublished changes")).toBeVisible();
+
+  await visitor.reload();
+  await expect(visitor.getByRole("heading", { name: "Sunrise yoga" })).toBeVisible();
+  await expect(visitor.getByText("Sunset yoga")).toHaveCount(0);
+
+  const preview = await page.context().newPage();
+  await preview.goto(`/admin/preview/pages/${id}`);
+  await expect(preview.getByText("Preview — not published")).toBeVisible();
+  await expect(preview.getByRole("heading", { name: "Sunset yoga" })).toBeVisible();
+
+  await publish(page);
+  await expect(page.getByRole("status").filter({ hasText: "Published." })).toBeVisible();
+  await visitor.reload();
+  await expect(visitor.getByRole("heading", { name: "Sunset yoga" })).toBeVisible();
+
+  const { serviceClient } = await import("./helpers/supabase-admin");
+  const { count } = await serviceClient()
+    .from("admin_audit_logs")
+    .select("id", { count: "exact", head: true })
+    .eq("action", "cms.page_published")
+    .eq("entity_id", id);
+  expect(count).toBe(2);
+});
+
+test("publishing is refused while a section is incomplete", async ({ page }) => {
+  const ts = Date.now();
+  await createPage(page, `Broken ${ts}`);
+  await addSection(page, "Text");
+  await section(page, 1).getByLabel("Text", { exact: true }).fill("Hello");
+  await section(page, 1).getByRole("button", { name: "Save section" }).click();
+  await expect(section(page, 1).getByText("Saved.")).toBeVisible();
+  await addSection(page, "Gallery");
+  await expect(section(page, 2)).toBeVisible();
+
+  await publish(page);
+  await expect(page.getByRole("alert").filter({ hasText: "Section 2" })).toContainText("Add at least one image.");
+  expect((await page.request.get(`/broken-${ts}`)).status()).toBe(404);
+});
+
+test("unpublishing takes the page off the site", async ({ page }) => {
+  const slug = uniqueSlug("e2e-unpub");
+  const id = await publishTestPage({ slug, title: "Unpublish me", sections: [{ type: "text", content: { body: "Live" } }] });
+  expect((await page.request.get(`/${slug}`)).status()).toBe(200);
+
+  await page.goto(`/admin/cms/pages/${id}`);
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Unpublish" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Unpublished." })).toBeVisible();
+  expect((await page.request.get(`/${slug}`)).status()).toBe(404);
+
+  await page.goto("/admin/cms");
+  await expect(page.getByRole("row").filter({ hasText: "Unpublish me" }).first().getByText("Draft", { exact: true })).toBeVisible();
+});

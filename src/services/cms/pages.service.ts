@@ -3,7 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { UserFacingError } from "@/lib/action-error";
 import { newPageSchema, pageMetaSchema, type NewPageInput, type PageMetaInput } from "@/lib/cms/page-meta";
 import { defaultSectionContent, parseSectionContent, SECTION_TYPES, type SectionType } from "@/lib/cms/sections";
+import { buildPublishedContent } from "@/lib/cms/publish";
 import { requirePermission } from "@/services/auth/session";
+import { logAdminAction } from "@/services/audit/audit.service";
 import type { Json } from "@/types/database";
 
 export type PageStatus = "draft" | "published";
@@ -231,4 +233,74 @@ export async function deletePage(id: string): Promise<void> {
   if (page.status !== "draft") throw new UserFacingError("Unpublish this page before deleting it.");
   const { error } = await supabase.from("cms_pages").delete().eq("id", id);
   if (error) throw error;
+}
+
+// ---------------------------------------------------------------- publishing
+
+export type PublishFailure = { position: number; messages: string[] };
+
+async function loadForSnapshot(id: string) {
+  const supabase = await createClient();
+  const [{ data: page }, { data: sections, error }] = await Promise.all([
+    supabase.from("cms_pages").select("id, title, slug, seo_title, seo_description, canonical_url, og_image_id, no_index").eq("id", id).maybeSingle(),
+    supabase.from("cms_sections").select("id, section_type, content_json, sort_order").eq("page_id", id),
+  ]);
+  if (error) throw error;
+  if (!page) throw new UserFacingError("That page no longer exists.");
+  return { page, sections: sections ?? [] };
+}
+
+/** Validates the draft and publishes a frozen snapshot of it. */
+export async function publishPage(id: string): Promise<{ ok: true } | { ok: false; errors: PublishFailure[] }> {
+  const user = await requirePermission("cms.publish");
+  const { page, sections } = await loadForSnapshot(id);
+  const built = buildPublishedContent(page, sections);
+  if (!built.ok) return { ok: false, errors: built.errors.map(({ position, messages }) => ({ position, messages })) };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("cms_pages")
+    .update({
+      status: "published",
+      published_content: built.content as unknown as { [key: string]: Json },
+      published_at: new Date().toISOString(), // replaced by database time in the trigger
+      updated_by: user.id,
+    })
+    .eq("id", id);
+  if (error) throw error;
+  await logAdminAction({ actorId: user.id, action: "cms.page_published", entityType: "cms_page", entityId: id, metadata: { slug: page.slug } });
+  return { ok: true };
+}
+
+export async function unpublishPage(id: string): Promise<void> {
+  const user = await requirePermission("cms.publish");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("cms_pages")
+    .update({ status: "draft", published_content: null, published_at: null, updated_by: user.id })
+    .eq("id", id)
+    .select("slug");
+  if (error) throw error;
+  if (!data.length) throw new UserFacingError("That page no longer exists.");
+  await logAdminAction({ actorId: user.id, action: "cms.page_unpublished", entityType: "cms_page", entityId: id, metadata: { slug: data[0].slug } });
+}
+
+export type PreviewSection = { id: string; type: SectionType; content: Record<string, unknown> | null; errors: string[] };
+
+/** The current draft as it would look, including sections that would block publishing. */
+export async function getPagePreview(id: string): Promise<{ title: string; seoTitle: string; sections: PreviewSection[] }> {
+  await requirePermission("cms.view");
+  const { page, sections } = await loadForSnapshot(id);
+  const ordered = [...sections].sort((a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id));
+  return {
+    title: page.title,
+    seoTitle: page.seo_title || page.title,
+    sections: ordered
+      .filter((s) => (SECTION_TYPES as readonly string[]).includes(s.section_type))
+      .map((s) => {
+        const type = s.section_type as SectionType;
+        const parsed = parseSectionContent(type, s.content_json);
+        return parsed.ok ? { id: s.id, type, content: parsed.data, errors: [] } : { id: s.id, type, content: null, errors: parsed.errors };
+      }),
+  };
 }

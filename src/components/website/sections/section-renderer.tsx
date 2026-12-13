@@ -43,20 +43,20 @@ function renderSection(section: PublishedSection, media: Record<string, MediaIte
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-/** Renders a page snapshot. `renderInvalid` lets the admin preview show broken sections instead of hiding them. */
+/** Renders a page snapshot. */
 export async function SectionRenderer({
   content,
-  renderSectionWrapper,
+  firstIsPageHeading = true,
 }: {
   content: PublishedContent;
-  renderSectionWrapper?: (section: PublishedSection, node: React.ReactNode) => React.ReactNode;
+  /** The first section's heading is the page's h1 (false when rendering one section of a longer page). */
+  firstIsPageHeading?: boolean;
 }) {
   const media = await getMediaByIds(imageIdsIn(content.sections));
   return (
     <>
       {content.sections.map((section, i) => {
-        const node = renderSection(section, media, i === 0);
-        return <div key={section.id}>{renderSectionWrapper ? renderSectionWrapper(section, node) : node}</div>;
+        return <div key={section.id}>{renderSection(section, media, firstIsPageHeading && i === 0)}</div>;
       })}
     </>
   );

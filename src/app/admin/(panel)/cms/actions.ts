@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { toActionError } from "@/lib/action-error";
 import type { NewPageInput, PageMetaInput } from "@/lib/cms/page-meta";
@@ -12,6 +12,8 @@ import {
   deletePage,
   deleteSection,
   moveSection,
+  publishPage,
+  unpublishPage,
   updatePageMeta,
   updateSection,
 } from "@/services/cms/pages.service";
@@ -89,4 +91,29 @@ export async function deletePageAction(id: string): Promise<ActionResult> {
     return toActionError(e);
   }
   redirect("/admin/cms");
+}
+
+export type PublishResult = ActionResult | { ok: false; error: string; sectionErrors: { position: number; messages: string[] }[] };
+
+export async function publishPageAction(id: string): Promise<PublishResult> {
+  try {
+    const result = await publishPage(id);
+    if (!result.ok) {
+      return { ok: false, error: "Fix these sections before publishing:", sectionErrors: result.errors };
+    }
+    updateTag("cms");
+    return { ok: true, message: "Published." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function unpublishPageAction(id: string): Promise<ActionResult> {
+  try {
+    await unpublishPage(id);
+    updateTag("cms");
+    return { ok: true, message: "Unpublished." };
+  } catch (e) {
+    return toActionError(e);
+  }
 }
