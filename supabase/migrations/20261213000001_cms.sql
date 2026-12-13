@@ -107,7 +107,23 @@ insert into public.site_settings (setting_key, setting_value) values
 
 -- ============================================================ triggers
 create trigger set_updated_at before update on public.media_library for each row execute function private.set_updated_at();
-create trigger set_updated_at before update on public.cms_pages for each row execute function private.set_updated_at();
+-- cms_pages: publishing stamps published_at with the same database time as updated_at,
+-- so "has unpublished changes" is simply updated_at > published_at.
+create function private.cms_pages_set_timestamps()
+returns trigger
+language plpgsql set search_path = ''
+as $$
+begin
+  if tg_op = 'UPDATE' then
+    new.updated_at := now();
+  end if;
+  if new.published_at is not null and (tg_op = 'INSERT' or new.published_at is distinct from old.published_at) then
+    new.published_at := new.updated_at;
+  end if;
+  return new;
+end;
+$$;
+create trigger set_timestamps before insert or update on public.cms_pages for each row execute function private.cms_pages_set_timestamps();
 create trigger set_updated_at before update on public.cms_sections for each row execute function private.set_updated_at();
 create trigger set_updated_at before update on public.facilities for each row execute function private.set_updated_at();
 create trigger set_updated_at before update on public.site_settings for each row execute function private.set_updated_at();

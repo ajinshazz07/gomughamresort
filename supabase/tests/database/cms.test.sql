@@ -102,6 +102,10 @@ reset role;
 reset request.jwt.claims;
 select is((select setting_value from public.site_settings where setting_key = 'phone'), '+91 98470 12345', 'admin changes site settings');
 
+-- ---------------------------------------------------------------- publish timestamps
+update public.cms_pages set published_at = '2000-01-01' where id = 'e0000000-0000-0000-0000-000000000001';
+select is((select published_at = updated_at from public.cms_pages where id = 'e0000000-0000-0000-0000-000000000001'), true, 'publishing stamps published_at with the database time');
+
 -- ---------------------------------------------------------------- media usage
 select ok(exists(select 1 from public.media_usage('d0000000-0000-0000-0000-000000000001') where kind = 'facility' and label = 'Pool T'), 'media_usage finds the facility');
 select ok(exists(select 1 from public.media_usage('d0000000-0000-0000-0000-000000000001') where kind = 'section' and label = 'Draft T'), 'media_usage finds the draft section');

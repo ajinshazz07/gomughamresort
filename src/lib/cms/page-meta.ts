@@ -25,7 +25,7 @@ export function slugify(title: string): string {
 }
 
 const optional = (max: number) =>
-  z.string().trim().max(max, `Use at most ${max} characters.`).optional().transform((v) => v || null);
+  z.string().trim().max(max, `Use at most ${max} characters.`).nullish().transform((v) => v || null);
 
 export const pageMetaSchema = z.object({
   title: z.string().trim().min(1, "Enter a title.").max(120, "Use at most 120 characters."),
@@ -34,9 +34,9 @@ export const pageMetaSchema = z.object({
   seoDescription: optional(160),
   canonicalUrl: z
     .union([z.literal(""), z.url({ protocol: /^https$/, error: "Use a full https:// address." })])
-    .optional()
+    .nullish()
     .transform((v) => v || null),
-  ogImageId: z.union([z.literal(""), z.guid()]).optional().transform((v) => v || null),
+  ogImageId: z.union([z.literal(""), z.guid()]).nullish().transform((v) => v || null),
   noIndex: z.boolean(),
   showInNav: z.boolean(),
   navOrder: z.coerce.number().int().min(0).max(99),

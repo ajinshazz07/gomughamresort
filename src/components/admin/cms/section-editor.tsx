@@ -1,0 +1,252 @@
+"use client";
+
+import { useId, useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { SECTION_LABELS, sectionSchemas, type SectionType } from "@/lib/cms/sections";
+import { deleteSectionAction, moveSectionAction, updateSectionAction } from "@/app/admin/(panel)/cms/actions";
+import { MediaPicker, type MediaOption } from "./media-picker";
+
+type Content = Record<string, unknown>;
+type FaqItem = { question: string; answer: string };
+type Errors = Record<string, string>;
+
+function TextInput(props: {
+  label: string;
+  name: string;
+  content: Content;
+  set: (name: string, value: unknown) => void;
+  errors: Errors;
+  multiline?: boolean;
+  maxLength?: number;
+  hint?: string;
+}) {
+  const id = useId();
+  const value = typeof props.content[props.name] === "string" ? (props.content[props.name] as string) : "";
+  const error = props.errors[props.name];
+  const common = {
+    id,
+    value,
+    maxLength: props.maxLength,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? `${id}-error` : undefined,
+  };
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{props.label}</Label>
+      {props.multiline ? (
+        <Textarea {...common} rows={5} onChange={(e) => props.set(props.name, e.target.value)} />
+      ) : (
+        <Input {...common} onChange={(e) => props.set(props.name, e.target.value)} />
+      )}
+      {props.hint ? <p className="text-xs text-muted-foreground">{props.hint}</p> : null}
+      {error ? (
+        <p id={`${id}-error`} className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : typeof v === "string" && v ? [v] : []);
+
+function Fields({ type, content, set, errors, media }: { type: SectionType; content: Content; set: (n: string, v: unknown) => void; errors: Errors; media: MediaOption[] }) {
+  const field = { content, set, errors };
+  const linkHint = "A page path like /contact, or an https://, mailto: or tel: link.";
+  switch (type) {
+    case "hero":
+      return (
+        <>
+          <TextInput label="Heading" name="heading" maxLength={120} {...field} />
+          <TextInput label="Supporting text" name="subheading" maxLength={240} {...field} />
+          <MediaPicker label="Background image" media={media} value={ids(content.imageId)} onChange={(v) => set("imageId", v[0] ?? "")} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextInput label="Button text" name="ctaLabel" maxLength={40} {...field} />
+            <TextInput label="Button link" name="ctaHref" hint={linkHint} {...field} />
+          </div>
+        </>
+      );
+    case "text":
+      return (
+        <>
+          <TextInput label="Heading" name="heading" maxLength={120} {...field} />
+          <TextInput label="Text" name="body" multiline maxLength={5000} hint="Plain text. Leave a blank line between paragraphs." {...field} />
+        </>
+      );
+    case "image":
+      return (
+        <>
+          <MediaPicker label="Image" media={media} value={ids(content.imageId)} onChange={(v) => set("imageId", v[0] ?? "")} />
+          {errors.imageId ? <p className="text-sm text-destructive">{errors.imageId}</p> : null}
+          <TextInput label="Caption" name="caption" maxLength={200} {...field} />
+        </>
+      );
+    case "gallery":
+      return (
+        <>
+          <TextInput label="Heading" name="heading" maxLength={120} {...field} />
+          <MediaPicker label="Images" multiple media={media} value={ids(content.imageIds)} onChange={(v) => set("imageIds", v)} />
+          {errors.imageIds ? <p className="text-sm text-destructive">{errors.imageIds}</p> : null}
+        </>
+      );
+    case "faq": {
+      const items = (Array.isArray(content.items) ? content.items : []) as FaqItem[];
+      const setItem = (i: number, key: keyof FaqItem, value: string) =>
+        set("items", items.map((item, j) => (j === i ? { ...item, [key]: value } : item)));
+      return (
+        <>
+          <TextInput label="Heading" name="heading" maxLength={120} {...field} />
+          <ol className="grid gap-4">
+            {items.map((item, i) => (
+              <li key={i} className="grid gap-2 rounded-lg border p-3">
+                <Label htmlFor={`${type}-q-${i}`}>Question {i + 1}</Label>
+                <Input id={`${type}-q-${i}`} value={item.question ?? ""} maxLength={200} onChange={(e) => setItem(i, "question", e.target.value)} />
+                <Label htmlFor={`${type}-a-${i}`}>Answer {i + 1}</Label>
+                <Textarea id={`${type}-a-${i}`} value={item.answer ?? ""} maxLength={2000} rows={3} onChange={(e) => setItem(i, "answer", e.target.value)} />
+                {errors[`items.${i}.question`] || errors[`items.${i}.answer`] ? (
+                  <p className="text-sm text-destructive">{errors[`items.${i}.question`] ?? errors[`items.${i}.answer`]}</p>
+                ) : null}
+                <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={() => set("items", items.filter((_, j) => j !== i))}>
+                  Remove question {i + 1}
+                </Button>
+              </li>
+            ))}
+          </ol>
+          {errors.items ? <p className="text-sm text-destructive">{errors.items}</p> : null}
+          <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={() => set("items", [...items, { question: "", answer: "" }])}>
+            Add question
+          </Button>
+        </>
+      );
+    }
+    case "cta":
+      return (
+        <>
+          <TextInput label="Heading" name="heading" maxLength={120} {...field} />
+          <TextInput label="Text" name="body" multiline maxLength={500} {...field} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextInput label="Button text" name="buttonLabel" maxLength={40} {...field} />
+            <TextInput label="Button link" name="buttonHref" hint={linkHint} {...field} />
+          </div>
+        </>
+      );
+    case "facilities":
+      return (
+        <>
+          <TextInput label="Heading" name="heading" maxLength={120} {...field} />
+          <p className="text-sm text-muted-foreground">Shows the published facilities from the Facilities tab, in their order.</p>
+        </>
+      );
+  }
+}
+
+export function SectionEditor(props: {
+  id: string;
+  type: SectionType;
+  position: number;
+  total: number;
+  initialContent: Content;
+  media: MediaOption[];
+  canEdit: boolean;
+}) {
+  const [content, setContent] = useState<Content>(props.initialContent);
+  const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const headingId = useId();
+
+  function set(name: string, value: unknown) {
+    setContent((c) => ({ ...c, [name]: value }));
+    setStatus(null);
+  }
+
+  function run(action: () => Promise<{ ok: boolean; error?: string; message?: string }>) {
+    setFormError(null);
+    setStatus(null);
+    startTransition(async () => {
+      const result = await action();
+      if (result.ok) setStatus(result.message ?? null);
+      else setFormError(result.error ?? "Something went wrong.");
+    });
+  }
+
+  function save() {
+    const parsed = sectionSchemas[props.type].safeParse(content);
+    if (!parsed.success) {
+      const next: Errors = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path.join(".") || "_";
+        next[key] ??= issue.message;
+      }
+      setErrors(next);
+      setFormError("Fix the highlighted fields, then save again.");
+      return;
+    }
+    setErrors({});
+    run(() => updateSectionAction(props.id, content));
+  }
+
+  const label = SECTION_LABELS[props.type];
+  return (
+    <section aria-labelledby={headingId} className="grid gap-4 rounded-xl border p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id={headingId} className="font-semibold">
+          Section {props.position}: {label}
+        </h3>
+        {props.canEdit ? (
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" size="sm" disabled={pending || props.position === 1} onClick={() => run(() => moveSectionAction(props.id, "up"))}>
+              Move up
+            </Button>
+            <Button type="button" variant="outline" size="sm" disabled={pending || props.position === props.total} onClick={() => run(() => moveSectionAction(props.id, "down"))}>
+              Move down
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={pending}
+              onClick={() => {
+                if (confirm(`Delete section ${props.position} (${label})?`)) run(() => deleteSectionAction(props.id));
+              }}
+            >
+              Delete section
+            </Button>
+          </div>
+        ) : null}
+      </div>
+      <form
+        className="grid gap-4"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          save();
+        }}
+      >
+        <fieldset disabled={!props.canEdit} className="grid gap-4">
+          <Fields type={props.type} content={content} set={set} errors={errors} media={props.media} />
+        </fieldset>
+        {errors._ ? <p className="text-sm text-destructive">{errors._}</p> : null}
+        {formError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {formError}
+          </p>
+        ) : null}
+        {status ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {status}
+          </p>
+        ) : null}
+        {props.canEdit ? (
+          <Button type="submit" size="sm" disabled={pending} className="justify-self-start">
+            {pending ? "Saving…" : "Save section"}
+          </Button>
+        ) : null}
+      </form>
+    </section>
+  );
+}
