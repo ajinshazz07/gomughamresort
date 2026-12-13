@@ -4,7 +4,7 @@ import { hasPermission, type Permission } from "@/lib/permissions/permissions";
 /** Sections from the design spec §11. Only those built so far have an href. */
 const SECTIONS: { label: string; permission: Permission; href?: string }[] = [
   { label: "Dashboard", permission: "dashboard.view", href: "/admin/dashboard" },
-  { label: "CMS", permission: "cms.view" },
+  { label: "CMS", permission: "cms.view", href: "/admin/cms" },
   { label: "Rooms", permission: "rooms.view" },
   { label: "Rates", permission: "rates.view" },
   { label: "Inventory", permission: "inventory.view" },
@@ -13,7 +13,7 @@ const SECTIONS: { label: string; permission: Permission; href?: string }[] = [
   { label: "Payments", permission: "payments.view" },
   { label: "OTA", permission: "ota.view" },
   { label: "Reports", permission: "reports.view" },
-  { label: "Settings", permission: "settings.view" },
+  { label: "Settings", permission: "settings.view", href: "/admin/settings" },
 ];
 
 export function AdminSidebar({ permissions }: { permissions: readonly string[] }) {

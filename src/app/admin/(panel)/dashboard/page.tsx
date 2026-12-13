@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { requirePermission } from "@/services/auth/session";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -13,10 +14,23 @@ async function Welcome() {
   );
 }
 
-export default function AdminDashboardPage() {
+async function ForbiddenNotice({ searchParams }: { searchParams: PageProps<"/admin/dashboard">["searchParams"] }) {
+  const { error } = await searchParams;
+  if (error !== "forbidden") return null;
   return (
-    <div className="grid gap-2">
+    <Alert variant="destructive" role="alert">
+      <AlertDescription>You don&apos;t have access to that section.</AlertDescription>
+    </Alert>
+  );
+}
+
+export default function AdminDashboardPage({ searchParams }: PageProps<"/admin/dashboard">) {
+  return (
+    <div className="grid gap-4">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <Suspense fallback={null}>
+        <ForbiddenNotice searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
         <Welcome />
       </Suspense>

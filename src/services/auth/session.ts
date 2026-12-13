@@ -65,3 +65,10 @@ export async function requirePermission(p: Permission): Promise<CurrentUser> {
   if (!hasPermission(user.permissions, p)) throw new ForbiddenError(p);
   return user;
 }
+
+/** For admin pages: without the permission, send the user to the dashboard with a notice. */
+export async function requirePagePermission(p: Permission): Promise<CurrentUser> {
+  const user = await requireAdminPanel();
+  if (!hasPermission(user.permissions, p)) redirect("/admin/dashboard?error=forbidden");
+  return user;
+}

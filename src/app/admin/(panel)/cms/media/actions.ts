@@ -1,0 +1,60 @@
+"use server";
+
+import { updateTag } from "next/cache";
+import { toActionError } from "@/lib/action-error";
+import type { ActionResult } from "@/lib/validation/auth";
+import { deleteMedia, replaceMedia, updateAltText, uploadMedia } from "@/services/cms/media.service";
+
+function dimension(form: FormData, key: string): number | null {
+  const n = Number(form.get(key));
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+}
+
+export async function uploadMediaAction(form: FormData): Promise<ActionResult> {
+  try {
+    await uploadMedia({
+      file: form.get("file") as File,
+      altText: String(form.get("altText") ?? ""),
+      width: dimension(form, "width"),
+      height: dimension(form, "height"),
+    });
+    updateTag("cms");
+    return { ok: true, message: "Uploaded." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function replaceMediaAction(id: string, form: FormData): Promise<ActionResult> {
+  try {
+    await replaceMedia(id, form.get("file") as File, { width: dimension(form, "width"), height: dimension(form, "height") });
+    updateTag("cms");
+    return { ok: true, message: "Replaced." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function updateAltTextAction(id: string, altText: string): Promise<ActionResult> {
+  try {
+    await updateAltText(id, altText);
+    updateTag("cms");
+    return { ok: true, message: "Saved." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function deleteMediaAction(id: string): Promise<ActionResult> {
+  try {
+    const result = await deleteMedia(id);
+    if (!result.ok) {
+      const names = result.usedBy.map((u) => `${u.kind === "facility" ? "facility" : u.kind === "setting" ? "setting" : "page"} “${u.label}”`);
+      return { ok: false, error: `This image is in use on ${[...new Set(names)].join(", ")}. Remove it there first.` };
+    }
+    updateTag("cms");
+    return { ok: true };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
