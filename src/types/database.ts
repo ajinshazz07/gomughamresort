@@ -390,12 +390,30 @@ isOneToOne: false
 "has_permission":
 { Args: { "p": string }; Returns: boolean
                            },
+"hit_rate_limit":
+{ Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"inventory_calendar":
+{ Args: { "p_from": string,"p_room_type_id": string,"p_to": string }; Returns: {
+              "available": number,"booked": number,"is_default_total": boolean,"manual_adjustment": number,"out_of_order": number,"stay_date": string,"total_rooms": number
+            }[]
+                           },
 "is_admin_panel_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"list_guests":
+{ Args: { "p_id"?: string,"p_page"?: number,"p_search"?: string }; Returns: {
+              "created_at": string,"email": string,"full_name": string,"id": string,"phone": string,"total_count": number
+            }[]
                            },
 "media_usage":
 { Args: { "p_media_id": string }; Returns: {
               "kind": string,"label": string
+            }[]
+                           },
+"search_availability":
+{ Args: { "p_adults": number,"p_check_in": string,"p_check_out": string,"p_children": number,"p_rooms": number }; Returns: {
+              "meal_plan": Database["public"]['Enums']["meal_plan"],"nights": number,"rate_plan_id": string,"rate_plan_name": string,"room_type_id": string,"room_type_name": string,"room_type_slug": string,"rooms_left": number,"subtotal_minor": number,"tax_minor": number,"total_minor": number
             }[]
                            }
           }
