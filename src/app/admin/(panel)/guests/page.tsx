@@ -30,7 +30,7 @@ async function Guests({ searchParams }: { searchParams: PageProps<"/admin/guests
         <button type="submit" className={buttonVariants()}>Search</button>
       </form>
       {guests.length ? (
-        <div className="overflow-x-auto rounded-xl border">
+        <div className="relative overflow-x-auto rounded-xl border">
           <table aria-label="Guests" className="w-full min-w-[36rem] text-left text-sm">
             <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
               <tr>

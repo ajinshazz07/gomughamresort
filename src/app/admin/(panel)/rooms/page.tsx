@@ -17,15 +17,15 @@ async function Rooms() {
   const canStatus = hasPermission(user.permissions, "rooms.status");
   const [roomTypes, rooms] = await Promise.all([listRoomTypes(), listRooms()]);
   return (
-    <div className="grid gap-8">
-      <section className="grid gap-4">
+    <div className="grid min-w-0 gap-8">
+      <section className="grid min-w-0 gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">Room types</h2>
           {canManage ? <Link href="/admin/rooms/types/new" className={buttonVariants({ size: "sm" })}>New room type</Link> : null}
         </div>
         <RoomTypeCards roomTypes={roomTypes} canManage={canManage} />
       </section>
-      <section className="grid gap-4">
+      <section className="grid min-w-0 gap-4">
         <h2 className="text-lg font-semibold">Physical rooms</h2>
         <RoomsTable rooms={rooms} types={roomTypes.map((t) => ({ id: t.id, name: t.name }))} canManage={canManage} canStatus={canStatus} />
       </section>

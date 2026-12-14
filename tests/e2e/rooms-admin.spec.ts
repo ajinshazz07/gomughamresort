@@ -115,3 +115,13 @@ test("a manager can retire a room, which lowers its type's count", async ({ page
   await expect(roomRow(page, rt.roomNumbers[0]).getByText("Saved")).toBeVisible();
   await expect(typeCard(page, rt.name).getByText("1 room", { exact: true })).toBeVisible();
 });
+
+test("the rooms page fits a phone screen (the table scrolls inside its own box)", async ({ page }) => {
+  await createTestRoomType({ rooms: 1 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loginAsStaff(page, "manager");
+  await page.goto("/admin/rooms");
+  await expect(page.getByRole("table", { name: "Physical rooms" })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBe(0);
+});

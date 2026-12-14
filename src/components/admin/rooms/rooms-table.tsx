@@ -140,10 +140,10 @@ function AddRoom({ types }: { types: TypeOption[] }) {
 
 export function RoomsTable({ rooms, types, canManage, canStatus }: { rooms: AdminRoom[]; types: TypeOption[]; canManage: boolean; canStatus: boolean }) {
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 gap-4">
       {canManage ? <AddRoom types={types} /> : null}
       {rooms.length ? (
-        <div className="overflow-x-auto rounded-xl border">
+        <div className="relative min-w-0 overflow-x-auto rounded-xl border">
           <table aria-label="Physical rooms" className="w-full min-w-[40rem] text-left text-sm">
             <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
               <tr>
