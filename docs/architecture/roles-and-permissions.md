@@ -128,9 +128,9 @@ Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the calle
 | `daily_inventory` | 3 | `inventory.view` (a missing row means: default for that date) | `inventory.manage` | `inventory.manage` | `inventory.manage` (back to the default) |
 | `booking_sources` | 3 | `bookings.view` | — (migration seed) | — | — |
 | `private.rate_limits` | 3 | — (private schema) | fn `public.hit_rate_limit`, executable by `service_role` only | fn | fn |
-| `inventory_holds` | 4 | `bookings.view` | fn | fn | — (expire via fn) |
-| `bookings` | 4 | own (`customer_id = auth.uid()`), or `bookings.view` | fn (customer checkout, `bookings.create`), svc (OTA) | fn (status changes, `bookings.update`, `bookings.cancel`) | — |
-| `booking_nights`, `booking_guests`, `booking_rooms` | 4 | own via parent booking, or `bookings.view` | fn / svc | `bookings.update` (guests, room assignment) | — |
+| `inventory_holds` | 4 | `bookings.view` (one row per booking: expiry time and release) | fn | fn | — (expire via fn) |
+| `bookings` | 4 | own (`customer_id = auth.uid()`), or `bookings.view` | fn only (customer hold/checkout; `bookings.create` for walk-in/phone), svc (OTA, Phase 6) | fn only (status changes: `bookings.update` confirm/assign/check-in/out, `bookings.cancel`; the owner may cancel only while `hold` or `pending_payment`) | — |
+| `booking_nights`, `booking_guests`, `booking_rooms` | 4 | own via parent booking, or `bookings.view` (`booking_rooms`: staff only) | fn / svc | fn (`bookings.update`: room assignment) | — |
 | `payments` | 5 | own via booking, or `payments.view` | svc | svc | — |
 | `refunds` | 5 | own via payment, or `payments.view` | svc (server action checks `refunds.create`) | svc | — |
 | `ota_connections` | 6 | `ota.view` (column `secret_reference` revoked from `authenticated`) | `ota.manage` | `ota.manage` | `ota.manage` |
@@ -143,6 +143,14 @@ Other Phase 3 functions (all `security definer`, `search_path = ''`, permission 
 - `public.inventory_calendar(room_type_id uuid, from date, to date)`: needs `inventory.view`; per date: total rooms, out of order, adjustment, booked, available.
 - `public.list_guests(search text, page int)`: needs `guests.view`; customers with email (from `auth.users`), phone and sign-up date.
 - `public.hit_rate_limit(key text, max_hits int, window_seconds int)`: `service_role` only.
+
+Phase 4 booking functions (all `security definer`, `search_path = ''`, permission or ownership checked inside; customers never write booking tables directly, rule 5):
+- `public.create_booking_hold(rate_plan_id, check_in, check_out, adults, children, rooms)`: any signed-in active user; locks each (room type, night) in date order, re-prices on the server, refuses when sold out; at most 3 open holds per user.
+- `public.complete_booking(booking_id, guest_name, guest_email, guest_phone, special_requests)`: the booking's owner, while the hold is open; `hold` → `pending_payment`.
+- `public.cancel_booking(booking_id, reason)`: the owner (only `hold`/`pending_payment`), or `bookings.cancel` (until check-in).
+- `public.confirm_booking(booking_id, note)`, `public.assign_booking_rooms(booking_id, room_ids uuid[])`, `public.check_in_booking(booking_id)`, `public.check_out_booking(booking_id)`: `bookings.update`.
+- `public.staff_create_booking(...)`: `bookings.create`; walk-in/phone bookings, confirmed at once.
+- `private.expire_holds()`: run every minute by `pg_cron`; not callable by `anon`/`authenticated`. Availability already ignores expired holds before the job runs.
 
 ## 6. Storage buckets
 
@@ -157,8 +165,9 @@ No guest documents (IDs, passports) are stored in v1. If they are added later, t
 | Route | Check in the handler |
 |---|---|
 | `GET /api/availability` | public, rate-limited |
-| `POST /api/bookings/hold`, `POST /api/bookings` | signed-in user (any role), rate-limited |
-| `GET /api/bookings/[id]` | owner, or `bookings.view` |
+| `POST /api/bookings/hold`, `POST /api/bookings` | signed-in user (any role; session cookie or `Authorization: Bearer <access token>`), rate-limited |
+| `GET /api/bookings/[id]` | owner, or `bookings.view`; anyone else gets 404 (never reveals that the booking exists) |
+| Admin bookings | Server actions: confirm/assign/check-in/out `bookings.update`, cancel `bookings.cancel`, walk-in/phone `bookings.create` |
 | `POST /api/payments/order`, `/verify` | owner of the booking |
 | `POST /api/payments/webhook`, `/api/ota/webhook/[provider]` | provider signature only (no user session) |
 | Admin rooms, rates, inventory, guests, CMS | **Server actions, not API routes** (decided in Phase 2). Each action calls `requirePermission(...)`: rooms `rooms.manage` (room status `rooms.status`), rates `rates.manage`, inventory `inventory.manage`, guests `guests.manage`, CMS `cms.edit`/`cms.publish` |
