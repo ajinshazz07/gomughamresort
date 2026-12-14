@@ -529,8 +529,17 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "cancel_booking":
+            "assign_booking_rooms":
+{ Args: { "p_booking_id": string,"p_room_ids": (string)[] }; Returns: undefined
+                           },
+"cancel_booking":
 { Args: { "p_booking_id": string,"p_reason": string }; Returns: undefined
+                           },
+"check_in_booking":
+{ Args: { "p_booking_id": string }; Returns: undefined
+                           },
+"check_out_booking":
+{ Args: { "p_booking_id": string }; Returns: undefined
                            },
 "complete_booking":
 { Args: { "p_booking_id": string,"p_guest_email": string,"p_guest_name": string,"p_guest_phone": string,"p_special_requests": string }; Returns: undefined
@@ -576,6 +585,11 @@ isOneToOne: false
 "search_availability":
 { Args: { "p_adults": number,"p_check_in": string,"p_check_out": string,"p_children": number,"p_rooms": number }; Returns: {
               "meal_plan": Database["public"]['Enums']["meal_plan"],"nights": number,"rate_plan_id": string,"rate_plan_name": string,"room_type_id": string,"room_type_name": string,"room_type_slug": string,"rooms_left": number,"subtotal_minor": number,"tax_minor": number,"total_minor": number
+            }[]
+                           },
+"staff_create_booking":
+{ Args: { "p_adults": number,"p_check_in": string,"p_check_out": string,"p_children": number,"p_customer_id"?: string,"p_guest_email": string,"p_guest_name": string,"p_guest_phone": string,"p_rate_plan_id": string,"p_rooms": number,"p_source_code": string,"p_special_requests": string }; Returns: {
+              "booking_id": string,"reference": string
             }[]
                            }
           }
