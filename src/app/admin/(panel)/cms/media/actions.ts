@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { toActionError } from "@/lib/action-error";
 import type { ActionResult } from "@/lib/validation/auth";
+import type { MediaOption } from "@/components/admin/cms/media-picker";
 import { deleteMedia, replaceMedia, updateAltText, uploadMedia } from "@/services/cms/media.service";
 
 function dimension(form: FormData, key: string): number | null {
@@ -20,6 +21,22 @@ export async function uploadMediaAction(form: FormData): Promise<ActionResult> {
     });
     updateTag("cms");
     return { ok: true, message: "Uploaded." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+/** Upload from the image picker: the new image comes back so the picker can choose it at once. */
+export async function uploadAndChooseMediaAction(form: FormData): Promise<{ ok: true; item: MediaOption } | { ok: false; error: string }> {
+  try {
+    const item = await uploadMedia({
+      file: form.get("file") as File,
+      altText: String(form.get("altText") ?? ""),
+      width: dimension(form, "width"),
+      height: dimension(form, "height"),
+    });
+    updateTag("cms");
+    return { ok: true, item };
   } catch (e) {
     return toActionError(e);
   }

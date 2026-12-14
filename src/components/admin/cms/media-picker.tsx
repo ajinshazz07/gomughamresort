@@ -1,9 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { FormMessage } from "@/components/auth/form-message";
 import type { MediaItem } from "@/lib/media-url";
+import { uploadAndChooseMediaAction } from "@/app/admin/(panel)/cms/media/actions";
+import { imageFormData } from "./image-dimensions";
+import { MAX_IMAGE_BYTES, TOO_BIG_MESSAGE } from "./upload-limits";
 
 export type MediaOption = MediaItem & { fileName: string };
 
@@ -23,15 +29,93 @@ function Thumb({ item }: { item: MediaOption }) {
   );
 }
 
-/** Pick one or several images from the media library. Values are media ids. */
+const IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/avif";
+
+/**
+ * Upload from the computer or phone without leaving the form. Not a <form>: the picker sits inside
+ * other forms, so Enter and the button upload here instead of submitting the outer form.
+ */
+function UploadFromDevice({ onUploaded }: { onUploaded: (item: MediaOption) => void }) {
+  const id = useId();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [alt, setAlt] = useState("");
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function upload() {
+    const file = fileRef.current?.files?.[0];
+    setError(null);
+    if (!file) return setError("Choose a photo from this device first.");
+    if (file.size > MAX_IMAGE_BYTES) return setError(TOO_BIG_MESSAGE);
+    startTransition(async () => {
+      try {
+        const result = await uploadAndChooseMediaAction(await imageFormData(file, { altText: alt }));
+        if (!result.ok) return setError(result.error);
+        if (fileRef.current) fileRef.current.value = "";
+        setAlt("");
+        onUploaded(result.item);
+      } catch {
+        setError("Something went wrong. Please try again.");
+      }
+    });
+  }
+
+  return (
+    <div className="grid gap-3 border-t pt-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <div className="grid gap-2">
+        <Label htmlFor={`${id}-file`}>Upload from this device</Label>
+        <Input id={`${id}-file`} ref={fileRef} type="file" accept={IMAGE_TYPES} />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor={`${id}-alt`}>Describe the photo</Label>
+        <Input
+          id={`${id}-alt`}
+          value={alt}
+          maxLength={250}
+          placeholder="e.g. Pool at sunset"
+          onChange={(e) => setAlt(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              upload();
+            }
+          }}
+        />
+      </div>
+      <Button type="button" variant="secondary" disabled={pending} onClick={upload}>
+        {pending ? "Uploading…" : "Upload and use"}
+      </Button>
+      <p className="text-xs text-muted-foreground sm:col-span-3">JPEG, PNG, WebP or AVIF, up to 5 MB. It is also added to the media library.</p>
+      {error ? <div className="sm:col-span-3"><FormMessage error={error} message={null} /></div> : null}
+    </div>
+  );
+}
+
+/** Pick one or several images from the media library, or upload a new one. Values are media ids. */
 export function MediaPicker({ label, media, value, onChange, multiple = false }: Props) {
   const [open, setOpen] = useState(false);
+  const [uploaded, setUploaded] = useState<MediaOption[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
   const panelId = useId();
-  const byId = new Map(media.map((m) => [m.id, m]));
+  // Images uploaded here show at once, before the page's library list refreshes.
+  const library = [...uploaded.filter((u) => !media.some((m) => m.id === u.id)), ...media];
+  const byId = new Map(library.map((m) => [m.id, m]));
   const selected = value.map((id) => byId.get(id)).filter((m): m is MediaOption => Boolean(m));
   const missing = value.length - selected.length;
 
+  function chooseUploaded(item: MediaOption) {
+    setUploaded((list) => [item, ...list]);
+    setNotice("Uploaded and chosen.");
+    if (multiple) {
+      onChange([...value, item.id]);
+    } else {
+      onChange([item.id]);
+      setOpen(false);
+    }
+  }
+
   function toggle(id: string) {
+    setNotice(null);
     if (!multiple) {
       onChange([id]);
       setOpen(false);
@@ -57,17 +141,18 @@ export function MediaPicker({ label, media, value, onChange, multiple = false }:
       ) : (
         <p className="text-sm text-muted-foreground">No image chosen.</p>
       )}
+      {notice ? <FormMessage error={null} message={notice} /> : null}
       {missing > 0 ? <p className="text-sm text-destructive">{missing} chosen image(s) were deleted from the library.</p> : null}
       <div>
-        <Button type="button" variant="outline" size="sm" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
+        <Button type="button" variant="outline" size="sm" aria-expanded={open} aria-controls={panelId} onClick={() => { setNotice(null); setOpen((o) => !o); }}>
           {open ? "Close library" : multiple ? "Choose images" : "Choose image"}
         </Button>
       </div>
       {open ? (
-        <div id={panelId} className="rounded-lg border p-3">
-          {media.length ? (
+        <div id={panelId} className="grid gap-3 rounded-lg border p-3">
+          {library.length ? (
             <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label="Media library choices">
-              {media.map((item) => {
+              {library.map((item) => {
                 const isSelected = value.includes(item.id);
                 return (
                   <li key={item.id}>
@@ -85,8 +170,9 @@ export function MediaPicker({ label, media, value, onChange, multiple = false }:
               })}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground">The library is empty. Upload images on the Media tab first.</p>
+            <p className="text-sm text-muted-foreground">The library is empty. Upload a photo below.</p>
           )}
+          <UploadFromDevice onUploaded={chooseUploaded} />
         </div>
       ) : null}
     </fieldset>
