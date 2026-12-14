@@ -529,7 +529,21 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "current_app_role":
+            "cancel_booking":
+{ Args: { "p_booking_id": string,"p_reason": string }; Returns: undefined
+                           },
+"complete_booking":
+{ Args: { "p_booking_id": string,"p_guest_email": string,"p_guest_name": string,"p_guest_phone": string,"p_special_requests": string }; Returns: undefined
+                           },
+"confirm_booking":
+{ Args: { "p_booking_id": string,"p_note": string }; Returns: undefined
+                           },
+"create_booking_hold":
+{ Args: { "p_adults": number,"p_check_in": string,"p_check_out": string,"p_children": number,"p_rate_plan_id": string,"p_rooms": number }; Returns: {
+              "booking_id": string,"expires_at": string,"reference": string,"total_minor": number
+            }[]
+                           },
+"current_app_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
                            },
 "get_my_permissions":
