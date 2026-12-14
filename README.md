@@ -7,7 +7,7 @@ Next.js (App Router) + React + TypeScript, Supabase (Auth, Postgres, Storage), T
 - Roles and permissions (part of the spec): `docs/architecture/roles-and-permissions.md`
 - Roadmap and build process: `docs/superpowers/plans/2026-12-12-kovalamresort-roadmap.md`
 
-## What works now (Phases 1–3)
+## What works now (Phases 1–4)
 
 - Customers: register, log in, log out, reset password, `/my-bookings`.
 - Staff: log in at `/admin/login`, admin panel with a sidebar filtered by permission.
@@ -19,6 +19,31 @@ Next.js (App Router) + React + TypeScript, Supabase (Auth, Postgres, Storage), T
 - Rooms and prices (Phase 3): Admin → **Rooms** (room types with photos and amenities, physical rooms, housekeeping status), **Rates** (rate plans, a month calendar of nightly prices, bulk changes such as weekend prices, minimum stay, closed to arrival, stop sell), **Inventory** (a month calendar of calculated availability: total rooms − out of order + adjustment − booked; nobody types an "available" number), **Guests** (search customers, edit name and phone).
 - Public `/rooms` and `/rooms/<address>` pages, a **Room cards** block for CMS pages, and `GET /api/availability?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&adults=2&children=0&rooms=1`, which returns each bookable room type and plan with the price for the whole stay, GST included (60 searches a minute per address).
 - Every rate, inventory, room type, rate plan and guest change is written to the audit log.
+- Booking (Phase 4): guests search at `/book` (or **Check availability** on a room page), click **Book**, log in if needed, and the room is **held for 15 minutes** while they enter their details. **Confirm booking** makes it "Waiting for payment" for 30 minutes (online payment comes in Phase 5); `/my-bookings` lists their bookings, and they can cancel until the resort confirms. Two people can never get the last room: the database locks each night and checks again.
+- Admin → **Bookings** (`/admin/bookings`): filter by status, arrival dates or reference/name/email/phone; open a booking to **Confirm (paid at property)**, **Assign rooms**, **Check in**, **Check out** (the room becomes Dirty) or **Cancel booking** (managers and admins, with a reason). **New booking** takes walk-in and phone bookings, confirmed at once. The inventory calendar shows **Booked** per night. Every booking change is in the audit log (reference and status only, no guest details).
+- Emails: "received", "confirmed" and "cancelled" emails go to the guest after the change is saved. A failed email never undoes a booking.
+
+### Booking emails
+
+Email is sent through SMTP when `SMTP_HOST` is set (`SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`; server only, never `NEXT_PUBLIC_`). Locally, point it at Supabase's Mailpit (`SMTP_HOST=127.0.0.1`, `SMTP_PORT=54325`) and read every email at http://127.0.0.1:54324. Without `SMTP_HOST`, emails are skipped and a line is logged.
+
+### Booking API (for another front end or a mobile app)
+
+Sign the customer in with Supabase Auth, then send their access token. Prices come from the database; any price in the request is ignored.
+
+```bash
+curl -X POST http://localhost:3000/api/bookings/hold \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"ratePlanId":"<from /api/availability>","checkIn":"2027-01-10","checkOut":"2027-01-12","adults":2,"children":0,"rooms":1}'
+# 201 {"booking":{"id":…,"reference":"KR-…","status":"hold","holdExpiresAt":…,"totalMinor":…}}
+
+curl -X POST http://localhost:3000/api/bookings -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"bookingId":"<id>","guestName":"Ann Mary","guestEmail":"ann@example.com","guestPhone":"+91 98470 11111","specialRequests":""}'
+
+curl http://localhost:3000/api/bookings/KR-ABC234 -H "Authorization: Bearer $ACCESS_TOKEN"   # id or reference; others' bookings → 404
+```
+
+Errors are `{"error": "<message for the guest>"}` with 400 (bad input), 401 (not signed in), 404 (not yours), 409 (sold out, or wrong status), 429 (too many open bookings or requests). Holds: 10 a minute per user. The website's cookie session works on the same routes.
 
 ### Placeholder rooms and prices (until the owner confirms)
 

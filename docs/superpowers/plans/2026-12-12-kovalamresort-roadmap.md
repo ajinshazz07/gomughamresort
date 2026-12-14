@@ -78,6 +78,8 @@ Tables: `profiles`, `resorts`, `admin_audit_logs`.
 
 ## Phase 4 — Booking engine
 
+> **As built:** tables `bookings` (reference `KR-XXXXXX`, snapshots of room type, plan and price), `booking_nights` (price and GST per night), `booking_guests`, `booking_rooms`, `inventory_holds` (one per booking). Bookings are written only by `security definer` functions: `create_booking_hold`, `complete_booking`, `cancel_booking`, `confirm_booking`, `assign_booking_rooms`, `check_in_booking`, `check_out_booking`, `staff_create_booking`. Instead of row locks on `daily_inventory` (most dates have no row), each night is locked with a transaction advisory lock in date order and availability is checked again under the lock. A hold stops counting the moment it expires; the `pg_cron` job `expire-booking-holds` (every minute) only tidies the status. Holds last 15 minutes, then 30 minutes waiting for payment (staff confirm by hand until Phase 5); at most 3 open bookings per customer. Emails via SMTP (nodemailer; Mailpit locally) after the change is saved. Admin uses server actions; the public API accepts the cookie or `Authorization: Bearer`. The original plan follows.
+
 - Tables: `bookings`, `booking_rooms`, `booking_guests`, `booking_nights`, `inventory_holds`.
 - Statuses: `hold`, `pending_payment`, `confirmed`, `cancelled`, `failed`, `expired`, `checked_in`, `checked_out`.
 - Atomic Postgres function `create_inventory_hold(...)` with row locks on `daily_inventory`; nights are `check_in <= stay_date < check_out`. Scheduled job expires holds.

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { auditRows, createTestRoomType, resortDate } from "./helpers/rooms";
 import { loginAsStaff } from "./helpers/staff";
 import { serviceClient } from "./helpers/supabase-admin";
+import { createPendingBooking } from "./helpers/booking-setup";
 
 function firstMondayOfMonthAfterNext(): string {
   const [y, m] = resortDate().split("-").map(Number);
@@ -85,4 +86,19 @@ test("front desk sees inventory read-only; an editor cannot open it", async ({ p
   await editorPage.goto("/admin/inventory");
   await expect(editorPage).toHaveURL(/\/admin\/dashboard\?error=forbidden$/);
   await editorPage.close();
+});
+
+test("a confirmed booking shows as booked on the inventory calendar", async ({ page, request }) => {
+  const rt = await createTestRoomType({ rooms: 2 });
+  const b = await createPendingBooking(request, rt.ratePlanId, 3, 2);
+  await loginAsStaff(page, "manager");
+  await page.goto(`/admin/bookings/${b.reference}`);
+  await page.getByRole("button", { name: "Confirm (paid at property)" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Booking confirmed." })).toBeVisible();
+
+  await page.goto(`/admin/inventory?type=${rt.id}&month=${b.checkIn.slice(0, 7)}`);
+  await expect(day(page, b.checkIn).getByText("Booked 1")).toBeVisible();
+  await expect(day(page, b.checkIn).getByText("Available 1")).toBeVisible();
+  if (plus(b.checkIn, 1).slice(0, 7) === b.checkIn.slice(0, 7)) await expect(day(page, plus(b.checkIn, 1)).getByText("Booked 1")).toBeVisible();
+  if (b.checkOut.slice(0, 7) === b.checkIn.slice(0, 7)) await expect(day(page, b.checkOut).getByText("Available 2")).toBeVisible(); // check-out day is free
 });
