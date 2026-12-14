@@ -1,4 +1,4 @@
-import { partyLine, plural, stayDateLabel as dayLabel } from "@/lib/bookings/format";
+import { partyLine, plural, resortDateTimeLabel, stayDateLabel as dayLabel } from "@/lib/bookings/format";
 import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
 import { formatInr } from "@/lib/rooms/money";
 import type { BookingView } from "@/services/bookings/bookings.service";
@@ -11,10 +11,15 @@ function escapeHtml(s: string): string {
 }
 
 const INTRO: Record<BookingEmailKind, string> = {
-  received: "We have your booking. It is waiting for payment; the resort will contact you to confirm it.",
+  received: "We have your booking. It is waiting for payment.",
   confirmed: "Your booking is confirmed. We look forward to welcoming you.",
   cancelled: "Your booking has been cancelled.",
 };
+
+/** The deadline for a booking waiting for payment, in resort time. */
+export function keptUntil(expiresAt: string): string {
+  return `We keep these rooms for you until ${resortDateTimeLabel(expiresAt)} (India time). The resort will contact you before then to confirm.`;
+}
 
 /** Plain text and HTML for a booking email. Guest-entered text is escaped in the HTML. */
 export function bookingEmail(kind: BookingEmailKind, b: BookingView, siteUrl: string) {
@@ -23,6 +28,7 @@ export function bookingEmail(kind: BookingEmailKind, b: BookingView, siteUrl: st
     `Dear ${b.guestName ?? "guest"},`,
     "",
     INTRO[kind],
+    ...(kind === "received" && b.holdExpiresAt ? [keptUntil(b.holdExpiresAt)] : []),
     "",
     `Booking ${b.reference}`,
     `${dayLabel(b.checkIn)} → ${dayLabel(b.checkOut)}, ${plural(b.nights, "night")}`,

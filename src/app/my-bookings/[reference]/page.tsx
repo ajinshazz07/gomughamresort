@@ -8,6 +8,7 @@ import type { Db } from "@/lib/supabase/request";
 import { requireCustomer } from "@/services/auth/session";
 import { getBooking } from "@/services/bookings/bookings.service";
 import { getPublicSettings } from "@/services/cms/public-cms.service";
+import { keptUntil } from "@/services/notifications/templates";
 
 // Who is asking decides between the booking and a 404, so there is no shell worth showing first.
 export const instant = false;
@@ -31,7 +32,10 @@ export default async function MyBookingPage({ params }: PageProps<"/my-bookings/
         <p className="font-medium">{booking.statusLabel}</p>
       </div>
       {booking.status === "pending_payment" ? (
-        <p className="rounded-lg bg-muted p-4">Waiting for payment: online payment is coming soon; the resort will contact you to confirm.</p>
+        <p className="rounded-lg bg-muted p-4">
+          Waiting for payment: online payment is coming soon.{" "}
+          {booking.holdExpiresAt ? keptUntil(booking.holdExpiresAt) : "The resort will contact you to confirm."}
+        </p>
       ) : null}
       {stillHeld ? (
         <Link href={`/book/${booking.reference}`} className="justify-self-start underline underline-offset-4">Finish this booking</Link>

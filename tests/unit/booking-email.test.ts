@@ -25,6 +25,10 @@ describe("bookingEmail", () => {
     expect(bookingEmail("received", sample, "http://x").subject).toBe("Booking KR-ABC234 received");
     expect(bookingEmail("cancelled", sample, "http://x").subject).toBe("Booking KR-ABC234 cancelled");
   });
+  it("received: says how long the rooms are kept and that the resort will confirm", () => {
+    const m = bookingEmail("received", { ...sample, status: "pending_payment", holdExpiresAt: "2026-12-15T10:30:00Z" }, "http://x");
+    expect(m.text).toContain("We keep these rooms for you until 15 Dec 2026, 16:00 (India time). The resort will contact you before then to confirm.");
+  });
   it("escapes guest text in HTML", () => {
     const m = bookingEmail("confirmed", sample, "http://x");
     expect(m.html).toContain("&lt;b&gt;Ann&lt;/b&gt;");

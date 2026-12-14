@@ -99,7 +99,7 @@ select is(pg_temp.status('b'), 'pending_payment', 'completed booking waits for p
 select is((select guest_name || '|' || guest_email || '|' || guest_phone || '|' || special_requests from public.bookings where id = pg_temp.b('b')),
   'Ann Mary|ann@test.local|+91 98470 11111|Late arrival', 'guest details stored');
 select is((select full_name from public.booking_guests where booking_id = pg_temp.b('b') and is_lead), 'Ann Mary', 'lead guest row');
-select is((select expires_at from public.inventory_holds where booking_id = pg_temp.b('b')), now() + interval '30 minutes', 'payment window is 30 minutes');
+select is((select expires_at from public.inventory_holds where booking_id = pg_temp.b('b')), now() + interval '24 hours', 'payment window is 24 hours (until online payment, Phase 5)');
 set local role authenticated;
 select pg_temp.as_user('c5000000-0000-0000-0000-000000000001');
 select throws_ok($$ select public.complete_booking(pg_temp.b('b'), 'Ann', 'ann@test.local', '+91 98470 11111', '') $$,
