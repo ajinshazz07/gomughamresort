@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/auth/form-field";
 import { FormMessage } from "@/components/auth/form-message";
 import { useActionForm } from "@/components/auth/use-action-form";
+import { useHydrated } from "@/components/auth/use-hydrated";
 import { MediaPicker, type MediaOption } from "@/components/admin/cms/media-picker";
 import { slugify } from "@/lib/cms/page-meta";
 import { roomTypeSchema, type RoomTypeInput } from "@/lib/rooms/schemas";
@@ -50,6 +51,8 @@ export function RoomTypeForm({
   const [slugEdited, setSlugEdited] = useState(!isNew);
   const { errors } = form.formState;
   const id = useId();
+  // Until hydration, changes would be overwritten by the form's defaults, so the fields stay disabled.
+  const hydrated = useHydrated();
   const name = form.register("name", {
     onChange: (e) => {
       if (!slugEdited) form.setValue("slug", slugify(e.target.value));
@@ -59,7 +62,8 @@ export function RoomTypeForm({
   const amenitiesError = errors.amenities?.message ?? (Array.isArray(errors.amenities) ? errors.amenities.find(Boolean)?.message : undefined);
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid max-w-3xl gap-4 sm:grid-cols-2">
+    <form onSubmit={onSubmit} noValidate>
+      <fieldset disabled={!hydrated} className="grid max-w-3xl gap-4 sm:grid-cols-2">
       <FormField id={`${id}-name`} label="Name" maxLength={80} {...name} error={errors.name?.message} />
       <div className="grid gap-2">
         <FormField id={`${id}-slug`} label="Address" {...slug} error={errors.slug?.message} aria-describedby={`${id}-slug-help`} />
@@ -89,7 +93,7 @@ export function RoomTypeForm({
       </div>
       <FormField id={`${id}-order`} label="Order on the site" type="number" inputMode="numeric" min={0} max={999} {...form.register("sortOrder")} error={errors.sortOrder?.message} />
       <label className="flex items-center gap-2 self-end text-sm">
-        <input type="checkbox" className="size-4" {...form.register("active")} />
+        <input type="checkbox" className="size-4" defaultChecked={defaults.active} {...form.register("active")} />
         Show on the website
       </label>
       <div className="sm:col-span-2">
@@ -98,6 +102,7 @@ export function RoomTypeForm({
       <Button type="submit" disabled={pending} className="justify-self-start">
         {pending ? "Saving…" : isNew ? "Create room type" : "Save room type"}
       </Button>
+      </fieldset>
     </form>
   );
 }

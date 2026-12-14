@@ -1,13 +1,16 @@
 import type { MetadataRoute } from "next";
 import { publicEnv } from "@/lib/env";
 import { getPublishedSlugs } from "@/services/cms/public-cms.service";
+import { getPublicRoomTypes } from "@/services/rooms/public-rooms.service";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = publicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   const pages = await getPublishedSlugs();
-  const entries = pages
+  const entries: MetadataRoute.Sitemap = pages
     .filter((p) => !p.noIndex)
     .map((p) => ({ url: p.slug === "home" ? `${base}/` : `${base}/${p.slug}`, lastModified: p.publishedAt }));
   if (!entries.some((e) => e.url === `${base}/`)) entries.unshift({ url: `${base}/`, lastModified: new Date(0).toISOString() });
+  const roomTypes = await getPublicRoomTypes();
+  entries.push({ url: `${base}/rooms` }, ...roomTypes.map((t) => ({ url: `${base}/rooms/${t.slug}` })));
   return entries;
 }

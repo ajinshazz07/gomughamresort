@@ -52,7 +52,7 @@ export function RatePlanForm({ label, defaults, roomTypes, submitLabel, onSave, 
         {errors.cancellationPolicy ? <p className="text-sm text-destructive">{errors.cancellationPolicy.message}</p> : null}
       </div>
       <label className="flex items-center gap-2 text-sm sm:col-span-2">
-        <input type="checkbox" className="size-4" {...form.register("active")} />
+        <input type="checkbox" className="size-4" defaultChecked={defaults.active} {...form.register("active")} />
         Bookable (shown to guests)
       </label>
       <div className="sm:col-span-2"><FormMessage error={error} message={message} /></div>
