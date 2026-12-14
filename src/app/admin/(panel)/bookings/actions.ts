@@ -1,9 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
+import type { StaffBookingInput } from "@/lib/bookings/staff-schemas";
 import { toActionError } from "@/lib/action-error";
 import type { ActionResult } from "@/lib/validation/auth";
-import { assignRooms, cancelBooking, checkIn, checkOut, confirmBooking } from "@/services/bookings/staff-bookings.service";
+import { assignRooms, cancelBooking, checkIn, checkOut, confirmBooking, createStaffBooking } from "@/services/bookings/staff-bookings.service";
 
 async function run(work: () => Promise<void>, message: string): Promise<ActionResult> {
   try {
@@ -34,4 +36,14 @@ export async function checkInAction(id: string): Promise<ActionResult> {
 
 export async function checkOutAction(id: string): Promise<ActionResult> {
   return run(() => checkOut(id), "Checked out.");
+}
+
+export async function createStaffBookingAction(input: StaffBookingInput): Promise<ActionResult> {
+  let reference: string;
+  try {
+    ({ reference } = await createStaffBooking(input));
+  } catch (e) {
+    return toActionError(e);
+  }
+  redirect(`/admin/bookings/${reference}`);
 }

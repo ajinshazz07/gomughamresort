@@ -1,6 +1,6 @@
 import "server-only";
 import { BOOKING_STATUSES, type BookingStatus } from "@/lib/bookings/status";
-import { cancelReasonSchema, roomIdsSchema, staffNoteSchema } from "@/lib/bookings/staff-schemas";
+import { cancelReasonSchema, roomIdsSchema, staffBookingSchema, staffNoteSchema, type StaffBookingInput } from "@/lib/bookings/staff-schemas";
 import { UserFacingError } from "@/lib/action-error";
 import { createClient } from "@/lib/supabase/server";
 import type { Db } from "@/lib/supabase/request";
@@ -192,4 +192,28 @@ export function checkOut(id: string): Promise<void> {
     permission: "bookings.update", action: "booking.checked_out", to: "checked_out",
     call: (c, bid) => c.rpc("check_out_booking", { p_booking_id: bid }),
   });
+}
+
+/** A walk-in or phone booking, confirmed at once (bookings.create). Priced and checked for rooms in the database. */
+export async function createStaffBooking(input: StaffBookingInput): Promise<{ reference: string }> {
+  const user = await requirePermission("bookings.create");
+  const v = staffBookingSchema.parse(input);
+  const client = await db();
+  const { data, error } = await client.rpc("staff_create_booking", {
+    p_rate_plan_id: v.ratePlanId, p_check_in: v.checkIn, p_check_out: v.checkOut,
+    p_adults: v.adults, p_children: v.children, p_rooms: v.rooms, p_source_code: v.source,
+    p_guest_name: v.guestName, p_guest_email: v.guestEmail, p_guest_phone: v.guestPhone, p_special_requests: v.specialRequests, // "" email is stored as none
+  });
+  if (error) throwBookingError(error);
+  const created = data?.[0];
+  if (!created) throw new Error("staff_create_booking returned no booking");
+  await logAdminAction({
+    actorId: user.id, action: "booking.created", entityType: "booking", entityId: created.booking_id,
+    metadata: { reference: created.reference, from: null, to: "confirmed" },
+  });
+  if (v.guestEmail) {
+    const booking = await getBooking(client, created.booking_id);
+    if (booking) await sendBookingEmail("confirmed", booking);
+  }
+  return { reference: created.reference };
 }
