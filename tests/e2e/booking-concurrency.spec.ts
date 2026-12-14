@@ -9,7 +9,9 @@ test("RF#1: 20 people asking for the last room at the same moment — exactly on
   const people = await Promise.all(Array.from({ length: 20 }, () => createTestCustomerSession()));
   const body = { ratePlanId: rt.ratePlanId, checkIn: resortDate(8), checkOut: resortDate(10), adults: 2, children: 0, rooms: 1 };
 
-  const responses = await Promise.all(people.map((p) => holdViaApi(request, p.accessToken, body)));
+  // 20 different people on 20 different networks, all at once.
+  const net = Math.floor(Math.random() * 200);
+  const responses = await Promise.all(people.map((p, i) => holdViaApi(request, p.accessToken, body, `10.${net}.${i}.1`)));
   const statuses = responses.map((r) => r.status()).sort();
   expect(statuses.filter((s) => s === 201)).toHaveLength(1);
   expect(statuses.filter((s) => s === 409)).toHaveLength(19);

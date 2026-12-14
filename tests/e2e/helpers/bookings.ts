@@ -15,8 +15,9 @@ export async function createTestCustomerSession() {
 
 const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
 
-export function holdViaApi(request: APIRequestContext, token: string, body: Record<string, unknown>) {
-  return request.post("/api/bookings/hold", { headers: bearer(token), data: body });
+/** `address` sets x-real-ip, as the hosting proxy would for a guest on another network. */
+export function holdViaApi(request: APIRequestContext, token: string, body: Record<string, unknown>, address?: string) {
+  return request.post("/api/bookings/hold", { headers: { ...bearer(token), ...(address ? { "x-real-ip": address } : {}) }, data: body });
 }
 
 export function completeViaApi(request: APIRequestContext, token: string, body: Record<string, unknown>) {

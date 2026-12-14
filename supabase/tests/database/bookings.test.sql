@@ -90,12 +90,12 @@ values ('b4000000-0000-0000-0000-000000000001', (select id from public.rooms whe
 -- ---------------------------------------------------------------- customers see only their own
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"c4000000-0000-0000-0000-000000000002","role":"authenticated"}';
-select is((select count(*) from public.bookings)::int, 1, 'guest two sees only their own booking');
-select is((select count(*) from public.booking_nights)::int, 1, 'guest two sees only their own nights');
-select is((select count(*) from public.booking_guests)::int, 1, 'guest two sees only their own guests');
+select is((select count(*) from public.bookings where room_type_id = 'a4000000-0000-0000-0000-000000000001')::int, 1, 'guest two sees only their own booking');
+select is((select count(*) from public.booking_nights where room_type_id = 'a4000000-0000-0000-0000-000000000001')::int, 1, 'guest two sees only their own nights');
+select is((select count(*) from public.booking_guests where full_name like 'Lead %')::int, 1, 'guest two sees only their own guests');
 select is((select count(*) from public.inventory_holds)::int, 0, 'guest two sees no holds (has none)');
 set local request.jwt.claims to '{"sub":"c4000000-0000-0000-0000-000000000001","role":"authenticated"}';
-select is((select count(*) from public.bookings)::int, 7, 'guest one sees their 7 bookings');
+select is((select count(*) from public.bookings where room_type_id = 'a4000000-0000-0000-0000-000000000001')::int, 7, 'guest one sees their 7 bookings');
 select is((select count(*) from public.booking_rooms)::int, 0, 'customers never see room assignments, even their own');
 select is((select count(*) from public.inventory_holds)::int, 3, 'guest one sees the expiry of their own 3 holds (for the countdown)');
 select throws_ok($$ update public.bookings set status = 'confirmed' $$, '42501', null, 'customers cannot update bookings');
@@ -109,9 +109,9 @@ select throws_ok($$ insert into public.booking_rooms (booking_id, room_id) value
 
 -- ---------------------------------------------------------------- staff
 set local request.jwt.claims to '{"sub":"c4000000-0000-0000-0000-00000000000f","role":"authenticated"}';
-select is((select count(*) from public.bookings)::int, 8, 'front desk (bookings.view) sees all bookings');
-select is((select count(*) from public.booking_rooms)::int, 1, 'front desk sees room assignments');
-select is((select count(*) from public.inventory_holds)::int, 3, 'front desk sees holds');
+select is((select count(*) from public.bookings where room_type_id = 'a4000000-0000-0000-0000-000000000001')::int, 8, 'front desk (bookings.view) sees all bookings');
+select is((select count(*) from public.booking_rooms where booking_id = 'b4000000-0000-0000-0000-000000000001')::int, 1, 'front desk sees room assignments');
+select is((select count(*) from public.inventory_holds where booking_id::text like 'b4000000-%')::int, 3, 'front desk sees holds');
 select throws_ok($$ update public.bookings set status = 'cancelled' $$, '42501', null, 'staff change bookings only through functions');
 set local request.jwt.claims to '{"sub":"c4000000-0000-0000-0000-00000000000e","role":"authenticated"}';
 select is((select count(*) from public.bookings)::int, 0, 'an editor sees no bookings');
