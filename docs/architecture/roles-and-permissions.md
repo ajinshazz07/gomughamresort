@@ -110,7 +110,7 @@ Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the calle
 
 | Table | Phase | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|---|
-| `profiles` | 1 | own, or `guests.view` | — (trigger) | own row (`full_name`, `phone`); `role`/`is_active` only with `staff.manage`, never on your own row, never removing the last admin (trigger) | — (cascade from auth.users) |
+| `profiles` | 1 | own, or `guests.view` | — (trigger) | own row (`full_name`, `phone`); a guest's `full_name`/`phone` with `guests.manage` (Phase 3); `role`/`is_active` only with `staff.manage`, never on your own row, never removing the last admin (trigger) | — (cascade from auth.users) |
 | `permissions`, `role_permissions` | 1 | `dashboard.view` | — (migrations) | — | — |
 | `resorts` | 1 | public | `settings.manage` | `settings.manage` | — |
 | `admin_audit_logs` | 1 | `audit.view` | svc / triggers | — | — |
@@ -121,11 +121,13 @@ Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the calle
 | `site_settings` | 2 | anon: rows where `is_public`; authenticated: all with `settings.view` | `settings.manage` | `settings.manage` | — (fixed set of keys, seeded by migration) |
 | `banners`, `offers`, `blogs`, `faqs`, `testimonials` | later | Not separate tables in v1. Banners are `hero` sections and FAQs are `faq` sections inside pages. Offers, blogs and testimonials come after launch, with the same pattern as `facilities` |  |  |  |
 | `room_types` | 3 | public where `active`; all with `rooms.view` | `rooms.manage` | `rooms.manage` | — (set `active=false`) |
-| `rooms` | 3 | `rooms.view` | `rooms.manage` | `rooms.manage`; `status` column also `rooms.status` | — (set status `retired`) |
-| `rate_plans` | 3 | public where `active` (name, meal plan, policy); all with `rates.view` | `rates.manage` | `rates.manage` | — |
-| `daily_rates` | 3 | `rates.view` (public prices come from the availability function) | `rates.manage` | `rates.manage` | `rates.manage` |
-| `daily_inventory` | 3 | `inventory.view` | `inventory.manage` | `inventory.manage` | — |
-| `booking_sources` | 3 | `bookings.view` | svc (migration seed) | — | — |
+| `room_type_images` | 3 | public where the room type is `active`; all with `rooms.view` | `rooms.manage` | `rooms.manage` | `rooms.manage` |
+| `rooms` | 3 | `rooms.view` | `rooms.manage` | `rooms.manage`; with only `rooms.status`, just the `status` column, and not to or from `retired` (trigger `guard_room_update`) | — (set status `retired`) |
+| `rate_plans` | 3 | **anon:** rows where `active`, only columns `id`, `room_type_id`, `name`, `meal_plan`, `cancellation_policy`, `sort_order` (column grant). **authenticated:** active rows, and all rows with `rates.view` | `rates.manage` | `rates.manage` | — (set `active=false`) |
+| `daily_rates` | 3 | `rates.view` (public prices come only from `search_availability`) | `rates.manage` | `rates.manage` | `rates.manage` |
+| `daily_inventory` | 3 | `inventory.view` (a missing row means: default for that date) | `inventory.manage` | `inventory.manage` | `inventory.manage` (back to the default) |
+| `booking_sources` | 3 | `bookings.view` | — (migration seed) | — | — |
+| `private.rate_limits` | 3 | — (private schema) | fn `public.hit_rate_limit`, executable by `service_role` only | fn | fn |
 | `inventory_holds` | 4 | `bookings.view` | fn | fn | — (expire via fn) |
 | `bookings` | 4 | own (`customer_id = auth.uid()`), or `bookings.view` | fn (customer checkout, `bookings.create`), svc (OTA) | fn (status changes, `bookings.update`, `bookings.cancel`) | — |
 | `booking_nights`, `booking_guests`, `booking_rooms` | 4 | own via parent booking, or `bookings.view` | fn / svc | `bookings.update` (guests, room assignment) | — |
@@ -135,7 +137,12 @@ Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the calle
 | `ota_mappings` | 6 | `ota.view` | `ota.manage` | `ota.manage` | `ota.manage` |
 | `ota_events`, `ota_sync_logs` | 6 | `ota.view` | svc | svc (retry via server action with `ota.sync`) | — |
 
-Public pricing and availability: `public.search_availability(check_in date, check_out date, adults int, children int, rooms int)` (Phase 3) is `security definer` and executable by `anon`. It returns only room type IDs, names and calculated totals, never raw inventory or rate rows.
+Public pricing and availability: `public.search_availability(check_in date, check_out date, adults int, children int, rooms int)` (Phase 3) is `security definer` and executable by `anon` and `authenticated`. It returns only room type and rate plan IDs and names, the number of rooms left (capped) and calculated totals, never raw inventory or rate rows.
+
+Other Phase 3 functions (all `security definer`, `search_path = ''`, permission checked inside):
+- `public.inventory_calendar(room_type_id uuid, from date, to date)`: needs `inventory.view`; per date: total rooms, out of order, adjustment, booked, available.
+- `public.list_guests(search text, page int)`: needs `guests.view`; customers with email (from `auth.users`), phone and sign-up date.
+- `public.hit_rate_limit(key text, max_hits int, window_seconds int)`: `service_role` only.
 
 ## 6. Storage buckets
 
@@ -154,9 +161,7 @@ No guest documents (IDs, passports) are stored in v1. If they are added later, t
 | `GET /api/bookings/[id]` | owner, or `bookings.view` |
 | `POST /api/payments/order`, `/verify` | owner of the booking |
 | `POST /api/payments/webhook`, `/api/ota/webhook/[provider]` | provider signature only (no user session) |
-| `POST/PATCH /api/admin/rooms` | `rooms.manage` |
-| `PATCH /api/admin/inventory` | `inventory.manage` |
-| `GET/POST/PATCH /api/admin/cms/pages` | `cms.view` / `cms.edit`; publishing needs `cms.publish` |
+| Admin rooms, rates, inventory, guests, CMS | **Server actions, not API routes** (decided in Phase 2). Each action calls `requirePermission(...)`: rooms `rooms.manage` (room status `rooms.status`), rates `rates.manage`, inventory `inventory.manage`, guests `guests.manage`, CMS `cms.edit`/`cms.publish` |
 | `POST /api/admin/ota/sync` | `ota.sync` |
 | `GET /api/admin/reports` | `reports.view` |
 
@@ -164,7 +169,7 @@ Admin pages: each `src/app/admin/(panel)/<section>/page.tsx` calls `requirePermi
 
 ## 8. What gets audited
 
-Written to `admin_audit_logs` (by trigger or `logAdminAction`): staff created / role changed / deactivated, rate and inventory changes, booking create/cancel/check-in/check-out/room assignment by staff, refunds, CMS publish/unpublish, media delete, site settings changes, OTA connection and mapping changes, manual OTA syncs.
+Written to `admin_audit_logs` (by trigger or `logAdminAction`): staff created / role changed / deactivated, rate and inventory changes (one row per bulk edit: room type, rate plan, date range, weekdays, fields changed), room type and rate plan created/changed/deactivated, guest details edited by staff, booking create/cancel/check-in/check-out/room assignment by staff, refunds, CMS publish/unpublish, media delete, site settings changes, OTA connection and mapping changes, manual OTA syncs.
 
 ## 9. Tests every phase must include
 
