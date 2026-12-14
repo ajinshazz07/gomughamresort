@@ -1,0 +1,54 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { toActionError } from "@/lib/action-error";
+import { guestDetailsSchema, holdRequestSchema, type GuestDetails, type HoldRequest } from "@/lib/bookings/schemas";
+import { createClient } from "@/lib/supabase/server";
+import type { Db } from "@/lib/supabase/request";
+import type { ActionResult } from "@/lib/validation/auth";
+import { getCurrentUser } from "@/services/auth/session";
+import { completeBooking, holdBooking } from "@/services/bookings/bookings.service";
+import { underRateLimit } from "@/services/security/rate-limit";
+
+const SLUG = /^[a-z0-9-]{1,80}$/;
+
+/** The /book address for a search, rebuilt from validated values (it becomes the login `next`). */
+function searchPath(v: HoldRequest, roomType?: string): string {
+  const q = new URLSearchParams({ checkIn: v.checkIn, checkOut: v.checkOut, adults: String(v.adults), children: String(v.children), rooms: String(v.rooms) });
+  if (roomType && SLUG.test(roomType)) q.set("roomType", roomType);
+  return `/book?${q}`;
+}
+
+/** Holds the rooms and opens the details page; signed-out guests log in first and come back to the same search. */
+export async function startBookingAction(input: HoldRequest, roomType?: string): Promise<ActionResult> {
+  const parsed = holdRequestSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the search details." };
+  const user = await getCurrentUser();
+  if (!user) redirect(`/login?next=${encodeURIComponent(searchPath(parsed.data, roomType))}`);
+  if (!(await underRateLimit(`hold:${user.id}`, 10))) return { ok: false, error: "Too many booking attempts. Try again in a minute." };
+
+  let reference: string;
+  try {
+    const booking = await holdBooking((await createClient()) as unknown as Db, parsed.data);
+    reference = booking.reference;
+  } catch (e) {
+    return toActionError(e);
+  }
+  redirect(`/book/${reference}`);
+}
+
+export async function completeBookingAction(input: GuestDetails): Promise<ActionResult> {
+  const parsed = guestDetailsSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Check your details and try again.", fieldErrors: parsed.error.flatten().fieldErrors };
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Sign in to book." };
+
+  let reference: string;
+  try {
+    const booking = await completeBooking((await createClient()) as unknown as Db, parsed.data);
+    reference = booking.reference;
+  } catch (e) {
+    return toActionError(e);
+  }
+  redirect(`/my-bookings/${reference}`);
+}

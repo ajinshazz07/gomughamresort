@@ -2,15 +2,14 @@ import type { NextRequest } from "next/server";
 import { UserFacingError } from "@/lib/action-error";
 import { availabilityQuerySchema } from "@/lib/rooms/schemas";
 import { searchAvailability } from "@/services/pricing/availability.service";
-import { clientAddress, underRateLimit } from "@/services/security/rate-limit";
+import { TOO_MANY_SEARCHES, searchAllowed } from "@/services/pricing/search-limit";
 
-const LIMIT = 60; // searches per minute per address
 const NO_STORE = { "Cache-Control": "no-store" };
 
 /** GET /api/availability?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&adults=2&children=0&rooms=1 (public, spec §8). */
 export async function GET(request: NextRequest) {
-  if (!(await underRateLimit(`availability:${clientAddress(request.headers)}`, LIMIT))) {
-    return Response.json({ error: "Too many searches. Try again in a minute." }, { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } });
+  if (!(await searchAllowed(request.headers))) {
+    return Response.json({ error: TOO_MANY_SEARCHES }, { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } });
   }
 
   const parsed = availabilityQuerySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));

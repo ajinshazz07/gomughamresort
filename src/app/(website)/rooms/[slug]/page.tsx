@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { buttonVariants } from "@/components/ui/button";
 import { CmsImage } from "@/components/website/cms-image";
 import { guestsLine } from "@/components/website/room-card-list";
 import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
@@ -58,6 +60,9 @@ export default async function RoomPage({ params }: PageProps<"/rooms/[slug]">) {
           ) : null}
         </div>
         <aside className="grid content-start gap-4">
+          <Link href={`/book?roomType=${room.slug}`} className={buttonVariants({ size: "lg" })}>
+            Check availability
+          </Link>
           <section className="grid gap-1 rounded-xl border p-4">
             <h2 className="font-semibold">Who can stay</h2>
             <p>{guestsLine(room)}</p>

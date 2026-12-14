@@ -1,12 +1,10 @@
+import { partyLine, plural, stayDateLabel as dayLabel } from "@/lib/bookings/format";
 import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
 import { formatInr } from "@/lib/rooms/money";
 import type { BookingView } from "@/services/bookings/bookings.service";
 
 export type BookingEmailKind = "received" | "confirmed" | "cancelled";
 
-const day = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric" });
-const dayLabel = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`)).replaceAll(",", "");
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -29,7 +27,7 @@ export function bookingEmail(kind: BookingEmailKind, b: BookingView, siteUrl: st
     `Booking ${b.reference}`,
     `${dayLabel(b.checkIn)} → ${dayLabel(b.checkOut)}, ${plural(b.nights, "night")}`,
     `${b.roomTypeName}, ${b.ratePlanName}: ${MEAL_PLAN_LABELS[b.mealPlan]}`,
-    `${plural(b.adults, "adult")}, ${plural(b.children, "child", "children")}, ${plural(b.rooms, "room")}`,
+    partyLine(b),
     `Total ${formatInr(b.totalMinor)} (incl. GST ${formatInr(b.taxMinor)})`,
     ...(b.cancellationPolicy ? ["", `Cancellation: ${b.cancellationPolicy}`] : []),
     "",

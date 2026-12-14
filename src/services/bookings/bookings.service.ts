@@ -46,6 +46,8 @@ export type BookingView = {
   guestPhone: string | null;
   specialRequests: string;
   holdExpiresAt: string | null;
+  /** Still held right now: status hold, hold not released and not past its expiry (the expiry job may not have run yet). */
+  holdOpen: boolean;
   canCancel: boolean;
   createdAt: string;
 };
@@ -91,6 +93,7 @@ export function toBookingView(r: Row): BookingView {
     guestPhone: r.guest_phone,
     specialRequests: r.special_requests,
     holdExpiresAt: open ? hold.expires_at : null,
+    holdOpen: Boolean(open && r.status === "hold" && Date.parse(hold.expires_at) > Date.now()),
     canCancel: guestCanCancel(r.status),
     createdAt: r.created_at,
   };
@@ -99,10 +102,14 @@ export function toBookingView(r: Row): BookingView {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const REFERENCE = /^KR-[A-Z0-9]{6}$/;
 
-/** A booking the caller may see (RLS: own, or staff with bookings.view), by id or reference; null otherwise. */
-export async function getBooking(db: Db, idOrReference: string): Promise<BookingView | null> {
+/**
+ * A booking the caller may see (RLS: own, or staff with bookings.view), by id or reference; null otherwise.
+ * `ownerId` narrows it to that customer's own bookings (guest pages: staff see their own only, like anyone).
+ */
+export async function getBooking(db: Db, idOrReference: string, opts: { ownerId?: string } = {}): Promise<BookingView | null> {
   const key = idOrReference.trim();
   let query = db.from("bookings").select(BOOKING_COLUMNS);
+  if (opts.ownerId) query = query.eq("customer_id", opts.ownerId);
   if (UUID.test(key)) query = query.eq("id", key);
   else if (REFERENCE.test(key.toUpperCase())) query = query.eq("reference", key.toUpperCase());
   else return null;

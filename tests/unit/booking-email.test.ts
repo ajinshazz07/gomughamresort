@@ -7,7 +7,7 @@ const sample: BookingView = {
   adults: 2, children: 1, rooms: 1, roomTypeId: "rt", roomTypeName: "Deluxe Sea View", ratePlanName: "Bed and breakfast", mealPlan: "breakfast",
   cancellationPolicy: "Free cancellation up to 7 days before arrival.", subtotalMinor: 1300000, taxMinor: 65000, totalMinor: 1365000,
   currency: "INR", guestName: "<b>Ann</b>", guestEmail: "ann@example.test", guestPhone: "+91 98470 11111", specialRequests: "",
-  holdExpiresAt: null, canCancel: false, createdAt: "2026-12-14T10:00:00Z",
+  holdExpiresAt: null, holdOpen: false, canCancel: false, createdAt: "2026-12-14T10:00:00Z",
 };
 
 describe("bookingEmail", () => {
