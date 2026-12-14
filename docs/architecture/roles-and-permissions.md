@@ -137,7 +137,7 @@ Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the calle
 | `ota_mappings` | 6 | `ota.view` | `ota.manage` | `ota.manage` | `ota.manage` |
 | `ota_events`, `ota_sync_logs` | 6 | `ota.view` | svc | svc (retry via server action with `ota.sync`) | — |
 
-Public pricing and availability: `public.search_availability(check_in date, check_out date, adults int, children int, rooms int)` (Phase 3) is `security definer` and executable by `anon` and `authenticated`. It returns only room type and rate plan IDs and names, the number of rooms left (capped) and calculated totals, never raw inventory or rate rows.
+Public pricing and availability: `public.search_availability(check_in date, check_out date, adults int, children int, rooms int)` (Phase 3) is `security definer` and executable by `service_role` only: guests reach it through `GET /api/availability`, which rate-limits by the address the hosting proxy reports (`x-real-ip`, else the last `x-forwarded-for` hop), so the anon key cannot skip the limit. It returns only room type and rate plan IDs and names, the number of rooms left (capped) and calculated totals, never raw inventory or rate rows.
 
 Other Phase 3 functions (all `security definer`, `search_path = ''`, permission checked inside):
 - `public.inventory_calendar(room_type_id uuid, from date, to date)`: needs `inventory.view`; per date: total rooms, out of order, adjustment, booked, available.

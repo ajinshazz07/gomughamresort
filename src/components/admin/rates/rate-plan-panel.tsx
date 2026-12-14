@@ -15,6 +15,7 @@ export function SelectedPlan({ plan, roomTypes, canManage }: { plan: AdminRatePl
     return (
       <RatePlanForm
         label="Edit rate plan"
+        lockRoomType
         defaults={{ roomTypeId: plan.roomTypeId, name: plan.name, mealPlan: plan.mealPlan, cancellationPolicy: plan.cancellationPolicy, sortOrder: plan.sortOrder, active: plan.active }}
         roomTypes={roomTypes}
         submitLabel="Save plan"

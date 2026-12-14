@@ -7,10 +7,14 @@ import { searchAvailability } from "@/services/pricing/availability.service";
 const LIMIT = 60; // searches per minute per address
 const NO_STORE = { "Cache-Control": "no-store" };
 
-/** The caller's address: Vercel sets x-forwarded-for itself, so its first value is the client. */
+/**
+ * The caller's address as the hosting proxy saw it. x-real-ip and the last x-forwarded-for hop are
+ * written by the proxy; earlier x-forwarded-for values come from the client and are ignored.
+ */
 function clientAddress(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return (forwarded || request.headers.get("x-real-ip")?.trim() || "unknown").slice(0, 100);
+  const real = request.headers.get("x-real-ip")?.trim();
+  const lastHop = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  return (real || lastHop || "unknown").slice(0, 100);
 }
 
 async function allowed(address: string): Promise<boolean> {

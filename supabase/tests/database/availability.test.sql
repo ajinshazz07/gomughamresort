@@ -159,8 +159,8 @@ select is(pg_temp.n(pg_temp.rt('offplan'), 0, 2), 0, 'inactive rate plan is not 
 -- ---------------------------------------------------------------- permissions
 set local role anon;
 set local request.jwt.claims to '{"role":"anon"}';
-select lives_ok($$ select * from public.search_availability(current_date + 10, current_date + 12, 2, 0, 1) $$,
-  'anon can search availability');
+select throws_ok($$ select * from public.search_availability(current_date + 10, current_date + 12, 2, 0, 1) $$,
+  '42501', null, 'anon cannot call search_availability directly (only via the rate-limited API)');
 select throws_ok(format($$ select * from public.inventory_calendar(%L, %L, %L) $$, (select rt from fx where k = 'cal'), current_date, current_date),
   '42501', null, 'anon cannot read the inventory calendar');
 select throws_ok($$ select * from public.list_guests('', 1, null) $$, '42501', null, 'anon cannot list guests');
@@ -189,6 +189,9 @@ reset request.jwt.claims;
 
 select ok(has_function_privilege('service_role', 'public.hit_rate_limit(text,int,int)', 'execute'), 'service role can count requests');
 select ok(not has_function_privilege('anon', 'public.hit_rate_limit(text,int,int)', 'execute'), 'anon cannot call the rate limiter');
+select ok(not has_function_privilege('authenticated', 'public.search_availability(date,date,int,int,int)', 'execute'), 'signed-in users cannot skip the API either');
+select ok(has_function_privilege('service_role', 'public.search_availability(date,date,int,int,int)', 'execute'), 'the server can search');
+select ok(exists (select 1 from pg_indexes where schemaname = 'private' and tablename = 'rate_limits' and indexdef like '%(window_start)%'), 'old rate-limit rows are found by index');
 select ok(not has_function_privilege('authenticated', 'public.hit_rate_limit(text,int,int)', 'execute'), 'authenticated cannot call the rate limiter');
 select results_eq($$ values (public.hit_rate_limit('pgtap', 2, 60)), (public.hit_rate_limit('pgtap', 2, 60)), (public.hit_rate_limit('pgtap', 2, 60)) $$,
   $$ values (true), (true), (false) $$, 'third hit in the window is refused');

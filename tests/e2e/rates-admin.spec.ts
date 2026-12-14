@@ -119,3 +119,24 @@ test("front desk sees rates read-only; an editor cannot open rates", async ({ pa
   await expect(editorPage).toHaveURL(/\/admin\/dashboard\?error=forbidden$/);
   await editorPage.close();
 });
+
+test("RF#5: switching a plan off removes it from the public room page; its room type cannot be changed", async ({ page, browser }) => {
+  const rt = await createTestRoomType({ rateDays: 3 });
+  const visitor = await browser.newPage();
+  await visitor.goto(`/rooms/${rt.slug}`);
+  await expect(visitor.getByText("Room only", { exact: true })).toBeVisible(); // fills the page cache
+
+  await loginAsStaff(page, "manager");
+  await page.goto(`/admin/rates?plan=${rt.ratePlanId}`);
+  await page.getByRole("button", { name: "Edit plan" }).click();
+  const form = page.getByRole("form", { name: "Edit rate plan" });
+  await expect(form.getByLabel("Room type")).toBeDisabled();
+  await form.getByLabel("Bookable (shown to guests)").uncheck();
+  await form.getByRole("button", { name: "Save plan" }).click();
+  await expect(page.getByRole("button", { name: "Edit plan" })).toBeVisible();
+
+  await visitor.reload();
+  await expect(visitor.getByRole("heading", { level: 1, name: rt.name })).toBeVisible();
+  await expect(visitor.getByText("Room only", { exact: true })).toHaveCount(0);
+  await visitor.close();
+});

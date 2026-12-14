@@ -13,13 +13,15 @@ import type { ActionResult } from "@/lib/validation/auth";
 
 const selectClass = "h-8 rounded-lg border border-input bg-transparent px-2 text-sm";
 
-export function RatePlanForm({ label, defaults, roomTypes, submitLabel, onSave, onDone }: {
+export function RatePlanForm({ label, defaults, roomTypes, submitLabel, onSave, onDone, lockRoomType = false }: {
   label: string;
   defaults: RatePlanInput;
   roomTypes: { id: string; name: string }[];
   submitLabel: string;
   onSave: (v: RatePlanInput) => Promise<ActionResult>;
   onDone?: () => void;
+  /** Editing: the plan's prices belong to its room type, so it is shown but cannot change. */
+  lockRoomType?: boolean;
 }) {
   const { form, onSubmit, pending, error, message } = useActionForm(ratePlanSchema, defaults, async (v) => {
     const r = await onSave(v);
@@ -32,10 +34,18 @@ export function RatePlanForm({ label, defaults, roomTypes, submitLabel, onSave, 
     <form aria-label={label} onSubmit={onSubmit} noValidate className="grid gap-3 rounded-xl border p-4 sm:grid-cols-2">
       <div className="grid gap-2">
         <Label htmlFor={`${id}-type`}>Room type</Label>
-        <select id={`${id}-type`} className={selectClass} {...form.register("roomTypeId")}>
-          <option value="">Choose…</option>
-          {roomTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
+        {lockRoomType ? (
+          // Not registered: the value stays the plan's own room type from the form defaults.
+          <select id={`${id}-type`} className={selectClass} disabled value={defaults.roomTypeId} aria-describedby={`${id}-type-hint`}>
+            {roomTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        ) : (
+          <select id={`${id}-type`} className={selectClass} {...form.register("roomTypeId")}>
+            <option value="">Choose…</option>
+            {roomTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        )}
+        {lockRoomType ? <p id={`${id}-type-hint`} className="text-xs text-muted-foreground">A plan stays with its room type. Add a new plan for another type.</p> : null}
         {errors.roomTypeId ? <p className="text-sm text-destructive">{errors.roomTypeId.message}</p> : null}
       </div>
       <FormField id={`${id}-name`} label="Name" maxLength={60} {...form.register("name")} error={errors.name?.message} />

@@ -1,5 +1,5 @@
 import "server-only";
-import { createPublicClient } from "@/lib/supabase/public";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { UserFacingError } from "@/lib/action-error";
 import type { MealPlan } from "@/lib/rooms/meal-plans";
 import { availabilityQuerySchema, type AvailabilityQuery } from "@/lib/rooms/schemas";
@@ -22,10 +22,11 @@ export type AvailabilityOffer = {
 /**
  * Prices and availability are calculated in the database (public.search_availability), the one place
  * Phase 4's booking engine will also use. Not cached: inventory changes must show at once.
+ * Only the server may call it (the API route rate-limits first), so it runs as the service role.
  */
 export async function searchAvailability(query: AvailabilityQuery): Promise<AvailabilityOffer[]> {
   const q = availabilityQuerySchema.parse(query);
-  const { data, error } = await createPublicClient().rpc("search_availability", {
+  const { data, error } = await createAdminClient().rpc("search_availability", {
     p_check_in: q.checkIn,
     p_check_out: q.checkOut,
     p_adults: q.adults,

@@ -76,3 +76,11 @@ test("more than 60 searches a minute from one address are refused", async ({ req
   expect(await res.json()).toEqual({ error: "Too many searches. Try again in a minute." });
   expect((await search(request, q)).status()).toBe(200);
 });
+
+test("the limit follows the address the proxy saw, not one the client wrote", async ({ request }) => {
+  const real = ip();
+  const q = { ...stay, checkIn: resortDate(1), checkOut: resortDate(2) };
+  const forged = () => ({ "x-forwarded-for": `${ip()}, ${real}`, "x-real-ip": real });
+  for (let i = 0; i < 60; i++) expect((await request.get(`/api/availability?${new URLSearchParams(q)}`, { headers: forged() })).status()).toBe(200);
+  expect((await request.get(`/api/availability?${new URLSearchParams(q)}`, { headers: forged() })).status()).toBe(429);
+});

@@ -33,8 +33,10 @@ async function load(slug?: string): Promise<PublicRoomType[]> {
     .order("sort_order")
     .order("name");
   if (slug) query = query.eq("slug", slug);
-  const { data } = await query;
-  const rows = data ?? [];
+  // Throw rather than return nothing: an empty result would be cached for days.
+  const { data, error } = await query;
+  if (error) throw error;
+  const rows = data;
   const media = await getMediaByIds(rows.flatMap((r) => r.room_type_images.map((i) => i.media_id)));
   return rows.map((r) => ({
     id: r.id,

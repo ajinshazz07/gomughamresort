@@ -69,7 +69,9 @@ export async function updateRatePlan(id: string, input: RatePlanInput): Promise<
   const { data: before, error: readError } = await supabase.from("rate_plans").select("*").eq("id", id).maybeSingle();
   if (readError) throw readError;
   if (!before) throw new UserFacingError("That rate plan no longer exists.");
-  const next = planColumns(v);
+  // A plan's prices belong to its room type, so the room type never changes after creation.
+  const cols = planColumns(v);
+  const next = { name: cols.name, meal_plan: cols.meal_plan, cancellation_policy: cols.cancellation_policy, sort_order: cols.sort_order, active: cols.active };
   const { error } = await supabase.from("rate_plans").update(next).eq("id", id);
   if (error) throw error;
   const fields = (Object.keys(next) as (keyof typeof next)[]).filter((k) => before[k] !== next[k]);
