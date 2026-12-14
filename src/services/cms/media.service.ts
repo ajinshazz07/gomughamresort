@@ -62,7 +62,8 @@ export async function listMedia(): Promise<MediaListItem[]> {
   }));
 }
 
-export async function uploadMedia(input: { file: File; altText: string } & Dimensions): Promise<{ id: string }> {
+/** Uploads an image to the library and returns it ready to show (the picker chooses it at once). */
+export async function uploadMedia(input: { file: File; altText: string } & Dimensions): Promise<MediaItem & { fileName: string }> {
   const user = await requirePermission("media.manage");
   const altText = cleanAlt(input.altText);
   const { bytes, mime } = await readImage(input.file);
@@ -72,15 +73,18 @@ export async function uploadMedia(input: { file: File; altText: string } & Dimen
   const { error: uploadError } = await supabase.storage.from("media").upload(path, bytes, { contentType: mime, upsert: false });
   if (uploadError) throw new Error(`upload failed: ${uploadError.message}`);
 
+  const fileName = cleanFileName(input.file.name);
+  const width = cleanDimension(input.width);
+  const height = cleanDimension(input.height);
   const { data, error } = await supabase
     .from("media_library")
     .insert({
       storage_path: path,
-      file_name: cleanFileName(input.file.name),
+      file_name: fileName,
       mime_type: mime,
       size_bytes: bytes.length,
-      width: cleanDimension(input.width),
-      height: cleanDimension(input.height),
+      width,
+      height,
       alt_text: altText,
       uploaded_by: user.id,
     })
@@ -90,7 +94,7 @@ export async function uploadMedia(input: { file: File; altText: string } & Dimen
     await supabase.storage.from("media").remove([path]);
     throw new Error(`media row failed: ${error?.message}`);
   }
-  return { id: data.id };
+  return { id: data.id, url: mediaPublicUrl(path), alt: altText, width, height, fileName };
 }
 
 export async function updateAltText(id: string, altText: string): Promise<void> {
