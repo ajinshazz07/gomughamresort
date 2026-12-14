@@ -7,6 +7,8 @@ import { formatJoined } from "@/components/admin/guests/format";
 import { hasPermission } from "@/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
 import { getGuest } from "@/services/guests/guests.service";
+import { listGuestBookings } from "@/services/bookings/staff-bookings.service";
+import { stayDateLabel } from "@/lib/bookings/format";
 
 export const metadata: Metadata = { title: "Guest" };
 
@@ -18,6 +20,7 @@ async function GuestDetails({ params }: { params: PageProps<"/admin/guests/[id]"
   if (!UUID.test(id)) notFound();
   const guest = await getGuest(id);
   if (!guest) notFound();
+  const bookings = hasPermission(user.permissions, "bookings.view") ? await listGuestBookings(guest.id) : [];
   return (
     <div className="grid gap-6">
       <div className="grid gap-1">
@@ -25,10 +28,25 @@ async function GuestDetails({ params }: { params: PageProps<"/admin/guests/[id]"
         <p className="text-sm text-muted-foreground">{guest.email} · joined {formatJoined(guest.createdAt)}</p>
       </div>
       <GuestForm id={guest.id} defaults={{ fullName: guest.fullName ?? "", phone: guest.phone ?? "" }} canEdit={hasPermission(user.permissions, "guests.manage")} />
-      <section className="grid gap-2">
-        <h3 className="font-medium">Bookings</h3>
-        <p className="text-sm text-muted-foreground">Bookings will appear here from Phase 4.</p>
-      </section>
+      {hasPermission(user.permissions, "bookings.view") ? (
+        <section className="grid gap-2">
+          <h3 className="font-medium">Bookings</h3>
+          {bookings.length ? (
+            <ul className="grid gap-1 text-sm">
+              {bookings.map((b) => (
+                <li key={b.id} className="flex flex-wrap gap-x-3">
+                  <Link href={`/admin/bookings/${b.reference}`} className="font-medium hover:underline">{b.reference}</Link>
+                  <span>{b.roomTypeName}</span>
+                  <span className="text-muted-foreground">{stayDateLabel(b.checkIn)} → {stayDateLabel(b.checkOut)}</span>
+                  <span>{b.statusLabel}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">No bookings yet.</p>
+          )}
+        </section>
+      ) : null}
     </div>
   );
 }

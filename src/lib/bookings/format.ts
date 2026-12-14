@@ -18,3 +18,12 @@ export function plural(n: number, one: string, many = `${one}s`): string {
 export function partyLine(b: { adults: number; children: number; rooms: number }): string {
   return `${plural(b.adults, "adult")}, ${plural(b.children, "child", "children")}, ${plural(b.rooms, "room")}`;
 }
+
+const dateTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
+/** A timestamp in resort time, "14 Dec 2026, 14:35". */
+export function resortDateTimeLabel(timestamp: string): string {
+  return dateTime.format(new Date(timestamp));
+}

@@ -55,7 +55,7 @@ export type BookingView = {
 export const BOOKING_COLUMNS =
   "id, reference, status, check_in, check_out, adults, children, rooms_count, room_type_id, room_type_name, rate_plan_name, meal_plan, cancellation_policy, subtotal_minor, tax_minor, total_minor, guest_name, guest_email, guest_phone, special_requests, created_at, inventory_holds(expires_at, released_at)";
 
-type Row = {
+export type BookingRow = {
   id: string; reference: string; status: BookingStatus; check_in: string; check_out: string; adults: number; children: number;
   rooms_count: number; room_type_id: string; room_type_name: string; rate_plan_name: string; meal_plan: MealPlan; cancellation_policy: string;
   subtotal_minor: number; tax_minor: number; total_minor: number; guest_name: string | null; guest_email: string | null;
@@ -65,7 +65,7 @@ type Row = {
 
 const DAY_MS = 86_400_000;
 
-export function toBookingView(r: Row): BookingView {
+export function toBookingView(r: BookingRow): BookingView {
   const hold = r.inventory_holds;
   const open = hold && !hold.released_at && (r.status === "hold" || r.status === "pending_payment");
   return {
@@ -115,14 +115,14 @@ export async function getBooking(db: Db, idOrReference: string, opts: { ownerId?
   else return null;
   const { data, error } = await query.maybeSingle();
   if (error) throw error;
-  return data ? toBookingView(data as unknown as Row) : null;
+  return data ? toBookingView(data as unknown as BookingRow) : null;
 }
 
 /** The signed-in customer's own bookings, newest first. */
 export async function listOwnBookings(db: Db, userId: string): Promise<BookingView[]> {
   const { data, error } = await db.from("bookings").select(BOOKING_COLUMNS).eq("customer_id", userId).order("created_at", { ascending: false }).limit(100);
   if (error) throw error;
-  return (data as unknown as Row[]).map(toBookingView);
+  return (data as unknown as BookingRow[]).map(toBookingView);
 }
 
 async function mustGet(db: Db, id: string): Promise<BookingView> {

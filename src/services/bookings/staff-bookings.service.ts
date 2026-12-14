@@ -1,0 +1,195 @@
+import "server-only";
+import { BOOKING_STATUSES, type BookingStatus } from "@/lib/bookings/status";
+import { cancelReasonSchema, roomIdsSchema, staffNoteSchema } from "@/lib/bookings/staff-schemas";
+import { UserFacingError } from "@/lib/action-error";
+import { createClient } from "@/lib/supabase/server";
+import type { Db } from "@/lib/supabase/request";
+import { requirePermission } from "@/services/auth/session";
+import { logAdminAction } from "@/services/audit/audit.service";
+import { sendBookingEmail } from "@/services/notifications/notification.service";
+import { BOOKING_COLUMNS, getBooking, throwBookingError, toBookingView, type BookingRow, type BookingView } from "./bookings.service";
+
+export const BOOKINGS_PER_PAGE = 25;
+
+export type BookingFilters = { status?: string; from?: string; to?: string; q?: string; page?: number };
+
+export type StaffBookingView = BookingView & {
+  customerId: string | null;
+  source: string;
+  staffNote: string;
+  cancelReason: string | null;
+  confirmedAt: string | null;
+  cancelledAt: string | null;
+  checkedInAt: string | null;
+  checkedOutAt: string | null;
+  assignedRooms: { id: string; roomNumber: string }[];
+  availableRooms: { id: string; roomNumber: string }[];
+};
+
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A search term for PostgREST `or(... ilike ...)`: wildcards escaped, and no characters that would end the filter. */
+function likeTerm(q: string): string {
+  return q.replace(/[,()"*:]/g, " ").replace(/[\\%_]/g, (c) => `\\${c}`).trim();
+}
+
+async function db(): Promise<Db> {
+  return (await createClient()) as unknown as Db;
+}
+
+/** All bookings (bookings.view), arrivals soonest first, 25 a page. Search matches reference, guest name, email or phone. */
+export async function listBookings(f: BookingFilters): Promise<{ bookings: BookingView[]; total: number }> {
+  await requirePermission("bookings.view");
+  const page = Math.max(1, Math.floor(f.page ?? 1) || 1);
+  let query = (await db()).from("bookings").select(BOOKING_COLUMNS, { count: "exact" });
+  if (f.status && (BOOKING_STATUSES as string[]).includes(f.status)) query = query.eq("status", f.status as BookingStatus);
+  if (f.from && ISO.test(f.from)) query = query.gte("check_in", f.from);
+  if (f.to && ISO.test(f.to)) query = query.lte("check_in", f.to);
+  const term = likeTerm((f.q ?? "").slice(0, 100));
+  if (term) {
+    const p = `%${term}%`;
+    query = query.or(`reference.ilike.${p},guest_name.ilike.${p},guest_email.ilike.${p},guest_phone.ilike.${p}`);
+  }
+  const { data, error, count } = await query
+    .order("check_in")
+    .order("created_at")
+    .range((page - 1) * BOOKINGS_PER_PAGE, page * BOOKINGS_PER_PAGE - 1);
+  if (error) throw error;
+  return { bookings: (data as unknown as BookingRow[]).map(toBookingView), total: count ?? 0 };
+}
+
+/** One customer's bookings for the guest page in the admin panel. */
+export async function listGuestBookings(customerId: string): Promise<BookingView[]> {
+  await requirePermission("bookings.view");
+  const { data, error } = await (await db()).from("bookings").select(BOOKING_COLUMNS).eq("customer_id", customerId).order("check_in", { ascending: false }).limit(50);
+  if (error) throw error;
+  return (data as unknown as BookingRow[]).map(toBookingView);
+}
+
+type ExtraRow = {
+  customer_id: string | null; staff_note: string; cancel_reason: string | null; confirmed_at: string | null; cancelled_at: string | null;
+  checked_in_at: string | null; checked_out_at: string | null; booking_sources: { name: string } | null;
+  booking_rooms: { room_id: string; rooms: { room_number: string } | null }[];
+};
+
+export async function getStaffBooking(reference: string): Promise<StaffBookingView | null> {
+  await requirePermission("bookings.view");
+  const ref = reference.trim().toUpperCase();
+  if (!/^KR-[A-Z0-9]{6}$/.test(ref)) return null;
+  const client = await db();
+  const { data, error } = await client
+    .from("bookings")
+    .select(`${BOOKING_COLUMNS}, customer_id, staff_note, cancel_reason, confirmed_at, cancelled_at, checked_in_at, checked_out_at, booking_sources(name), booking_rooms(room_id, rooms(room_number))`)
+    .eq("reference", ref)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const row = data as unknown as BookingRow & ExtraRow;
+  const view = toBookingView(row);
+
+  const assignedRooms = row.booking_rooms
+    .map((r) => ({ id: r.room_id, roomNumber: r.rooms?.room_number ?? "?" }))
+    .sort((a, b) => a.roomNumber.localeCompare(b.roomNumber, undefined, { numeric: true }));
+
+  // Rooms of this type that no other live booking holds on any of these nights.
+  const [{ data: rooms, error: roomsError }, { data: taken, error: takenError }] = await Promise.all([
+    client.from("rooms").select("id, room_number").eq("room_type_id", view.roomTypeId).neq("status", "retired").order("room_number"),
+    client
+      .from("booking_rooms")
+      .select("room_id, bookings!inner(id, status, check_in, check_out)")
+      .in("bookings.status", ["confirmed", "checked_in"])
+      .lt("bookings.check_in", view.checkOut)
+      .gt("bookings.check_out", view.checkIn)
+      .neq("bookings.id", view.id),
+  ]);
+  if (roomsError) throw roomsError;
+  if (takenError) throw takenError;
+  const takenIds = new Set((taken ?? []).map((t) => t.room_id));
+  const availableRooms = (rooms ?? [])
+    .filter((r) => !takenIds.has(r.id))
+    .map((r) => ({ id: r.id, roomNumber: r.room_number }))
+    .sort((a, b) => a.roomNumber.localeCompare(b.roomNumber, undefined, { numeric: true }));
+
+  return {
+    ...view,
+    customerId: row.customer_id,
+    source: row.booking_sources?.name ?? "",
+    staffNote: row.staff_note,
+    cancelReason: row.cancel_reason,
+    confirmedAt: row.confirmed_at,
+    cancelledAt: row.cancelled_at,
+    checkedInAt: row.checked_in_at,
+    checkedOutAt: row.checked_out_at,
+    assignedRooms,
+    availableRooms,
+  };
+}
+
+type Change = {
+  permission: "bookings.update" | "bookings.cancel";
+  action: string;
+  to: BookingStatus | null; // null: the status does not change (room assignment)
+  call: (client: Db, id: string) => PromiseLike<{ error: { code?: string; message: string } | null }>;
+  email?: "confirmed" | "cancelled";
+};
+
+/** Runs one booking function as the signed-in staff member, then audits it ({reference, from, to}) and emails the guest. */
+async function change(id: string, c: Change): Promise<void> {
+  const user = await requirePermission(c.permission);
+  const client = await db();
+  const before = await getBooking(client, id);
+  if (!before) throw new UserFacingError("Booking not found.");
+  const { error } = await c.call(client, before.id);
+  if (error) throwBookingError(error);
+  await logAdminAction({
+    actorId: user.id,
+    action: c.action,
+    entityType: "booking",
+    entityId: before.id,
+    metadata: { reference: before.reference, from: before.status, to: c.to ?? before.status },
+  });
+  if (c.email) {
+    const after = await getBooking(client, before.id);
+    if (after) await sendBookingEmail(c.email, after);
+  }
+}
+
+export function confirmBooking(id: string, note: string): Promise<void> {
+  const n = staffNoteSchema.parse(note);
+  return change(id, {
+    permission: "bookings.update", action: "booking.confirmed", to: "confirmed", email: "confirmed",
+    call: (c, bid) => c.rpc("confirm_booking", { p_booking_id: bid, p_note: n }),
+  });
+}
+
+export function cancelBooking(id: string, reason: string): Promise<void> {
+  const parsed = cancelReasonSchema.safeParse(reason);
+  if (!parsed.success) throw new UserFacingError(parsed.error.issues[0].message);
+  return change(id, {
+    permission: "bookings.cancel", action: "booking.cancelled", to: "cancelled", email: "cancelled",
+    call: (c, bid) => c.rpc("cancel_booking", { p_booking_id: bid, p_reason: parsed.data }),
+  });
+}
+
+export function assignRooms(id: string, roomIds: string[]): Promise<void> {
+  const parsed = roomIdsSchema.safeParse(roomIds);
+  if (!parsed.success) throw new UserFacingError(parsed.error.issues[0].message);
+  return change(id, {
+    permission: "bookings.update", action: "booking.rooms_assigned", to: null,
+    call: (c, bid) => c.rpc("assign_booking_rooms", { p_booking_id: bid, p_room_ids: parsed.data }),
+  });
+}
+
+export function checkIn(id: string): Promise<void> {
+  return change(id, {
+    permission: "bookings.update", action: "booking.checked_in", to: "checked_in",
+    call: (c, bid) => c.rpc("check_in_booking", { p_booking_id: bid }),
+  });
+}
+
+export function checkOut(id: string): Promise<void> {
+  return change(id, {
+    permission: "bookings.update", action: "booking.checked_out", to: "checked_out",
+    call: (c, bid) => c.rpc("check_out_booking", { p_booking_id: bid }),
+  });
+}

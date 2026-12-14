@@ -23,7 +23,7 @@ test("front desk finds a guest by email and edits their phone", async ({ page })
   await page.goto(`/admin/guests?q=${encodeURIComponent(guest.email)}`);
   await table.getByRole("link", { name: guest.fullName }).click();
   await expect(page.getByRole("heading", { name: guest.fullName })).toBeVisible();
-  await expect(page.getByText("Bookings will appear here from Phase 4.")).toBeVisible();
+  await expect(page.getByText("No bookings yet.")).toBeVisible();
   await page.getByRole("textbox", { name: "Phone" }).fill("+91 98470 55555");
   await page.getByRole("button", { name: "Save guest" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
