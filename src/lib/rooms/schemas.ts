@@ -92,10 +92,15 @@ export const bulkRateSchema = z
     if (v.price === undefined && v.minStay === undefined && v.closedToArrival === "unchanged" && v.stopSell === "unchanged") {
       ctx.addIssue({ code: "custom", path: ["price"], message: "Choose something to change." });
     }
-  })
-  .transform(({ price, ...rest }) => ({ ...rest, priceMinor: price === undefined ? undefined : rupeesToMinor(price)! }));
+  });
+// No transform: the client sends the parsed values and the server parses them again, so parsing must be idempotent.
 export type BulkRateInput = z.input<typeof bulkRateSchema>;
 export type BulkRateChange = z.output<typeof bulkRateSchema>;
+
+/** The new price in paise, or undefined when the price is left unchanged. */
+export function bulkRatePriceMinor(v: BulkRateChange): number | undefined {
+  return v.price === undefined ? undefined : (rupeesToMinor(v.price) ?? undefined);
+}
 
 export const bulkInventorySchema = z
   .object({

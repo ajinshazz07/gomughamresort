@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  availabilityQuerySchema, bulkInventorySchema, bulkRateSchema, ratePlanSchema, roomSchema, roomTypeSchema,
+  availabilityQuerySchema, bulkRatePriceMinor, bulkInventorySchema, bulkRateSchema, ratePlanSchema, roomSchema, roomTypeSchema,
 } from "@/lib/rooms/schemas";
 
 const roomType = {
@@ -48,7 +48,12 @@ describe("bulkRateSchema", () => {
     expect(r.error!.issues[0].message).toBe("Choose something to change.");
   });
   it("turns the rupee price into paise", () => {
-    expect(bulkRateSchema.parse({ ...base, price: "7,500" }).priceMinor).toBe(750000);
+    expect(bulkRatePriceMinor(bulkRateSchema.parse({ ...base, price: "7,500" }))).toBe(750000);
+    expect(bulkRatePriceMinor(bulkRateSchema.parse({ ...base, stopSell: "yes" }))).toBeUndefined();
+  });
+  it("parses its own output again unchanged (client parses, then the server parses again)", () => {
+    const once = bulkRateSchema.parse({ ...base, price: "7,500", minStay: "2" });
+    expect(bulkRateSchema.parse(once)).toEqual(once);
   });
   it("refuses a price that is not rupees", () => {
     const r = bulkRateSchema.safeParse({ ...base, price: "abc" });
