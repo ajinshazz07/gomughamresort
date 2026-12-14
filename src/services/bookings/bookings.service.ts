@@ -5,6 +5,7 @@ import { guestDetailsSchema, holdRequestSchema, type GuestDetails, type HoldRequ
 import { BOOKING_STATUS_LABELS, guestCanCancel, type BookingStatus } from "@/lib/bookings/status";
 import type { MealPlan } from "@/lib/rooms/meal-plans";
 import type { Db } from "@/lib/supabase/request";
+import { sendBookingEmail } from "@/services/notifications/notification.service";
 
 /** An error from a booking function, with the HTTP status the API should answer with. */
 export class BookingError extends UserFacingError {
@@ -141,11 +142,15 @@ export async function completeBooking(db: Db, input: GuestDetails): Promise<Book
     p_booking_id: v.bookingId, p_guest_name: v.guestName, p_guest_email: v.guestEmail, p_guest_phone: v.guestPhone, p_special_requests: v.specialRequests,
   });
   if (error) throwBookingError(error);
-  return mustGet(db, v.bookingId);
+  const booking = await mustGet(db, v.bookingId);
+  await sendBookingEmail("received", booking);
+  return booking;
 }
 
 export async function cancelOwnBooking(db: Db, id: string, reason: string): Promise<BookingView> {
   const { error } = await db.rpc("cancel_booking", { p_booking_id: id, p_reason: reason.slice(0, 500) });
   if (error) throwBookingError(error);
-  return mustGet(db, id);
+  const booking = await mustGet(db, id);
+  await sendBookingEmail("cancelled", booking);
+  return booking;
 }

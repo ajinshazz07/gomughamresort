@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { completeViaApi, createTestCustomerSession, getViaApi, holdViaApi } from "./helpers/bookings";
-import { createTestRoomType, resortDate } from "./helpers/rooms";
+import { latestEmailFor } from "./helpers/mailpit";
+import { createTestRoomType, resortDate, shortId } from "./helpers/rooms";
 
 const stay = (ratePlanId: string, from = 5, nights = 2) => ({
   ratePlanId, checkIn: resortDate(from), checkOut: resortDate(from + nights), adults: 2, children: 0, rooms: 1,
@@ -20,9 +21,15 @@ test("a customer holds and completes a booking through the API with a Bearer tok
   expect(booking).toMatchObject({ status: "hold", statusLabel: "Held", totalMinor: 1365000, subtotalMinor: 1300000, taxMinor: 65000, currency: "INR", nights: 2 });
   expect(Date.parse(booking.holdExpiresAt)).toBeGreaterThan(Date.now() + 14 * 60_000);
 
-  const done = await completeViaApi(request, me.accessToken, { bookingId: booking.id, ...guest });
+  const guestEmail = `ann+${shortId()}@example.test`;
+  const done = await completeViaApi(request, me.accessToken, { bookingId: booking.id, ...guest, guestEmail });
   expect(done.status()).toBe(200);
   expect((await done.json()).booking).toMatchObject({ status: "pending_payment", statusLabel: "Waiting for payment", guestName: "Ann Mary", specialRequests: "Late arrival", canCancel: true });
+
+  // the "received" email is sent after the booking is saved
+  const mail = await latestEmailFor(guestEmail);
+  expect(mail.subject).toBe(`Booking ${booking.reference} received`);
+  expect(mail.text).toContain("Total ₹13,650 (incl. GST ₹650)");
 
   const got = await getViaApi(request, me.accessToken, booking.reference);
   expect(got.status()).toBe(200);

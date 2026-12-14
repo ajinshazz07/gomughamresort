@@ -15,3 +15,18 @@ export async function latestLinkFor(to: string, timeoutMs = 10_000): Promise<str
   }
   throw new Error(`No email for ${to} within ${timeoutMs}ms`);
 }
+
+/** Waits for the newest local email to `to` and returns its subject and plain text. */
+export async function latestEmailFor(to: string, timeoutMs = 10_000): Promise<{ subject: string; text: string }> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const search = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}&limit=1`);
+    const { messages } = (await search.json()) as { messages: { ID: string }[] };
+    if (messages.length) {
+      const message = (await (await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`)).json()) as { Subject: string; Text: string };
+      return { subject: message.Subject, text: message.Text };
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  throw new Error(`No email for ${to} within ${timeoutMs}ms`);
+}
