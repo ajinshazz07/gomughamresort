@@ -7,5 +7,6 @@ import { revalidateTag } from "next/cache";
 export async function POST() {
   if (process.env.NODE_ENV === "production") return new Response(null, { status: 404 });
   revalidateTag("cms", { expire: 0 });
+  revalidateTag("rooms", { expire: 0 });
   return new Response(null, { status: 204 });
 }

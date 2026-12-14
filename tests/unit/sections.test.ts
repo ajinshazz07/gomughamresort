@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { SECTION_TYPES, defaultSectionContent, parseSectionContent } from "@/lib/cms/sections";
+import { SECTION_LABELS, SECTION_TYPES, defaultSectionContent, parseSectionContent } from "@/lib/cms/sections";
 
 const id = "3f0c2b1e-8a4d-4c6b-9e2f-1a2b3c4d5e6f";
 
 describe("section schemas", () => {
-  it("covers the seven v1 section types", () => {
-    expect(SECTION_TYPES).toEqual(["hero", "text", "image", "gallery", "faq", "cta", "facilities"]);
+  it("covers the v1 section types (room cards added in Phase 3)", () => {
+    expect(SECTION_TYPES).toEqual(["hero", "text", "image", "gallery", "faq", "cta", "facilities", "room_cards"]);
   });
 
   it("accepts script text as plain text (the renderer escapes it)", () => {
@@ -51,3 +51,19 @@ describe("section schemas", () => {
     for (const t of SECTION_TYPES) expect(defaultSectionContent(t)).toBeTypeOf("object");
   });
 });
+
+describe("room cards section", () => {
+  const id = (n: number) => `6f1c2d3e-4b5a-4c6d-8e7f-${String(n).padStart(12, "0")}`;
+  it("accepts no room types (= all active types) and a heading", () => {
+    expect(parseSectionContent("room_cards", { roomTypeIds: [] }).ok).toBe(true);
+    expect(parseSectionContent("room_cards", { heading: "Stay with us", roomTypeIds: [id(1), id(2)] }).ok).toBe(true);
+  });
+  it("allows at most 12 room types", () => {
+    expect(parseSectionContent("room_cards", { roomTypeIds: Array.from({ length: 13 }, (_, i) => id(i)) }).ok).toBe(false);
+  });
+  it("is labelled and has a default", () => {
+    expect(SECTION_LABELS.room_cards).toBe("Room cards");
+    expect(defaultSectionContent("room_cards")).toEqual({ heading: "Our rooms", roomTypeIds: [] });
+  });
+});
+

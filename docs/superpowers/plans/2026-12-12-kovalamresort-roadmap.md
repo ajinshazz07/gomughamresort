@@ -65,7 +65,10 @@ Tables: `profiles`, `resorts`, `admin_audit_logs`.
 - Website pages under `src/app/(website)/`.
 **Acceptance:** admin publishes a change and the website shows it without a code change; drafts never show publicly; media replace/remove doesn't break pages.
 
-## Phase 3 — PMS basics
+## Phase 3 — PMS basics ✅ built 2026-12-14 (plan: `2026-12-14-kovalamresort-phase3-pms.md`)
+
+> **As built:** tables `room_types`, `room_type_images`, `rooms`, `rate_plans`, `daily_rates`, `daily_inventory`, `booking_sources`, `private.rate_limits`. Availability and prices are calculated by Postgres functions (`search_availability`, `inventory_calendar`); the "booked" term is `private.booked_rooms`, which returns 0 until Phase 4 replaces it with booking nights and holds. A date with no inventory row uses the number of non-retired physical rooms; a date with no price cannot be sold. GST per night (placeholder: 5% ≤ ₹7,500, else 18%). Admin uses server actions, not `/api/admin/rooms` or `/api/admin/inventory` routes; `GET /api/availability` is built and rate-limited. The `room_cards` CMS section moved here from Phase 2. Room types, counts and prices are placeholders until the owner answers (Phase 0). The original plan follows.
+
 
 - Tables: `room_types`, `rooms`, `rate_plans`, `daily_rates` (`price_minor` integer, `min_stay`, `closed_to_arrival`, `stop_sell`), `daily_inventory` (`total_rooms`, `out_of_order`, `manual_adjustment`), `booking_sources`.
 - No stored "available_rooms" number: availability is calculated (spec §7 formula).

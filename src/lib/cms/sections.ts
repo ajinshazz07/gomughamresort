@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 
-export const SECTION_TYPES = ["hero", "text", "image", "gallery", "faq", "cta", "facilities"] as const;
+export const SECTION_TYPES = ["hero", "text", "image", "gallery", "faq", "cta", "facilities", "room_cards"] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];
 
 export const SECTION_LABELS: Record<SectionType, string> = {
@@ -12,6 +12,7 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   faq: "FAQ",
   cta: "Call to action",
   facilities: "Facilities list",
+  room_cards: "Room cards",
 };
 
 const HREF_MESSAGE = "Use a page path like /contact, or an https://, mailto: or tel: link.";
@@ -76,6 +77,11 @@ export const sectionSchemas = {
     buttonHref: safeHrefSchema,
   }),
   facilities: z.object({ heading: optionalText(120) }),
+  room_cards: z.object({
+    heading: optionalText(120),
+    // Empty = every active room type. Hidden types are skipped when the page is shown.
+    roomTypeIds: z.array(z.guid()).max(12, "Choose at most 12 room types."),
+  }),
 } satisfies Record<SectionType, z.ZodType>;
 
 export type SectionContent<T extends SectionType> = z.output<(typeof sectionSchemas)[T]>;
@@ -96,6 +102,8 @@ export function defaultSectionContent(type: SectionType): Record<string, unknown
       return { heading: "", buttonLabel: "", buttonHref: "/" };
     case "facilities":
       return { heading: "Facilities" };
+    case "room_cards":
+      return { heading: "Our rooms", roomTypeIds: [] };
   }
 }
 

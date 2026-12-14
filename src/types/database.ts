@@ -43,6 +43,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"booking_sources": {
+                  Row: {
+                    "code": string,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "code"?: string,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"cms_pages": {
                   Row: {
                     "canonical_url": string | null,"created_at": string,"created_by": string | null,"id": string,"nav_order": number,"no_index": boolean,"og_image_id": string | null,"published_at": string | null,"published_content": Json | null,"seo_description": string | null,"seo_title": string | null,"show_in_nav": boolean,"slug": string,"status": string,"title": string,"updated_at": string,"updated_by": string | null
@@ -92,6 +106,58 @@ isOneToOne: false
       columns: ["page_id"]
 isOneToOne: false
       referencedRelation: "cms_pages"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"daily_inventory": {
+                  Row: {
+                    "id": string,"manual_adjustment": number,"out_of_order": number,"room_type_id": string,"stay_date": string,"total_rooms": number | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"manual_adjustment"?: number,"out_of_order"?: number,"room_type_id": string,"stay_date": string,"total_rooms"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "id"?: string,"manual_adjustment"?: number,"out_of_order"?: number,"room_type_id"?: string,"stay_date"?: string,"total_rooms"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "daily_inventory_room_type_id_fkey"
+      columns: ["room_type_id"]
+isOneToOne: false
+      referencedRelation: "room_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "daily_inventory_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"daily_rates": {
+                  Row: {
+                    "closed_to_arrival": boolean,"id": string,"min_stay": number,"price_minor": number,"rate_plan_id": string,"stay_date": string,"stop_sell": boolean,"tax_rule": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_to_arrival"?: boolean,"id"?: string,"min_stay"?: number,"price_minor": number,"rate_plan_id": string,"stay_date": string,"stop_sell"?: boolean,"tax_rule"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "closed_to_arrival"?: boolean,"id"?: string,"min_stay"?: number,"price_minor"?: number,"rate_plan_id"?: string,"stay_date"?: string,"stop_sell"?: boolean,"tax_rule"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "daily_rates_rate_plan_id_fkey"
+      columns: ["rate_plan_id"]
+isOneToOne: false
+      referencedRelation: "rate_plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "daily_rates_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -163,6 +229,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_plans": {
+                  Row: {
+                    "active": boolean,"cancellation_policy": string,"created_at": string,"id": string,"meal_plan": Database["public"]['Enums']["meal_plan"],"name": string,"room_type_id": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"cancellation_policy"?: string,"created_at"?: string,"id"?: string,"meal_plan"?: Database["public"]['Enums']["meal_plan"],"name": string,"room_type_id": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"cancellation_policy"?: string,"created_at"?: string,"id"?: string,"meal_plan"?: Database["public"]['Enums']["meal_plan"],"name"?: string,"room_type_id"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rate_plans_room_type_id_fkey"
+      columns: ["room_type_id"]
+isOneToOne: false
+      referencedRelation: "room_types"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"resorts": {
                   Row: {
                     "address": string | null,"created_at": string,"currency": string,"email": string | null,"id": string,"name": string,"phone": string | null,"slug": string,"timezone": string
@@ -195,6 +281,78 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "permissions"
       referencedColumns: ["code"]
+    }
+                  ]
+                },"room_type_images": {
+                  Row: {
+                    "media_id": string,"room_type_id": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "media_id": string,"room_type_id": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "media_id"?: string,"room_type_id"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "room_type_images_media_id_fkey"
+      columns: ["media_id"]
+isOneToOne: false
+      referencedRelation: "media_library"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "room_type_images_room_type_id_fkey"
+      columns: ["room_type_id"]
+isOneToOne: false
+      referencedRelation: "room_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"room_types": {
+                  Row: {
+                    "active": boolean,"amenities": (string)[],"created_at": string,"description": string,"id": string,"max_adults": number,"max_children": number,"max_occupancy": number,"name": string,"resort_id": string,"slug": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"amenities"?: (string)[],"created_at"?: string,"description"?: string,"id"?: string,"max_adults": number,"max_children"?: number,"max_occupancy": number,"name": string,"resort_id"?: string,"slug": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"amenities"?: (string)[],"created_at"?: string,"description"?: string,"id"?: string,"max_adults"?: number,"max_children"?: number,"max_occupancy"?: number,"name"?: string,"resort_id"?: string,"slug"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "room_types_resort_id_fkey"
+      columns: ["resort_id"]
+isOneToOne: false
+      referencedRelation: "resorts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rooms": {
+                  Row: {
+                    "created_at": string,"floor": string,"id": string,"notes": string,"resort_id": string,"room_number": string,"room_type_id": string,"status": Database["public"]['Enums']["room_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"floor"?: string,"id"?: string,"notes"?: string,"resort_id"?: string,"room_number": string,"room_type_id": string,"status"?: Database["public"]['Enums']["room_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"floor"?: string,"id"?: string,"notes"?: string,"resort_id"?: string,"room_number"?: string,"room_type_id"?: string,"status"?: Database["public"]['Enums']["room_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rooms_resort_id_fkey"
+      columns: ["resort_id"]
+isOneToOne: false
+      referencedRelation: "resorts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rooms_room_type_id_fkey"
+      columns: ["room_type_id"]
+isOneToOne: false
+      referencedRelation: "room_types"
+      referencedColumns: ["id"]
     }
                   ]
                 },"site_settings": {
@@ -232,17 +390,35 @@ isOneToOne: false
 "has_permission":
 { Args: { "p": string }; Returns: boolean
                            },
+"hit_rate_limit":
+{ Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"inventory_calendar":
+{ Args: { "p_from": string,"p_room_type_id": string,"p_to": string }; Returns: {
+              "available": number,"booked": number,"is_default_total": boolean,"manual_adjustment": number,"out_of_order": number,"stay_date": string,"total_rooms": number
+            }[]
+                           },
 "is_admin_panel_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"list_guests":
+{ Args: { "p_id"?: string,"p_page"?: number,"p_search"?: string }; Returns: {
+              "created_at": string,"email": string,"full_name": string,"id": string,"phone": string,"total_count": number
+            }[]
                            },
 "media_usage":
 { Args: { "p_media_id": string }; Returns: {
               "kind": string,"label": string
             }[]
+                           },
+"search_availability":
+{ Args: { "p_adults": number,"p_check_in": string,"p_check_out": string,"p_children": number,"p_rooms": number }; Returns: {
+              "meal_plan": Database["public"]['Enums']["meal_plan"],"nights": number,"rate_plan_id": string,"rate_plan_name": string,"room_type_id": string,"room_type_name": string,"room_type_slug": string,"rooms_left": number,"subtotal_minor": number,"tax_minor": number,"total_minor": number
+            }[]
                            }
           }
           Enums: {
-            "app_role": "customer"|"front_desk"|"editor"|"manager"|"admin"
+            "app_role": "customer"|"front_desk"|"editor"|"manager"|"admin","meal_plan": "room_only"|"breakfast"|"half_board"|"full_board","room_status": "clean"|"dirty"|"out_of_order"|"retired"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -362,7 +538,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["customer", "front_desk", "editor", "manager", "admin"]
+            "app_role": ["customer", "front_desk", "editor", "manager", "admin"],"meal_plan": ["room_only", "breakfast", "half_board", "full_board"],"room_status": ["clean", "dirty", "out_of_order", "retired"]
           }
         }
 } as const

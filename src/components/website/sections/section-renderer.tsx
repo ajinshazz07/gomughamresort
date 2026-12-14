@@ -8,6 +8,7 @@ import { GallerySection } from "./gallery";
 import { FaqSection } from "./faq";
 import { CtaSection } from "./cta";
 import { FacilitiesSection } from "./facilities";
+import { RoomCardsSection } from "./room-cards";
 
 export function imageIdsIn(sections: PublishedSection[]): string[] {
   const ids: string[] = [];
@@ -37,6 +38,8 @@ function renderSection(section: PublishedSection, media: Record<string, MediaIte
       return <CtaSection {...props} />;
     case "facilities":
       return <FacilitiesSection {...props} />;
+    case "room_cards":
+      return <RoomCardsSection {...props} />;
     default:
       return null;
   }

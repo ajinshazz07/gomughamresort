@@ -7,9 +7,9 @@ import { SECTION_LABELS, SECTION_TYPES, type SectionType } from "@/lib/cms/secti
 import { addSectionAction } from "@/app/admin/(panel)/cms/actions";
 import type { EditorSection } from "@/services/cms/pages.service";
 import type { MediaOption } from "./media-picker";
-import { SectionEditor } from "./section-editor";
+import { SectionEditor, type RoomTypeChoice } from "./section-editor";
 
-export function SectionList({ pageId, sections, media, canEdit }: { pageId: string; sections: EditorSection[]; media: MediaOption[]; canEdit: boolean }) {
+export function SectionList({ pageId, sections, media, roomTypes, canEdit }: { pageId: string; sections: EditorSection[]; media: MediaOption[]; roomTypes: RoomTypeChoice[]; canEdit: boolean }) {
   const [type, setType] = useState<SectionType>("hero");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -20,7 +20,7 @@ export function SectionList({ pageId, sections, media, canEdit }: { pageId: stri
       <h2 className="text-lg font-semibold">Sections</h2>
       {sections.length ? null : <p className="text-sm text-muted-foreground">This page has no sections yet.</p>}
       {sections.map((s, i) => (
-        <SectionEditor key={s.id} id={s.id} type={s.type} position={i + 1} total={sections.length} initialContent={s.content} media={media} canEdit={canEdit} />
+        <SectionEditor key={s.id} id={s.id} type={s.type} position={i + 1} total={sections.length} initialContent={s.content} media={media} roomTypes={roomTypes} canEdit={canEdit} />
       ))}
       {canEdit ? (
         <div className="flex flex-wrap items-end gap-3 rounded-xl border border-dashed p-4">

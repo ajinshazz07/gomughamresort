@@ -117,7 +117,7 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}';
 select is(public.has_permission('dashboard.view'), true, 'manager has dashboard.view');
 select is((select count(*) from public.profiles)::int, current_setting('test.profile_total')::int, 'manager sees all profiles (guests.view)');
-update public.profiles set role = 'admin' where id = '22222222-2222-2222-2222-222222222222';
+select throws_ok($$ update public.profiles set role = 'admin' where id = '22222222-2222-2222-2222-222222222222' $$, '42501', null, 'manager role change on a guest is refused (Phase 3: guests.manage reaches the row, the trigger refuses)');
 select is((select count(*) from public.admin_audit_logs where entity_id = '22222222-2222-2222-2222-222222222222')::int, 0, 'manager''s refused role change wrote no audit row');
 reset role;
 reset request.jwt.claims;

@@ -54,7 +54,9 @@ function TextInput(props: {
 
 const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : typeof v === "string" && v ? [v] : []);
 
-function Fields({ type, content, set, errors, media }: { type: SectionType; content: Content; set: (n: string, v: unknown) => void; errors: Errors; media: MediaOption[] }) {
+export type RoomTypeChoice = { id: string; name: string; active: boolean };
+
+function Fields({ type, content, set, errors, media, roomTypes }: { type: SectionType; content: Content; set: (n: string, v: unknown) => void; errors: Errors; media: MediaOption[]; roomTypes: RoomTypeChoice[] }) {
   const field = { content, set, errors };
   const linkHint = "A page path like /contact, or an https://, mailto: or tel: link.";
   switch (type) {
@@ -141,6 +143,35 @@ function Fields({ type, content, set, errors, media }: { type: SectionType; cont
           <p className="text-sm text-muted-foreground">Shows the published facilities from the Facilities tab, in their order.</p>
         </>
       );
+    case "room_cards": {
+      const chosen = ids(content.roomTypeIds);
+      return (
+        <>
+          <TextInput label="Heading" name="heading" maxLength={120} {...field} />
+          <fieldset className="grid gap-2">
+            <legend className="text-sm font-medium">Room types to show</legend>
+            {roomTypes.length ? (
+              roomTypes.map((t) => (
+                <label key={t.id} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-4"
+                    checked={chosen.includes(t.id)}
+                    onChange={(e) => set("roomTypeIds", e.target.checked ? [...chosen, t.id] : chosen.filter((x) => x !== t.id))}
+                  />
+                  {t.name}
+                  {t.active ? null : <span className="text-xs text-muted-foreground">(hidden on the site)</span>}
+                </label>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">No room types yet.</p>
+            )}
+            <p className="text-xs text-muted-foreground">Leave all unticked to show every active room type. Hidden room types are never shown.</p>
+            {errors.roomTypeIds ? <p className="text-sm text-destructive">{errors.roomTypeIds}</p> : null}
+          </fieldset>
+        </>
+      );
+    }
   }
 }
 
@@ -151,6 +182,7 @@ export function SectionEditor(props: {
   total: number;
   initialContent: Content;
   media: MediaOption[];
+  roomTypes: RoomTypeChoice[];
   canEdit: boolean;
 }) {
   const [content, setContent] = useState<Content>(props.initialContent);
@@ -242,7 +274,7 @@ export function SectionEditor(props: {
         }}
       >
         <fieldset disabled={!props.canEdit} className="grid gap-4">
-          <Fields type={props.type} content={content} set={set} errors={errors} media={props.media} />
+          <Fields type={props.type} content={content} set={set} errors={errors} media={props.media} roomTypes={props.roomTypes} />
         </fieldset>
         {errors._ ? <p className="text-sm text-destructive">{errors._}</p> : null}
         {formError ? (

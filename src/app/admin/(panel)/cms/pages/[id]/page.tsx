@@ -10,6 +10,7 @@ import { hasPermission } from "@/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
 import { listMedia } from "@/services/cms/media.service";
 import { getPageForEditor } from "@/services/cms/pages.service";
+import { listRoomTypes } from "@/services/rooms/room-types.service";
 
 export const metadata: Metadata = { title: "Edit page" };
 
@@ -23,7 +24,11 @@ async function Editor({
   const user = await requirePagePermission("cms.view");
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  const [page, media] = await Promise.all([getPageForEditor(id), listMedia()]);
+  const [page, media, roomTypes] = await Promise.all([
+    getPageForEditor(id),
+    listMedia(),
+    hasPermission(user.permissions, "rooms.view") ? listRoomTypes() : Promise.resolve([]),
+  ]);
   if (!page) notFound();
   const canEdit = hasPermission(user.permissions, "cms.edit");
 
@@ -66,6 +71,7 @@ async function Editor({
           pageId={page.id}
           sections={page.sections}
           media={media}
+          roomTypes={roomTypes.map((t) => ({ id: t.id, name: t.name, active: t.active }))}
           canEdit={canEdit}
         />
       </div>
