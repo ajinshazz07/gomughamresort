@@ -128,7 +128,7 @@ Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the calle
 | `daily_inventory` | 3 | `inventory.view` (a missing row means: default for that date) | `inventory.manage` | `inventory.manage` | `inventory.manage` (back to the default) |
 | `booking_sources` | 3 | `bookings.view` | — (migration seed) | — | — |
 | `private.rate_limits` | 3 | — (private schema) | fn `public.hit_rate_limit`, executable by `service_role` only | fn | fn |
-| `inventory_holds` | 4 | `bookings.view` (one row per booking: expiry time and release) | fn | fn | — (expire via fn) |
+| `inventory_holds` | 4 | own via parent booking (for the countdown), or `bookings.view` (one row per booking: expiry time and release) | fn | fn | — (expire via fn) |
 | `bookings` | 4 | own (`customer_id = auth.uid()`), or `bookings.view` | fn only (customer hold/checkout; `bookings.create` for walk-in/phone), svc (OTA, Phase 6) | fn only (status changes: `bookings.update` confirm/assign/check-in/out, `bookings.cancel`; the owner may cancel only while `hold` or `pending_payment`) | — |
 | `booking_nights`, `booking_guests`, `booking_rooms` | 4 | own via parent booking, or `bookings.view` (`booking_rooms`: staff only) | fn / svc | fn (`bookings.update`: room assignment) | — |
 | `payments` | 5 | own via booking, or `payments.view` | svc | svc | — |

@@ -93,10 +93,11 @@ set local request.jwt.claims to '{"sub":"c4000000-0000-0000-0000-000000000002","
 select is((select count(*) from public.bookings)::int, 1, 'guest two sees only their own booking');
 select is((select count(*) from public.booking_nights)::int, 1, 'guest two sees only their own nights');
 select is((select count(*) from public.booking_guests)::int, 1, 'guest two sees only their own guests');
-select is((select count(*) from public.inventory_holds)::int, 0, 'customers never see holds');
+select is((select count(*) from public.inventory_holds)::int, 0, 'guest two sees no holds (has none)');
 set local request.jwt.claims to '{"sub":"c4000000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is((select count(*) from public.bookings)::int, 7, 'guest one sees their 7 bookings');
 select is((select count(*) from public.booking_rooms)::int, 0, 'customers never see room assignments, even their own');
+select is((select count(*) from public.inventory_holds)::int, 3, 'guest one sees the expiry of their own 3 holds (for the countdown)');
 select throws_ok($$ update public.bookings set status = 'confirmed' $$, '42501', null, 'customers cannot update bookings');
 select throws_ok($$ insert into public.booking_guests (booking_id, full_name) values ('b4000000-0000-0000-0000-000000000001', 'X') $$,
   '42501', null, 'customers cannot insert guests');
