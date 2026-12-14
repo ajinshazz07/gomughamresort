@@ -15,7 +15,7 @@ describe("formatInr", () => {
     expect(formatInr(650005)).toBe("₹6,500.05");
   });
   it("accepts bigint totals", () => {
-    expect(formatInr(1890000n)).toBe("₹18,900");
+    expect(formatInr(BigInt(1890000))).toBe("₹18,900");
   });
 });
 

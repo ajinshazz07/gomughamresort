@@ -1,15 +1,18 @@
 // Money is stored as integer paise (spec §7). These helpers only format and parse; they never use floats.
 
+const ZERO = BigInt(0);
+const HUNDRED = BigInt(100);
+
 const rupeeFormat = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 
 /** 650000 → "₹6,500"; 650050 → "₹6,500.50"; 12500000 → "₹1,25,000". */
 export function formatInr(minor: number | bigint): string {
   const total = BigInt(minor);
-  const negative = total < 0n;
+  const negative = total < ZERO;
   const abs = negative ? -total : total;
-  const rupees = abs / 100n;
-  const paise = abs % 100n;
-  const text = rupeeFormat.format(rupees) + (paise === 0n ? "" : `.${paise.toString().padStart(2, "0")}`);
+  const rupees = abs / HUNDRED;
+  const paise = abs % HUNDRED;
+  const text = rupeeFormat.format(rupees) + (paise === ZERO ? "" : `.${paise.toString().padStart(2, "0")}`);
   return `${negative ? "-" : ""}₹${text}`;
 }
 
