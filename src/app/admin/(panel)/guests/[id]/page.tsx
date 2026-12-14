@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { GuestForm } from "@/components/admin/guests/guest-form";
+import { formatJoined } from "@/components/admin/guests/format";
+import { hasPermission } from "@/lib/permissions/permissions";
+import { requirePagePermission } from "@/services/auth/session";
+import { getGuest } from "@/services/guests/guests.service";
+
+export const metadata: Metadata = { title: "Guest" };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function GuestDetails({ params }: { params: PageProps<"/admin/guests/[id]">["params"] }) {
+  const user = await requirePagePermission("guests.view");
+  const { id } = await params;
+  if (!UUID.test(id)) notFound();
+  const guest = await getGuest(id);
+  if (!guest) notFound();
+  return (
+    <div className="grid gap-6">
+      <div className="grid gap-1">
+        <h2 className="text-lg font-semibold">{guest.fullName || "(no name)"}</h2>
+        <p className="text-sm text-muted-foreground">{guest.email} · joined {formatJoined(guest.createdAt)}</p>
+      </div>
+      <GuestForm id={guest.id} defaults={{ fullName: guest.fullName ?? "", phone: guest.phone ?? "" }} canEdit={hasPermission(user.permissions, "guests.manage")} />
+      <section className="grid gap-2">
+        <h3 className="font-medium">Bookings</h3>
+        <p className="text-sm text-muted-foreground">Bookings will appear here from Phase 4.</p>
+      </section>
+    </div>
+  );
+}
+
+export default function GuestPage(props: PageProps<"/admin/guests/[id]">) {
+  return (
+    <div className="grid gap-4">
+      <Link href="/admin/guests" className="text-sm text-muted-foreground hover:underline">← All guests</Link>
+      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+        <GuestDetails params={props.params} />
+      </Suspense>
+    </div>
+  );
+}
