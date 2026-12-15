@@ -31,12 +31,12 @@ grant execute on function pg_temp.last() to authenticated;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c7000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
--- Important 1: after details, the rooms are kept 24 hours (until online payment exists)
+-- Important 1: after details, the rooms are kept for the payment window (30 minutes since Phase 5)
 select lives_ok($$ select pg_temp.hold(1) $$, 'hold one room');
 select lives_ok($$ select public.complete_booking(pg_temp.last(), 'Guest One', 'one@example.test', '+91 98470 11111', '') $$, 'details entered');
 reset role;
-select ok((select expires_at between now() + interval '23 hours 59 minutes' and now() + interval '24 hours 1 minute'
-           from public.inventory_holds where booking_id = (select id from h order by k limit 1)), 'pending payment is kept for 24 hours');
+select ok((select expires_at between now() + interval '29 minutes' and now() + interval '31 minutes'
+           from public.inventory_holds where booking_id = (select id from h order by k limit 1)), 'pending payment is kept for 30 minutes');
 
 -- Important 2a: at most 5 rooms waiting per customer
 set local role authenticated;

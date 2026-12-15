@@ -643,10 +643,33 @@ isOneToOne: false
               "created_at": string,"email": string,"full_name": string,"id": string,"phone": string,"total_count": number
             }[]
                            },
+"mark_payment_reviewed":
+{ Args: { "p_payment_id": string }; Returns: undefined
+                           },
 "media_usage":
 { Args: { "p_media_id": string }; Returns: {
               "kind": string,"label": string
             }[]
+                           },
+"open_payment_order":
+{ Args: { "p_booking_id": string }; Returns: {
+              "amount_minor": number,"provider_order_id": string
+            }[]
+                           },
+"record_payment_captured":
+{ Args: { "p_amount_minor": number,"p_currency": string,"p_method": string,"p_order_id": string,"p_payment_id": string }; Returns: string
+                           },
+"record_payment_failed":
+{ Args: { "p_order_id": string,"p_payment_id": string,"p_reason": string }; Returns: undefined
+                           },
+"record_payment_order":
+{ Args: { "p_amount_minor": number,"p_booking_id": string,"p_order_id": string,"p_provider": string }; Returns: undefined
+                           },
+"record_refund_result":
+{ Args: { "p_failure": string,"p_provider_refund_id": string,"p_refund_id": string,"p_status": Database["public"]['Enums']["refund_status"] }; Returns: boolean
+                           },
+"request_refund":
+{ Args: { "p_amount_minor": number,"p_payment_id": string,"p_reason": string }; Returns: string
                            },
 "search_availability":
 { Args: { "p_adults": number,"p_check_in": string,"p_check_out": string,"p_children": number,"p_rooms": number }; Returns: {
