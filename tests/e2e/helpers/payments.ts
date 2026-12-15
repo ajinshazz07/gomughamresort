@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import type { APIRequestContext } from "@playwright/test";
 import { completeViaApi, createTestCustomerSession, holdViaApi } from "./bookings";
 import { createTestRoomType, resortDate, shortId } from "./rooms";
+import { serviceClient } from "./supabase-admin";
 
 // The fake provider's secrets (paymentEnv defaults when PAYMENT_PROVIDER=fake).
 const FAKE_KEY_SECRET = "fake_key_secret";
@@ -73,4 +74,13 @@ export function webhookViaApi(
     headers: { "content-type": "application/json", "x-razorpay-signature": signature, "x-razorpay-event-id": opts.eventId ?? `evt_${randomUUID()}` },
     data: body,
   });
+}
+
+/** Moves a booking's hold expiry into the past (as if the payment window ran out; the expiry job may not have run yet). */
+export async function expireHoldNow(bookingId: string) {
+  const { error } = await serviceClient()
+    .from("inventory_holds")
+    .update({ expires_at: new Date(Date.now() - 60_000).toISOString() })
+    .eq("booking_id", bookingId);
+  if (error) throw error;
 }

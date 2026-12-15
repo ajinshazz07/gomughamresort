@@ -58,7 +58,8 @@ async function mustOwn(db: Db, userId: string, bookingId: string): Promise<Booki
   return booking;
 }
 
-const holdStillOpen = (b: BookingView) =>
+/** Waiting for payment with time left on the window (the expiry job may not have run yet: the clock decides). */
+export const paymentWindowOpen = (b: Pick<BookingView, "status" | "holdExpiresAt">) =>
   b.status === "pending_payment" && b.holdExpiresAt !== null && Date.parse(b.holdExpiresAt) > Date.now();
 
 async function openOrder(bookingId: string): Promise<{ orderId: string; amountMinor: number } | null> {
@@ -84,7 +85,7 @@ export async function startPayment(db: Db, userId: string, bookingId: string): P
   const existing = await openOrder(booking.id);
   if (existing) return started(existing);
   // Don't create an order at Razorpay for a booking that can't be paid (the database checks again).
-  if (!holdStillOpen(booking)) throw new BookingError("This booking can't be paid now.", 409);
+  if (!paymentWindowOpen(booking)) throw new BookingError("This booking can't be paid now.", 409);
 
   const { orderId } = await fromProvider(() =>
     provider.createOrder({

@@ -35,7 +35,7 @@ export function GuestDetailsForm({ defaults }: { defaults: GuestDetails }) {
       </div>
       <FormMessage error={error} />
       <Button type="submit" disabled={pending} className="justify-self-start">
-        {pending ? "Confirming…" : "Confirm booking"}
+        {pending ? "Saving…" : "Continue to payment"}
       </Button>
     </form>
   );

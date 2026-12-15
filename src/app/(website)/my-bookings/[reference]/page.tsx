@@ -3,12 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingSummary } from "@/components/website/booking/booking-summary";
 import { CancelBookingButton } from "@/components/website/booking/cancel-booking-button";
+import { HoldCountdown } from "@/components/website/booking/hold-countdown";
+import { PayButton } from "@/components/website/booking/pay-button";
+import { resortTimeLabel } from "@/lib/bookings/format";
+import { formatInr } from "@/lib/rooms/money";
 import { createClient } from "@/lib/supabase/server";
 import type { Db } from "@/lib/supabase/request";
 import { requireCustomer } from "@/services/auth/session";
 import { getBooking } from "@/services/bookings/bookings.service";
+import { paymentWindowOpen } from "@/services/payments/payments.service";
 import { getPublicSettings } from "@/services/cms/public-cms.service";
-import { keptUntil } from "@/services/notifications/templates";
 
 // Who is asking decides between the booking and a 404, so there is no shell worth showing first.
 export const instant = false;
@@ -18,25 +22,50 @@ export const metadata: Metadata = { title: "Booking", robots: { index: false } }
 export default async function MyBookingPage({ params }: PageProps<"/my-bookings/[reference]">) {
   const { reference } = await params;
   const user = await requireCustomer(`/my-bookings/${encodeURIComponent(reference)}`);
-  const booking = await getBooking((await createClient()) as unknown as Db, reference, { ownerId: user.id });
+  const db = (await createClient()) as unknown as Db;
+  const booking = await getBooking(db, reference, { ownerId: user.id });
   if (!booking) notFound();
   const settings = await getPublicSettings();
   const stillHeld = booking.holdOpen;
   const contact = [settings.phone, settings.email].filter(Boolean).join(" or ");
+
+  const waiting = booking.status === "pending_payment";
+  const windowEnd = booking.holdExpiresAt;
+  const payable = paymentWindowOpen(booking);
+  const expired = booking.status === "expired" || (waiting && windowEnd !== null && !payable);
+
+  // "Confirmed. Paid ₹…": what was paid online for this booking (own rows only, by RLS); flagged payments aside.
+  let paidMinor = 0;
+  if (booking.status === "confirmed") {
+    const { data: paid } = await db
+      .from("payments")
+      .select("amount_minor")
+      .eq("booking_id", booking.id)
+      .eq("status", "paid")
+      .is("review_reason", null);
+    paidMinor = (paid ?? []).reduce((sum, p) => sum + Number(p.amount_minor), 0);
+  }
+  const statusLine = paidMinor > 0 ? `Confirmed. Paid ${formatInr(paidMinor)}.` : booking.statusLabel;
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
       <Link href="/my-bookings" className="text-sm underline underline-offset-4">← My bookings</Link>
       <div className="grid gap-1">
         <h1 className="text-2xl font-semibold">Booking {booking.reference}</h1>
-        <p className="font-medium">{booking.statusLabel}</p>
+        <p className="font-medium">{statusLine}</p>
       </div>
-      {booking.status === "pending_payment" ? (
+      {payable ? (
         <p className="rounded-lg bg-muted p-4">
-          Waiting for payment: online payment is coming soon.{" "}
-          {booking.holdExpiresAt ? keptUntil(booking.holdExpiresAt) : "The resort will contact you to confirm."}
+          Waiting for payment until {resortTimeLabel(windowEnd!)} (<HoldCountdown expiresAt={windowEnd!} /> left).
+          Pay {formatInr(booking.totalMinor)} to confirm your booking.
         </p>
+      ) : waiting && windowEnd === null ? (
+        <p className="rounded-lg bg-muted p-4">Waiting for payment. The resort will contact you to confirm.</p>
       ) : null}
+      {expired ? (
+        <p role="alert" className="rounded-lg border border-destructive/40 p-4">This booking has expired. Its rooms are released.</p>
+      ) : null}
+      <PayButton bookingId={booking.id} amountLabel={formatInr(booking.totalMinor)} payable={payable} />
       {stillHeld ? (
         <Link href={`/book/${booking.reference}`} className="justify-self-start underline underline-offset-4">Finish this booking</Link>
       ) : null}
