@@ -105,3 +105,15 @@ test("an invalid email link goes back to login with a message", async ({ page })
   await expect(page).toHaveURL(/\/login\?error=link$/);
   await expect(page.getByText("That link is invalid or has expired. Please try again.")).toBeVisible();
 });
+
+test("My bookings has the site header and footer and uses the site font", async ({ page }) => {
+  await register(page, `cust+${Date.now()}-h@example.test`);
+  await expect(page).toHaveURL(/\/my-bookings$/);
+  await expect(page.getByText("You have no bookings yet.")).toBeVisible();
+
+  await expect(page.getByRole("banner").getByRole("link", { name: "Book", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+  await expect(page.getByRole("main")).toHaveCount(1);
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/geist/i);
+});

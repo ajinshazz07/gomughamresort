@@ -25,7 +25,7 @@ export default async function MyBookingPage({ params }: PageProps<"/my-bookings/
   const contact = [settings.phone, settings.email].filter(Boolean).join(" or ");
 
   return (
-    <main className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
+    <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
       <Link href="/my-bookings" className="text-sm underline underline-offset-4">← My bookings</Link>
       <div className="grid gap-1">
         <h1 className="text-2xl font-semibold">Booking {booking.reference}</h1>
@@ -52,6 +52,6 @@ export default async function MyBookingPage({ params }: PageProps<"/my-bookings/
       {booking.status === "confirmed" || booking.status === "checked_in" ? (
         <p className="text-sm">To change or cancel, contact the resort{contact ? `: ${contact}` : "."}</p>
       ) : null}
-    </main>
+    </div>
   );
 }
