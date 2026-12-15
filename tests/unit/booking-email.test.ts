@@ -34,4 +34,14 @@ describe("bookingEmail", () => {
     expect(m.html).toContain("&lt;b&gt;Ann&lt;/b&gt;");
     expect(m.html).not.toContain("<b>Ann</b>");
   });
+  it("confirmed: says what was paid online when there is a payment", () => {
+    const m = bookingEmail("confirmed", sample, "http://x", { payment: { amountMinor: 1365000, providerPaymentId: "pay_ABC123" } });
+    expect(m.text).toContain("Paid ₹13,650 online (Razorpay payment pay_ABC123)");
+    expect(bookingEmail("confirmed", sample, "http://x").text).not.toContain("Paid");
+  });
+  it("refunded: the amount and how long it takes", () => {
+    const m = bookingEmail("refunded", sample, "http://x", { refundMinor: 500050 });
+    expect(m.subject).toBe("Booking KR-ABC234 refunded");
+    expect(m.text).toContain("We've refunded ₹5,000.50 for booking KR-ABC234. It can take 5–7 working days to reach your account.");
+  });
 });

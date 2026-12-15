@@ -30,3 +30,10 @@ export async function latestEmailFor(to: string, timeoutMs = 10_000): Promise<{ 
   }
   throw new Error(`No email for ${to} within ${timeoutMs}ms`);
 }
+
+/** The subjects of every local email to `to`, newest first. */
+export async function emailSubjectsFor(to: string): Promise<string[]> {
+  const search = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}&limit=50`);
+  const { messages } = (await search.json()) as { messages: { Subject: string }[] };
+  return messages.map((m) => m.Subject);
+}

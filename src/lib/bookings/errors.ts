@@ -1,6 +1,7 @@
 /**
  * Booking functions raise these SQLSTATEs with messages written for guests (see the Phase 4 migrations):
- * 22023 bad input, KR001 sold out, KR002 wrong status, KR003 too many open bookings, 42501 not allowed.
+ * 22023 bad input, KR001 sold out, KR002 wrong status, KR003 too many open bookings, 42501 not allowed,
+ * KR004 a payment that doesn't match its booking, KR005 more than is left to refund (Phase 5).
  * Anything else is unexpected and must not reach the guest.
  */
 export function bookingErrorFor(e: { code?: string; message: string }): { status: number; message: string } | null {
@@ -9,6 +10,8 @@ export function bookingErrorFor(e: { code?: string; message: string }): { status
       return { status: 400, message: e.message };
     case "KR001":
     case "KR002":
+    case "KR004":
+    case "KR005":
       return { status: 409, message: e.message };
     case "KR003":
       return { status: 429, message: e.message };

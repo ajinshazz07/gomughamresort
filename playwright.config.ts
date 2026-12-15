@@ -16,5 +16,7 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: true,
     timeout: 120_000,
+    // E2e pays with the fake provider (refused in production); its secrets are paymentEnv's defaults.
+    env: { PAYMENT_PROVIDER: "fake" },
   },
 });

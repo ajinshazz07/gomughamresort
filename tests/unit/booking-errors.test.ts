@@ -13,6 +13,12 @@ describe("bookingErrorFor", () => {
     expect(bookingErrorFor({ code: "42501", message: "Booking not found." })).toEqual({ status: 404, message: "Booking not found." });
     expect(bookingErrorFor({ code: "42501", message: "Sign in to book." })).toEqual({ status: 403, message: "Sign in to book." });
   });
+  it("maps the payment codes to 409", () => {
+    expect(bookingErrorFor({ code: "KR004", message: "This payment doesn't match the booking." }))
+      .toEqual({ status: 409, message: "This payment doesn't match the booking." });
+    expect(bookingErrorFor({ code: "KR005", message: "That's more than is left to refund." }))
+      .toEqual({ status: 409, message: "That's more than is left to refund." });
+  });
   it("leaves unknown errors alone (they become a generic 500)", () => {
     expect(bookingErrorFor({ code: "XX000", message: "internal detail" })).toBeNull();
     expect(bookingErrorFor({ message: "no code" })).toBeNull();
