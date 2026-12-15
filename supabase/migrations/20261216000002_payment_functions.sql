@@ -40,13 +40,19 @@ create function public.open_payment_order(p_booking_id uuid)
 returns table (provider_order_id text, amount_minor bigint)
 language sql stable security definer set search_path = ''
 as $$
-  select p.provider_order_id, p.amount_minor from public.payments p
-  where p.booking_id = p_booking_id and p.status = 'created';
+  -- Only while the booking can still be paid: never reopen checkout for a cancelled, expired or run-out booking.
+  select p.provider_order_id, p.amount_minor
+  from public.payments p
+  join public.bookings b on b.id = p.booking_id
+  where p.booking_id = p_booking_id and p.status = 'created'
+    and b.status = 'pending_payment' and private.open_hold(b.id);
 $$;
 
 -- ============================================================ capture: confirm exactly once
--- Returns 'confirmed', 'already_confirmed' (this payment id was already recorded: nothing changes),
--- 'mismatch' (flagged amount_mismatch, booking untouched) or 'late' (flagged late_payment, booking untouched).
+-- Returns 'confirmed', 'mismatch' (flagged amount_mismatch, booking untouched) or 'late' (flagged late_payment,
+-- booking untouched). The same payment id again changes nothing and returns the stored outcome: 'late' or
+-- 'mismatch' when the payment is flagged that way, otherwise 'already_confirmed'.
+-- What was actually paid on a mismatch is written to failure_reason (≤ 300), for staff to see and refund.
 create function public.record_payment_captured(
   p_order_id text, p_payment_id text, p_amount_minor bigint, p_currency text, p_method text)
 returns text
@@ -56,6 +62,7 @@ declare
   p public.payments;
   b public.bookings;
   outcome text;
+  note text;
 begin
   select * into p from public.payments where provider_order_id = p_order_id for update;
   if p.id is null then
@@ -64,11 +71,20 @@ begin
 
   if p.status = 'paid' then
     if p.provider_payment_id = p_payment_id then
-      return 'already_confirmed';
+      return case p.review_reason when 'late_payment' then 'late' when 'amount_mismatch' then 'mismatch'
+                                  else 'already_confirmed' end;
     end if;
-    -- A second, different payment for an order already paid: the guest paid twice. Flag it so staff refund
-    -- the extra. (Not raised as an error: that would roll the flag back.)
-    update public.payments set review_reason = 'amount_mismatch', reviewed_at = null where id = p.id;
+    -- A second, different payment for an order already paid: the guest paid twice. Record it and flag it so
+    -- staff refund the extra; an existing review reason is kept. (Not raised as an error: that would roll
+    -- the flag back.) The same second payment again is recorded once.
+    note := 'Second payment ' || coalesce(p_payment_id, '?') || ' for ' || coalesce(p_amount_minor::text, '?') || ' '
+            || coalesce(p_currency, '?');
+    update public.payments set review_reason = coalesce(review_reason, 'amount_mismatch'), reviewed_at = null,
+      failure_reason = case
+        when coalesce(failure_reason, '') = '' then left(note, 300)
+        when strpos(failure_reason, note) > 0 then failure_reason
+        else left(failure_reason || '; ' || note, 300) end
+    where id = p.id;
     return 'mismatch';
   end if;
 
@@ -82,8 +98,14 @@ begin
     outcome := 'late';
   end if;
 
+  if outcome = 'mismatch' then
+    note := 'Paid ' || coalesce(p_amount_minor::text, '?') || ' ' || coalesce(p_currency, '?') || ', expected '
+            || p.amount_minor || ' ' || p.currency || ' (' || coalesce(p_payment_id, '?') || ')';
+    note := left(case when coalesce(p.failure_reason, '') = '' then note else p.failure_reason || '; ' || note end, 300);
+  end if;
+
   update public.payments set status = 'paid', provider_payment_id = p_payment_id, method = left(p_method, 30),
-    verified_at = now(), failure_reason = null,
+    verified_at = now(), failure_reason = note,
     review_reason = case outcome when 'mismatch' then 'amount_mismatch' when 'late' then 'late_payment' end
   where id = p.id;
 

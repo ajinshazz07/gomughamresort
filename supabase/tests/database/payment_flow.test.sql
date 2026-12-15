@@ -88,6 +88,14 @@ select throws_ok($$ select public.record_payment_order(pg_temp.b('h'), 'fake', '
 select is((select provider_order_id || '|' || amount_minor from public.open_payment_order(pg_temp.b('a'))), 'order_pf_a|1365000',
   'open_payment_order returns the open order');
 select is((select count(*) from public.open_payment_order(pg_temp.b('b')))::int, 0, 'open_payment_order returns nothing when no order is open');
+-- F2: an open order is offered only while the booking can still be paid.
+select public.record_payment_order(pg_temp.b('b'), 'fake', 'order_pf_b', 1365000);
+select is((select provider_order_id from public.open_payment_order(pg_temp.b('b'))), 'order_pf_b', 'open_payment_order: a payable booking gets its order');
+update public.inventory_holds set expires_at = now() - interval '1 minute' where booking_id = pg_temp.b('b');
+select is((select count(*) from public.open_payment_order(pg_temp.b('b')))::int, 0, 'open_payment_order: nothing once the hold has run out');
+update public.inventory_holds set expires_at = now() + interval '10 minutes' where booking_id = pg_temp.b('b');
+update public.bookings set status = 'cancelled' where id = pg_temp.b('b');
+select is((select count(*) from public.open_payment_order(pg_temp.b('b')))::int, 0, 'open_payment_order: nothing for a cancelled booking');
 
 -- ---------------------------------------------------------------- RF#1: confirm exactly once
 select is(public.record_payment_captured('order_pf_a', 'pay_pf_a', 1365000, 'INR', 'upi'), 'confirmed', 'the first capture confirms');
@@ -106,6 +114,15 @@ update public.inventory_holds set expires_at = now() - interval '1 minute' where
 select is(public.record_payment_captured('order_pf_c', 'pay_pf_c', 1365000, 'INR', 'card'), 'late', 'a capture after the hold ran out is late');
 select is(pg_temp.status('c'), 'pending_payment', 'the booking is not confirmed (left for the expiry job)');
 select ok((select status = 'paid' and review_reason = 'late_payment' from pg_temp.p('c')), 'the payment is paid and flagged late_payment');
+select is(public.record_payment_captured('order_pf_c', 'pay_pf_c', 1365000, 'INR', 'card'), 'late', 'F1: the same late capture again is still late');
+-- F3: a double payment on a late payment keeps late_payment, records the second payment and needs attention again.
+update public.payments set reviewed_at = now() where provider_order_id = 'order_pf_c';
+select is(public.record_payment_captured('order_pf_c', 'pay_pf_c2', 1365000, 'INR', 'card'), 'mismatch', 'a second payment on a late payment is a mismatch');
+select ok((select review_reason = 'late_payment' and reviewed_at is null and provider_payment_id = 'pay_pf_c' from pg_temp.p('c')),
+  'F3: review_reason late_payment is kept, and it needs attention again');
+select is((select failure_reason from pg_temp.p('c')), 'Second payment pay_pf_c2 for 1365000 INR', 'F3: the second payment is recorded');
+select is(public.record_payment_captured('order_pf_c', 'pay_pf_c2', 1365000, 'INR', 'card'), 'mismatch', 'the second payment again: mismatch');
+select is((select failure_reason from pg_temp.p('c')), 'Second payment pay_pf_c2 for 1365000 INR', '... and it is recorded once');
 
 -- ---------------------------------------------------------------- RF#2: paid after the booking expired
 select public.record_payment_order(pg_temp.b('d'), 'fake', 'order_pf_d', 1365000);
@@ -123,15 +140,20 @@ select public.record_payment_order(pg_temp.b('e'), 'fake', 'order_pf_e', 1365000
 select is(public.record_payment_captured('order_pf_e', 'pay_pf_e', 1364999, 'INR', 'card'), 'mismatch', '1 paisa less is a mismatch');
 select is(pg_temp.status('e'), 'pending_payment', 'the booking still waits for payment');
 select ok((select status = 'paid' and review_reason = 'amount_mismatch' from pg_temp.p('e')), 'the payment is flagged amount_mismatch');
+select is((select failure_reason from pg_temp.p('e')), 'Paid 1364999 INR, expected 1365000 INR (pay_pf_e)', 'F3: what was actually paid is recorded');
+select is(public.record_payment_captured('order_pf_e', 'pay_pf_e', 1364999, 'INR', 'card'), 'mismatch', 'F1: the same mismatched capture again is still a mismatch');
+select is((select failure_reason from pg_temp.p('e')), 'Paid 1364999 INR, expected 1365000 INR (pay_pf_e)', '... and nothing changes');
 select public.record_payment_order(pg_temp.b('f'), 'fake', 'order_pf_f', 1365000);
 select is(public.record_payment_captured('order_pf_f', 'pay_pf_f', 1365000, 'USD', 'card'), 'mismatch', 'currency USD is a mismatch');
 select is(pg_temp.status('f'), 'pending_payment', 'the USD booking is not confirmed');
 select ok((select review_reason = 'amount_mismatch' from pg_temp.p('f')), 'the USD payment is flagged');
+select is((select failure_reason from pg_temp.p('f')), 'Paid 1365000 USD, expected 1365000 INR (pay_pf_f)', 'F3: the currency actually paid is recorded');
 select throws_ok($$ select public.record_payment_captured('order_pf_unknown', 'pay_pf_x', 1365000, 'INR', 'card') $$,
   'KR004', 'This payment doesn''t match the booking.', 'an unknown order is refused');
 -- A second, different payment id on an order that is already paid: stored as a flag (a raised error would roll it back).
 select is(public.record_payment_captured('order_pf_a', 'pay_pf_a_other', 1365000, 'INR', 'upi'), 'mismatch',
   'a second, different payment on a paid order is a mismatch');
+select is((select failure_reason from pg_temp.p('a')), 'Second payment pay_pf_a_other for 1365000 INR', 'F3: the second payment id and amount are recorded');
 select ok((select provider_payment_id = 'pay_pf_a' and review_reason = 'amount_mismatch' from pg_temp.p('a')),
   'the paid payment keeps its id and is flagged for staff to refund the extra');
 select is(pg_temp.status('a'), 'confirmed', 'the booking stays confirmed');
@@ -148,7 +170,7 @@ select is(pg_temp.hold_expires('g'), (select at from g_expires), 'no second wind
 select is(public.record_payment_captured('order_pf_g', 'pay_pf_g2', 1365000, 'INR', 'netbanking'), 'confirmed', 'the retry confirms');
 select is(pg_temp.status('g'), 'confirmed', 'booking g is confirmed');
 select lives_ok($$ select public.record_payment_failed('order_pf_a', 'pay_pf_a_late_fail', 'Too late') $$, 'a failure on a paid order does nothing');
-select ok((select status = 'paid' and failure_reason is null from pg_temp.p('a')), '... the paid payment is unchanged');
+select ok((select status = 'paid' and failure_reason = 'Second payment pay_pf_a_other for 1365000 INR' from pg_temp.p('a')), '... the paid payment is unchanged');
 select throws_ok($$ select public.record_payment_failed('order_pf_unknown', 'pay_pf_y', 'x') $$, 'KR004', null, 'a failure on an unknown order is refused');
 
 -- ---------------------------------------------------------------- RF#4: refunds (payment a, ₹13,650)
@@ -164,7 +186,7 @@ select throws_ok($$ select public.request_refund((pg_temp.p('a')).id, 1, 'One pa
   'KR005', 'That''s more than is left to refund.', 'nothing is left');
 select throws_ok($$ select public.request_refund((pg_temp.p('a')).id, 100, '') $$, '22023', null, 'a reason of "" is refused');
 select throws_ok($$ select public.request_refund((pg_temp.p('a')).id, 0, 'Zero') $$, '22023', null, 'an amount of 0 is refused');
-select throws_ok($$ select public.request_refund((pg_temp.p('b')).id, 100, 'Not paid') $$, '22023', null, 'an unknown payment is refused');
+select throws_ok($$ select public.request_refund('00000000-0000-0000-0000-000000000000', 100, 'Unknown') $$, '22023', null, 'an unknown payment is refused');
 reset role;
 select is((select status::text || '|' || created_by from public.refunds where id = pg_temp.refund('r1')),
   'pending|c6000000-0000-0000-0000-00000000000b', 'the refund is pending and records who asked');
@@ -220,7 +242,7 @@ select ok((select qual like '%refunds.payment_id%' from pg_policies where tablen
   'refunds_select names refunds.payment_id');
 set local role authenticated;
 select pg_temp.as_user('c6000000-0000-0000-0000-000000000001');
-select is((select count(*) from public.payments)::int, 1, 'guest one sees only their own payment');
+select is((select count(*) from public.payments)::int, 2, 'guest one sees only their own payments (a and b)');
 select is((select count(*) from public.refunds)::int, 3, 'guest one sees the refunds of their own payment');
 select pg_temp.as_user('c6000000-0000-0000-0000-000000000002');
 select is((select count(*) from public.refunds)::int, 0, 'guest two sees none of them');
