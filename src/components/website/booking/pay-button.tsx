@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/auth/form-message";
 import {
@@ -51,6 +52,17 @@ function loadCheckout(): Promise<void> {
 
 const NOT_COMPLETED = "Payment not completed. You can try again.";
 const PROVIDER_DOWN = "We couldn't reach the payment service. Please try again.";
+/** The guest paid at Razorpay but our check didn't answer: the webhook will still confirm it. */
+const CHECKING = "We're checking your payment. Refresh this page in a minute; you won't be charged twice.";
+
+/** A server action that rejects (network, server crash) becomes a message instead of the error screen. */
+async function orFailure<T>(call: () => Promise<T>): Promise<T | null> {
+  try {
+    return await call();
+  } catch {
+    return null;
+  }
+}
 
 /** "The payment failed: <reason>. You can try again." with the reason cut to 120 characters. */
 export function failedText(reason: string | undefined): string {
@@ -84,13 +96,18 @@ export function PayButton({ bookingId, amountLabel, payable }: { bookingId: stri
   const [pending, startTransition] = useTransition();
   const [note, setNote] = useState<Note>({});
   const [fakeOrderId, setFakeOrderId] = useState<string | null>(null);
+  const router = useRouter();
 
   const verified = (r: VerifyPaymentResult) => setNote(noteFor(r));
 
   function pay() {
     setNote({});
     startTransition(async () => {
-      const started = await startPaymentAction(bookingId);
+      const started = await orFailure(() => startPaymentAction(bookingId));
+      if (!started) {
+        setNote({ error: PROVIDER_DOWN });
+        return;
+      }
       if (!started.ok) {
         setNote({ error: started.error });
         return;
@@ -118,9 +135,15 @@ export function PayButton({ bookingId, amountLabel, payable }: { bookingId: stri
         handler: (r) => {
           settled = true;
           startTransition(async () => {
-            verified(await verifyPaymentAction({
+            const result = await orFailure(() => verifyPaymentAction({
               bookingId, orderId: r.razorpay_order_id, paymentId: r.razorpay_payment_id, signature: r.razorpay_signature,
             }));
+            if (result) {
+              verified(result);
+            } else {
+              setNote({ message: CHECKING });
+              router.refresh();
+            }
           });
         },
         modal: {
@@ -153,7 +176,10 @@ export function PayButton({ bookingId, amountLabel, payable }: { bookingId: stri
           onResult={(outcome) => {
             const orderId = fakeOrderId;
             setFakeOrderId(null);
-            startTransition(async () => verified(await fakePaymentAction({ bookingId, orderId, outcome })));
+            startTransition(async () => {
+              const result = await orFailure(() => fakePaymentAction({ bookingId, orderId, outcome }));
+              setNote(result ? noteFor(result) : { error: PROVIDER_DOWN });
+            });
           }}
         />
       ) : null}

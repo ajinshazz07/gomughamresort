@@ -22,9 +22,9 @@ const INTRO: Record<Exclude<BookingEmailKind, "refunded">, string> = {
   cancelled: "Your booking has been cancelled.",
 };
 
-/** The deadline for a booking waiting for payment, in resort time. */
-export function keptUntil(expiresAt: string): string {
-  return `We keep these rooms for you until ${resortDateTimeLabel(expiresAt)} (India time). The resort will contact you before then to confirm.`;
+/** The deadline for a booking waiting for payment, in resort time, and where to pay. */
+export function payBy(expiresAt: string, link: string): string {
+  return `Pay online by ${resortDateTimeLabel(expiresAt)} (India time) to confirm it: ${link}`;
 }
 
 /** Plain text and HTML for a booking email. Guest-entered text is escaped in the HTML. */
@@ -41,7 +41,7 @@ export function bookingEmail(kind: BookingEmailKind, b: BookingView, siteUrl: st
     `Dear ${b.guestName ?? "guest"},`,
     "",
     intro,
-    ...(kind === "received" && b.holdExpiresAt ? [keptUntil(b.holdExpiresAt)] : []),
+    ...(kind === "received" && b.holdExpiresAt ? [payBy(b.holdExpiresAt, link)] : []),
     "",
     `Booking ${b.reference}`,
     `${dayLabel(b.checkIn)} → ${dayLabel(b.checkOut)}, ${plural(b.nights, "night")}`,

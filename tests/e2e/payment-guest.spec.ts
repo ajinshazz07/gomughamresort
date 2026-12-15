@@ -98,3 +98,44 @@ test("another guest gets the 404 page for my pay screen", async ({ page, request
   await expect(page.getByText(booking.reference)).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Pay / })).toHaveCount(0);
 });
+
+/** Makes the next server action requests from this page fail at the network (the action promise rejects). */
+async function failServerActions(page: Page, count: number) {
+  let left = count;
+  await page.route("**/my-bookings/**", async (route) => {
+    const r = route.request();
+    if (left > 0 && r.method() === "POST" && r.headers()["next-action"]) {
+      left -= 1;
+      await route.abort("connectionfailed");
+    } else {
+      await route.continue();
+    }
+  });
+}
+
+test("when the payment service can't be reached the page says so and keeps working", async ({ page, request }) => {
+  const { me, booking } = await createPendingBooking(request);
+  await logIn(page, me.email, me.password);
+  await page.goto(`/my-bookings/${booking.reference}`);
+  const down = page.getByText("We couldn't reach the payment service. Please try again.");
+
+  // starting the payment fails
+  await failServerActions(page, 1);
+  await page.getByRole("button", { name: "Pay ₹13,650 now" }).click();
+  await expect(down).toBeVisible();
+  await expect(page.getByRole("heading", { name: `Booking ${booking.reference}` })).toBeVisible();
+
+  // the test payment's Pay fails
+  await page.getByRole("button", { name: "Pay ₹13,650 now" }).click();
+  await expect(testPayment(page)).toBeVisible();
+  await failServerActions(page, 1);
+  await testPayment(page).getByRole("button", { name: "Pay", exact: true }).click();
+  await expect(down).toBeVisible();
+  await expect(page.getByRole("heading", { name: `Booking ${booking.reference}` })).toBeVisible();
+
+  // and trying again works
+  await page.unrouteAll();
+  await page.getByRole("button", { name: "Pay ₹13,650 now" }).click();
+  await testPayment(page).getByRole("button", { name: "Pay", exact: true }).click();
+  await expect(page.getByText("Confirmed. Paid ₹13,650.")).toBeVisible();
+});
