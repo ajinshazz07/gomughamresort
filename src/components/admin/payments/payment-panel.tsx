@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
-import { checkPaymentAction, markReviewedAction } from "@/app/admin/(panel)/payments/actions";
+import { checkPaymentAction, checkRefundsAction, markReviewedAction } from "@/app/admin/(panel)/payments/actions";
 import { resortDateTimeLabel } from "@/lib/bookings/format";
 import { formatInr } from "@/lib/rooms/money";
 import type { ActionResult } from "@/lib/validation/auth";
@@ -60,6 +60,11 @@ export function PaymentPanel({ payments, canRefund }: { payments: PaymentView[];
               {p.status !== "paid" ? (
                 <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => run(() => checkPaymentAction(p.id))}>
                   Check with Razorpay
+                </Button>
+              ) : null}
+              {p.refunds.some((f) => f.status === "pending") ? (
+                <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => run(() => checkRefundsAction(p.id))}>
+                  Check refunds with Razorpay
                 </Button>
               ) : null}
               {flagged && canRefund ? (

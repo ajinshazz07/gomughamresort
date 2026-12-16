@@ -7,6 +7,9 @@ import type { PaymentProvider, PaymentProviderConfig, ProviderPayment } from "./
 /** Looks up the amount stored for an order; null when the order is unknown. */
 export type AmountLookup = (orderId: string) => Promise<number | null>;
 
+/** The refunds stored for a payment (by its provider payment id). */
+export type RefundLookup = (paymentId: string) => Promise<{ id: string; providerRefundId: string | null; amountMinor: number }[]>;
+
 const ORDER_PREFIX = "order_fake_";
 const PAY_RE = /^pay_fake_([0-9a-f]+)_(ok|fail)$/;
 
@@ -22,7 +25,20 @@ async function amountFromDb(orderId: string): Promise<number | null> {
   return data ? Number(data.amount_minor) : null;
 }
 
-export function createFakeProvider(cfg: PaymentProviderConfig, lookup: AmountLookup = amountFromDb): PaymentProvider {
+async function refundsFromDb(paymentId: string) {
+  const { data, error } = await createAdminClient()
+    .from("refunds")
+    .select("id, provider_refund_id, amount_minor, payments!inner(provider_payment_id)")
+    .eq("payments.provider_payment_id", paymentId);
+  if (error) throw new PaymentProviderError("Could not read the refunds.");
+  return (data ?? []).map((r) => ({ id: r.id, providerRefundId: r.provider_refund_id, amountMinor: Number(r.amount_minor) }));
+}
+
+export function createFakeProvider(
+  cfg: PaymentProviderConfig,
+  lookup: AmountLookup = amountFromDb,
+  refundLookup: RefundLookup = refundsFromDb,
+): PaymentProvider {
   const payment = (id: string, orderId: string, status: ProviderPayment["status"], amountMinor: number): ProviderPayment => ({
     id, orderId, status, amountMinor, currency: "INR", method: "fake",
   });
@@ -54,6 +70,12 @@ export function createFakeProvider(cfg: PaymentProviderConfig, lookup: AmountLoo
     },
     async refund() {
       return { refundId: "rfnd_fake_" + randomBytes(8).toString("hex"), status: "processed" };
+    },
+    // The fake "Razorpay" has processed every refund it was asked for.
+    async refundsForPayment(paymentId) {
+      return (await refundLookup(paymentId)).map((r) => ({
+        id: r.providerRefundId ?? `rfnd_fake_${r.id}`, status: "processed" as const, amountMinor: r.amountMinor, ourRefundId: r.id,
+      }));
     },
     checkoutSignatureOk: (orderId, paymentId, signature) => checkoutSignatureOk(cfg.keySecret, orderId, paymentId, signature),
     webhookSignatureOk: (rawBody, signature) => webhookSignatureOk(cfg.webhookSecret, rawBody, signature),

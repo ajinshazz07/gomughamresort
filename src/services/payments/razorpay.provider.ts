@@ -69,6 +69,19 @@ export function createRazorpayProvider(cfg: PaymentProviderConfig): PaymentProvi
       const status = r.status === "processed" || r.status === "failed" ? r.status : "pending";
       return { refundId: r.id, status };
     },
+    async refundsForPayment(paymentId) {
+      type RzpRefund = { id: string; amount: number; status: string; notes?: Record<string, unknown> | unknown[] | null };
+      const r = await call<{ items: RzpRefund[] }>("GET", `/payments/${encodeURIComponent(paymentId)}/refunds?count=100`);
+      return r.items.map((f) => {
+        const note = f.notes && !Array.isArray(f.notes) ? f.notes.refund_id : undefined;
+        return {
+          id: f.id,
+          status: f.status === "processed" || f.status === "failed" ? f.status : "pending",
+          amountMinor: f.amount,
+          ourRefundId: typeof note === "string" ? note : null,
+        };
+      });
+    },
     checkoutSignatureOk: (orderId, paymentId, signature) => checkoutSignatureOk(cfg.keySecret, orderId, paymentId, signature),
     webhookSignatureOk: (rawBody, signature) => webhookSignatureOk(cfg.webhookSecret, rawBody, signature),
   };

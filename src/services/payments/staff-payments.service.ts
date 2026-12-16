@@ -197,6 +197,68 @@ export async function checkPayment(paymentId: string): Promise<string> {
   return CHECK_MESSAGES[outcome];
 }
 
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
+/**
+ * Asks Razorpay how a payment's pending refunds ended (payments.view): for a refund.processed / refund.failed
+ * webhook that never came, e.g. on localhost. Matches by Razorpay's refund id, else by our id in its notes.
+ * record_refund_result is final and idempotent, so this and a late webhook can't both send the email.
+ */
+export async function checkRefunds(paymentId: string): Promise<string> {
+  const user = await requirePermission("payments.view");
+  const client = await db();
+  const payment = await paymentRow(client, paymentId);
+  const { data: pending, error } = await client
+    .from("refunds")
+    .select("id, provider_refund_id, amount_minor")
+    .eq("payment_id", paymentId)
+    .eq("status", "pending");
+  if (error) throw new Error(`refunds lookup failed: ${error.message}`);
+  if (!pending?.length) return "No refunds are waiting.";
+  if (!payment.provider_payment_id) throw new UserFacingError("This payment has no Razorpay payment id.");
+
+  const providerPaymentId = payment.provider_payment_id;
+  let found: Awaited<ReturnType<ReturnType<typeof paymentProvider>["refundsForPayment"]>>;
+  try {
+    found = await paymentProvider().refundsForPayment(providerPaymentId);
+  } catch {
+    console.error("refund lookup at the payment provider failed");
+    throw new UserFacingError("We couldn't reach Razorpay. Please try again.");
+  }
+
+  const admin = createAdminClient();
+  const counts = { processed: 0, failed: 0, pending: 0 };
+  let booking: Awaited<ReturnType<typeof getBooking>> | undefined;
+  for (const row of pending) {
+    const match = found.find((f) => (row.provider_refund_id !== null && f.id === row.provider_refund_id) || f.ourRefundId === row.id);
+    if (!match || match.status === "pending") {
+      counts.pending += 1;
+      continue;
+    }
+    const { data: moved, error: resultError } = await admin.rpc("record_refund_result", {
+      p_refund_id: row.id, p_provider_refund_id: match.id, p_status: match.status,
+      p_failure: match.status === "failed" ? "Razorpay couldn't complete the refund." : "",
+    });
+    if (resultError) throw new Error(`record_refund_result: ${resultError.message}`);
+    counts[match.status] += 1;
+    if (moved) {
+      booking ??= await getBooking(admin, payment.booking_id);
+      if (booking) await sendBookingEmail("refunded", booking, { refundMinor: Number(row.amount_minor) });
+    }
+  }
+
+  await logAdminAction({
+    actorId: user.id, action: "payment.refunds_checked", entityType: "payment", entityId: paymentId,
+    metadata: { reference: payment.bookings?.reference ?? null, ...counts },
+  });
+  const parts = [
+    counts.processed ? `${plural(counts.processed, "refund")} processed.` : "",
+    counts.failed ? `${plural(counts.failed, "refund")} failed at Razorpay: nothing was refunded for ${counts.failed === 1 ? "it" : "them"}.` : "",
+    counts.pending ? `Razorpay is still processing ${plural(counts.pending, "refund")}.` : "",
+  ];
+  return parts.filter(Boolean).join(" ");
+}
+
 /** Takes a flagged payment off the "Needs attention" list (refunds.create). */
 export async function markReviewed(paymentId: string): Promise<void> {
   const user = await requirePermission("refunds.create");

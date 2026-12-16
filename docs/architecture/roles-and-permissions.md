@@ -179,7 +179,7 @@ No guest documents (IDs, passports) are stored in v1. If they are added later, t
 | `GET /api/bookings/[id]` | owner, or `bookings.view`; anyone else gets 404 (never reveals that the booking exists) |
 | Admin bookings | Server actions: confirm/assign/check-in/out `bookings.update`, cancel `bookings.cancel`, walk-in/phone `bookings.create` |
 | `POST /api/payments/order`, `/verify` | owner of the booking |
-| Admin payments (`/admin/payments`, booking page **Payments** panel) | Server actions: view and **Check with Razorpay** `payments.view`; **Refund** and **Mark as handled** `refunds.create` |
+| Admin payments (`/admin/payments`, booking page **Payments** panel) | Server actions: view, **Check with Razorpay** and **Check refunds with Razorpay** `payments.view`; **Refund** and **Mark as handled** `refunds.create` |
 | `POST /api/payments/webhook`, `/api/ota/webhook/[provider]` | provider signature only (no user session) |
 | Admin rooms, rates, inventory, guests, CMS | **Server actions, not API routes** (decided in Phase 2). Each action calls `requirePermission(...)`: rooms `rooms.manage` (room status `rooms.status`), rates `rates.manage`, inventory `inventory.manage`, guests `guests.manage`, CMS `cms.edit`/`cms.publish` |
 | `POST /api/admin/ota/sync` | `ota.sync` |
@@ -189,7 +189,7 @@ Admin pages: each `src/app/admin/(panel)/<section>/page.tsx` calls `requirePermi
 
 ## 8. What gets audited
 
-Written to `admin_audit_logs` (by trigger or `logAdminAction`): staff created / role changed / deactivated, rate and inventory changes (one row per bulk edit: room type, rate plan, date range, weekdays, fields changed), room type and rate plan created/changed/deactivated, guest details edited by staff, booking create/confirm/cancel/check-in/check-out/room assignment by staff, refunds (`payment.refund_requested`: reference and amount), payment checks (`payment.checked`) and payments marked handled (`payment.reviewed`), CMS publish/unpublish, media delete, site settings changes, OTA connection and mapping changes, manual OTA syncs.
+Written to `admin_audit_logs` (by trigger or `logAdminAction`): staff created / role changed / deactivated, rate and inventory changes (one row per bulk edit: room type, rate plan, date range, weekdays, fields changed), room type and rate plan created/changed/deactivated, guest details edited by staff, booking create/confirm/cancel/check-in/check-out/room assignment by staff, refunds (`payment.refund_requested`: reference and amount), payment and refund checks (`payment.checked`, `payment.refunds_checked`) and payments marked handled (`payment.reviewed`), CMS publish/unpublish, media delete, site settings changes, OTA connection and mapping changes, manual OTA syncs.
 
 ## 9. Tests every phase must include
 

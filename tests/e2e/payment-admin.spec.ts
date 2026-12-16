@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { latestEmailFor } from "./helpers/mailpit";
+import { emailSubjectsFor, latestEmailFor } from "./helpers/mailpit";
 import { createPendingBooking, expireHoldNow, fakePaymentId, orderViaApi, paymentEvent, webhookViaApi } from "./helpers/payments";
 import { auditRows } from "./helpers/rooms";
 import { loginAsStaff } from "./helpers/staff";
@@ -150,4 +150,33 @@ test("Check with Razorpay finds a payment the webhook missed and confirms the bo
   await expect(page.getByText("Confirmed", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   expect((await serviceClient().from("bookings").select("status").eq("id", booking.id).single()).data!.status).toBe("confirmed");
   expect(await auditRows("payment.checked", staff.id)).toHaveLength(1);
+});
+
+test("Check refunds with Razorpay records refunds whose webhook never came, once, and emails the guest once", async ({ page, request }) => {
+  const { booking, guestEmail, orderId } = await paidBooking(request);
+  const db = serviceClient();
+  const { data: payment } = await db.from("payments").select("id").eq("provider_order_id", orderId).single();
+  // Two refunds still waiting: one with Razorpay's id, one where Razorpay never answered (found by our id in its notes).
+  const { error } = await db.from("refunds").insert([
+    { payment_id: payment!.id, amount_minor: 200000, reason: "Guest asked", provider_refund_id: `rfnd_fake_${Date.now()}` },
+    { payment_id: payment!.id, amount_minor: 10000, reason: "Goodwill", provider_refund_id: null },
+  ]);
+  expect(error).toBeNull();
+
+  const staff = await loginAsStaff(page, "front_desk");
+  await page.goto(`/admin/bookings/${booking.reference}`);
+  await expect(panel(page)).toContainText("₹2,000 Pending");
+  await expect(panel(page)).toContainText("₹100 Pending");
+  await panel(page).getByRole("button", { name: "Check refunds with Razorpay" }).click();
+  await expect(notice(page, "2 refunds processed.")).toBeVisible();
+  await expect(panel(page)).toContainText("₹2,000 Processed");
+  await expect(panel(page)).toContainText("₹100 Processed");
+  await expect(panel(page).getByRole("button", { name: "Check refunds with Razorpay" })).toHaveCount(0);
+
+  const { data: rows } = await db.from("refunds").select("status").eq("payment_id", payment!.id);
+  expect(rows!.map((r) => r.status)).toEqual(["processed", "processed"]);
+  await expect.poll(async () => (await emailSubjectsFor(guestEmail)).filter((s) => s === `Booking ${booking.reference} refunded`).length).toBe(2);
+  const audit = await auditRows("payment.refunds_checked", staff.id);
+  expect(audit).toHaveLength(1);
+  expect(audit[0].metadata).toEqual({ reference: booking.reference, processed: 2, failed: 0, pending: 0 });
 });

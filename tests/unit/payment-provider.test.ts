@@ -99,11 +99,36 @@ describe("razorpay calls", () => {
   });
 });
 
+describe("razorpay refundsForPayment", () => {
+  it("lists a payment's refunds with their status and our refund id from the notes", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          items: [
+            { id: "rfnd_1", amount: 10000, status: "processed", notes: { refund_id: "11111111-1111-4111-8111-111111111111" } },
+            { id: "rfnd_2", amount: 500, status: "pending", notes: [] },
+            { id: "rfnd_3", amount: 700, status: "failed", notes: { refund_id: 5 } },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await createRazorpayProvider(cfg).refundsForPayment("pay_1")).toEqual([
+      { id: "rfnd_1", status: "processed", amountMinor: 10000, ourRefundId: "11111111-1111-4111-8111-111111111111" },
+      { id: "rfnd_2", status: "pending", amountMinor: 500, ourRefundId: null },
+      { id: "rfnd_3", status: "failed", amountMinor: 700, ourRefundId: null },
+    ]);
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe("https://api.razorpay.com/v1/payments/pay_1/refunds?count=100");
+  });
+});
+
 describe("fake provider", () => {
   const amounts: Record<string, number> = { "order_fake_0123456789abcdef": 9900 };
   const p = createFakeProvider(
     { keyId: "rzp_test_fake", keySecret: "fake_key_secret", webhookSecret: "fake_webhook_secret" },
     async (orderId) => amounts[orderId] ?? null,
+    async (paymentId) => (paymentId === "pay_fake_0123456789abcdef_ok" ? [{ id: "r-1", providerRefundId: null, amountMinor: 300 }] : []),
   );
 
   it("creates ids in the documented shape", async () => {
@@ -127,6 +152,12 @@ describe("fake provider", () => {
     const r = await p.refund("pay_fake_0123456789abcdef_ok", 1, {});
     expect(r.refundId).toMatch(/^rfnd_fake_[0-9a-f]+$/);
     expect(r.status).toBe("processed");
+  });
+  it("refundsForPayment reports every refund it was asked for as processed", async () => {
+    expect(await p.refundsForPayment("pay_fake_0123456789abcdef_ok")).toEqual([
+      { id: "rfnd_fake_r-1", status: "processed", amountMinor: 300, ourRefundId: "r-1" },
+    ]);
+    expect(await p.refundsForPayment("pay_fake_ffffffffffffffff_ok")).toEqual([]);
   });
   it("signatures use the fake secrets", () => {
     const sig = hmac("fake_key_secret", "o|p");

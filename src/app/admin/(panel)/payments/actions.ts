@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { toActionError } from "@/lib/action-error";
 import type { ActionResult } from "@/lib/validation/auth";
-import { checkPayment, markReviewed, requestRefund } from "@/services/payments/staff-payments.service";
+import { checkPayment, checkRefunds, markReviewed, requestRefund } from "@/services/payments/staff-payments.service";
 
 async function run(work: () => Promise<string>): Promise<ActionResult> {
   let message: string;
@@ -29,4 +29,8 @@ export async function markReviewedAction(paymentId: string): Promise<ActionResul
     await markReviewed(paymentId);
     return "Marked as handled.";
   });
+}
+
+export async function checkRefundsAction(paymentId: string): Promise<ActionResult> {
+  return run(() => checkRefunds(paymentId));
 }

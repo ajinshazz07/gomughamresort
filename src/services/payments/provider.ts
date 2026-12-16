@@ -14,6 +14,14 @@ export type ProviderPayment = {
   method: string | null;
 };
 
+export type ProviderRefund = {
+  id: string;
+  status: "pending" | "processed" | "failed";
+  amountMinor: number;
+  /** Our refunds.id, sent in the refund's notes when it was requested (null if absent or not a string). */
+  ourRefundId: string | null;
+};
+
 export type PaymentProviderConfig = { keyId: string; keySecret: string; webhookSecret: string };
 
 export interface PaymentProvider {
@@ -28,6 +36,8 @@ export interface PaymentProvider {
     amountMinor: number,
     notes: Record<string, string>,
   ): Promise<{ refundId: string; status: "pending" | "processed" | "failed" }>;
+  /** Every refund of a payment, for refunds whose webhook never arrived. */
+  refundsForPayment(paymentId: string): Promise<ProviderRefund[]>;
   checkoutSignatureOk(orderId: string, paymentId: string, signature: string): boolean;
   webhookSignatureOk(rawBody: string, signature: string): boolean;
 }
