@@ -70,6 +70,17 @@ test("a signed-in customer going straight to the admin panel is turned away", as
   await expect(page.getByText("This account does not have admin access.")).toBeVisible();
 });
 
+test("a signed-in admin opening or reloading the admin login goes to the dashboard", async ({ page }) => {
+  const user = await createTestUser({ role: "admin" });
+  await adminLogin(page, user.email, user.password);
+  await expect(page).toHaveURL(/\/admin\/dashboard$/);
+  await page.goto("/admin/login");
+  await expect(page).toHaveURL(/\/admin\/dashboard$/);
+  await page.reload();
+  await expect(page).toHaveURL(/\/admin\/dashboard$/);
+  await expect(page.getByRole("banner").getByText(user.fullName)).toBeVisible();
+});
+
 test("admin signs out and loses access", async ({ page }) => {
   const user = await createTestUser({ role: "admin" });
   await adminLogin(page, user.email, user.password);
