@@ -48,8 +48,16 @@ export function BookingActions(p: Props) {
       <FormMessage error={result.error} message={result.message} />
       {canConfirm ? (
         <div className="grid max-w-md gap-2">
-          <Label htmlFor={`${id}-note`}>Staff note (optional)</Label>
-          <Input id={`${id}-note`} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
+          <Label htmlFor={`${id}-note`}>How was it paid?</Label>
+          <Input
+            id={`${id}-note`}
+            required
+            aria-describedby={`${id}-note-hint`}
+            value={note}
+            maxLength={500}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          <p id={`${id}-note-hint`} className="text-sm text-muted-foreground">For example: cash at the desk, bank transfer, UPI.</p>
           <Button type="button" disabled={pending} className="justify-self-start" onClick={() => act(() => confirmBookingAction(p.bookingId, note))}>
             Confirm (paid at property)
           </Button>

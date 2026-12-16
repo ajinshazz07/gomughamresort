@@ -38,6 +38,8 @@ test("front desk finds and confirms a booking once, even when two pages click at
 
   const second = await page.context().newPage();
   await second.goto(`/admin/bookings/${b.reference}`);
+  await page.getByLabel("How was it paid?").fill("Cash at the desk");
+  await second.getByLabel("How was it paid?").fill("Cash at the desk");
   await page.getByRole("button", { name: "Confirm (paid at property)" }).click();
   await expect(notice(page, "Booking confirmed.")).toBeVisible();
   await second.getByRole("button", { name: "Confirm (paid at property)" }).click();
@@ -80,6 +82,7 @@ test("front desk assigns a room, checks in and checks out; the room becomes dirt
   const b = await createPendingBooking(request, rt.ratePlanId, 0, 1);
   const staff = await loginAsStaff(page, "front_desk");
   await page.goto(`/admin/bookings/${b.reference}`);
+  await page.getByLabel("How was it paid?").fill("Cash at the desk");
   await page.getByRole("button", { name: "Confirm (paid at property)" }).click();
   await expect(notice(page, "Booking confirmed.")).toBeVisible();
 

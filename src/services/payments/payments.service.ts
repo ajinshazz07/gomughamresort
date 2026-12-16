@@ -183,6 +183,29 @@ export async function verifyCheckout(
   return { status: outcome };
 }
 
+export type RecheckResult = CaptureOutcome | "not_paid";
+
+/**
+ * Staff "Check with Razorpay": asks the provider for the order's payments (for a webhook that never came) and
+ * records a captured one exactly as the checkout callback would. Permission is checked by the caller.
+ */
+export async function recheckOrder(orderId: string): Promise<RecheckResult> {
+  const provider = paymentProvider();
+  const payments = await fromProvider(() => provider.paymentsForOrder(orderId));
+  let payment = payments.find((p) => p.orderId === orderId && p.status === "captured")
+    ?? payments.find((p) => p.orderId === orderId && p.status === "authorized");
+  if (!payment) return "not_paid";
+  if (payment.status === "authorized") {
+    const authorized = payment;
+    payment = await fromProvider(() => provider.capture(authorized.id, authorized.amountMinor));
+    if (payment.status !== "captured") return "not_paid";
+  }
+  const outcome = await recordCaptured(payment);
+  if (outcome === null) throw new BookingError("This payment doesn't match the booking.", 409);
+  if (outcome === "confirmed") await sendConfirmed((await bookingForOrder(orderId))?.booking ?? null, payment);
+  return outcome;
+}
+
 // ============================================================ webhook
 
 const paymentEntity = z.object({

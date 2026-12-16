@@ -93,6 +93,7 @@ test("a confirmed booking shows as booked on the inventory calendar", async ({ p
   const b = await createPendingBooking(request, rt.ratePlanId, 3, 2);
   await loginAsStaff(page, "manager");
   await page.goto(`/admin/bookings/${b.reference}`);
+  await page.getByLabel("How was it paid?").fill("Cash at the desk");
   await page.getByRole("button", { name: "Confirm (paid at property)" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Booking confirmed." })).toBeVisible();
 
