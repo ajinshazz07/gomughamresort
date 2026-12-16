@@ -5,6 +5,7 @@ import type { Db } from "@/lib/supabase/request";
 import { BookingError, getBooking, throwBookingError, type BookingView } from "@/services/bookings/bookings.service";
 import { sendBookingEmail } from "@/services/notifications/notification.service";
 import { paymentProvider, type PaymentProvider, type ProviderPayment } from "./provider";
+import { providerFailureLog } from "./provider-error";
 
 // Phase 5 payments. Money state is written only by the service-role database functions (Task 2); this file
 // checks signatures, asks the provider what really happened and passes the provider's numbers to them.
@@ -46,8 +47,8 @@ type DbError = { code?: string; message: string };
 async function fromProvider<T>(call: () => Promise<T>): Promise<T> {
   try {
     return await call();
-  } catch {
-    console.error("payment provider call failed");
+  } catch (error) {
+    console.error(providerFailureLog(error));
     throw new BookingError(PROVIDER_DOWN, 502);
   }
 }
