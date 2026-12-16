@@ -27,7 +27,7 @@ test("customer can register, sign out and log back in", async ({ page }) => {
   await expect(page.getByText("You have no bookings yet.")).toBeVisible();
   await expect(page.getByText("Signed in as Test Guest")).toBeVisible();
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/my-bookings");
   await expect(page).toHaveURL(/\/login\?next=/);
@@ -42,7 +42,7 @@ test("customer can register, sign out and log back in", async ({ page }) => {
 test("login ignores an off-site next parameter", async ({ page }) => {
   const email = `cust+${Date.now()}-n@example.test`;
   await register(page, email);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
 
   await login(page, email, password, "//evil.example");
   await expect(page).toHaveURL("http://localhost:3000/my-bookings");
@@ -51,7 +51,7 @@ test("login ignores an off-site next parameter", async ({ page }) => {
 test("registering an email twice shows a clear error", async ({ page }) => {
   const email = `cust+${Date.now()}-d@example.test`;
   await register(page, email);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
 
   await register(page, email);
   await expect(page.getByText("An account with this email already exists.")).toBeVisible();
@@ -79,7 +79,7 @@ test("password reset link lets the customer set a new password", async ({ page }
   const email = `cust+${Date.now()}-r@example.test`;
   const newPassword = "Kovalam-new-2";
   await register(page, email);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
 
   await page.goto("/forgot-password");
   await page.getByLabel("Email").fill(email);
@@ -93,7 +93,7 @@ test("password reset link lets the customer set a new password", async ({ page }
   await page.getByRole("button", { name: "Set new password" }).click();
   await expect(page).toHaveURL(/\/my-bookings$/);
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
   await login(page, email, password);
   await expect(page.getByText("Incorrect email or password.")).toBeVisible();
   await login(page, email, newPassword);
@@ -104,4 +104,40 @@ test("an invalid email link goes back to login with a message", async ({ page })
   await page.goto("/auth/callback?code=not-a-real-code");
   await expect(page).toHaveURL(/\/login\?error=link$/);
   await expect(page.getByText("That link is invalid or has expired. Please try again.")).toBeVisible();
+});
+
+test("My bookings has the site header and footer and uses the site font", async ({ page }) => {
+  await register(page, `cust+${Date.now()}-h@example.test`);
+  await expect(page).toHaveURL(/\/my-bookings$/);
+  await expect(page.getByText("You have no bookings yet.")).toBeVisible();
+
+  await expect(page.getByRole("banner").getByRole("link", { name: "Book", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+  await expect(page.getByRole("main")).toHaveCount(1);
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/geist/i);
+});
+
+test("header shows Login when signed out and My bookings + Sign out when signed in", async ({ page }) => {
+  const header = page.getByRole("banner");
+
+  await page.goto("/");
+  await expect(header.getByRole("link", { name: "Login" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+
+  await register(page, `cust+${Date.now()}-hd@example.test`);
+  await expect(page).toHaveURL(/\/my-bookings$/);
+  await expect(header.getByRole("link", { name: "My bookings" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(header.getByRole("link", { name: "Login" })).toHaveCount(0);
+
+  await page.goto("/");
+  await expect(header.getByRole("link", { name: "My bookings" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(header.getByRole("link", { name: "Login" })).toHaveCount(0);
+
+  await header.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(header.getByRole("link", { name: "Login" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Sign out" })).toHaveCount(0);
 });

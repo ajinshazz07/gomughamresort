@@ -349,6 +349,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"payment_events": {
+                  Row: {
+                    "event_id": string,"event_type": string,"outcome": string,"payment_id": string | null,"received_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "event_id": string,"event_type": string,"outcome": string,"payment_id"?: string | null,"received_at"?: string
+                  }
+                  Update: {
+                    "event_id"?: string,"event_type"?: string,"outcome"?: string,"payment_id"?: string | null,"received_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_events_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount_minor": number,"booking_id": string,"created_at": string,"currency": string,"failure_reason": string | null,"id": string,"method": string | null,"provider": string,"provider_order_id": string,"provider_payment_id": string | null,"review_reason": string | null,"reviewed_at": string | null,"status": Database["public"]['Enums']["payment_status"],"updated_at": string,"verified_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"booking_id": string,"created_at"?: string,"currency"?: string,"failure_reason"?: string | null,"id"?: string,"method"?: string | null,"provider": string,"provider_order_id": string,"provider_payment_id"?: string | null,"review_reason"?: string | null,"reviewed_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"verified_at"?: string | null
+                  }
+                  Update: {
+                    "amount_minor"?: number,"booking_id"?: string,"created_at"?: string,"currency"?: string,"failure_reason"?: string | null,"id"?: string,"method"?: string | null,"provider"?: string,"provider_order_id"?: string,"provider_payment_id"?: string | null,"review_reason"?: string | null,"reviewed_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"verified_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"permissions": {
                   Row: {
                     "code": string,"description": string
@@ -394,6 +434,32 @@ isOneToOne: false
       columns: ["room_type_id"]
 isOneToOne: false
       referencedRelation: "room_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"refunds": {
+                  Row: {
+                    "amount_minor": number,"created_at": string,"created_by": string | null,"failure_reason": string | null,"id": string,"payment_id": string,"processed_at": string | null,"provider_refund_id": string | null,"reason": string,"status": Database["public"]['Enums']["refund_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"created_at"?: string,"created_by"?: string | null,"failure_reason"?: string | null,"id"?: string,"payment_id": string,"processed_at"?: string | null,"provider_refund_id"?: string | null,"reason": string,"status"?: Database["public"]['Enums']["refund_status"]
+                  }
+                  Update: {
+                    "amount_minor"?: number,"created_at"?: string,"created_by"?: string | null,"failure_reason"?: string | null,"id"?: string,"payment_id"?: string,"processed_at"?: string | null,"provider_refund_id"?: string | null,"reason"?: string,"status"?: Database["public"]['Enums']["refund_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "refunds_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
       referencedColumns: ["id"]
     }
                   ]
@@ -577,10 +643,33 @@ isOneToOne: false
               "created_at": string,"email": string,"full_name": string,"id": string,"phone": string,"total_count": number
             }[]
                            },
+"mark_payment_reviewed":
+{ Args: { "p_payment_id": string }; Returns: undefined
+                           },
 "media_usage":
 { Args: { "p_media_id": string }; Returns: {
               "kind": string,"label": string
             }[]
+                           },
+"open_payment_order":
+{ Args: { "p_booking_id": string }; Returns: {
+              "amount_minor": number,"provider_order_id": string
+            }[]
+                           },
+"record_payment_captured":
+{ Args: { "p_amount_minor": number,"p_currency": string,"p_method": string,"p_order_id": string,"p_payment_id": string }; Returns: string
+                           },
+"record_payment_failed":
+{ Args: { "p_order_id": string,"p_payment_id": string,"p_reason": string }; Returns: undefined
+                           },
+"record_payment_order":
+{ Args: { "p_amount_minor": number,"p_booking_id": string,"p_order_id": string,"p_provider": string }; Returns: undefined
+                           },
+"record_refund_result":
+{ Args: { "p_failure": string,"p_provider_refund_id": string,"p_refund_id": string,"p_status": Database["public"]['Enums']["refund_status"] }; Returns: boolean
+                           },
+"request_refund":
+{ Args: { "p_amount_minor": number,"p_payment_id": string,"p_reason": string }; Returns: string
                            },
 "search_availability":
 { Args: { "p_adults": number,"p_check_in": string,"p_check_out": string,"p_children": number,"p_rooms": number }; Returns: {
@@ -594,7 +683,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "customer"|"front_desk"|"editor"|"manager"|"admin","booking_status": "hold"|"pending_payment"|"confirmed"|"cancelled"|"failed"|"expired"|"checked_in"|"checked_out","meal_plan": "room_only"|"breakfast"|"half_board"|"full_board","room_status": "clean"|"dirty"|"out_of_order"|"retired"
+            "app_role": "customer"|"front_desk"|"editor"|"manager"|"admin","booking_status": "hold"|"pending_payment"|"confirmed"|"cancelled"|"failed"|"expired"|"checked_in"|"checked_out","meal_plan": "room_only"|"breakfast"|"half_board"|"full_board","payment_status": "created"|"paid"|"failed","refund_status": "pending"|"processed"|"failed","room_status": "clean"|"dirty"|"out_of_order"|"retired"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -714,7 +803,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["customer", "front_desk", "editor", "manager", "admin"],"booking_status": ["hold", "pending_payment", "confirmed", "cancelled", "failed", "expired", "checked_in", "checked_out"],"meal_plan": ["room_only", "breakfast", "half_board", "full_board"],"room_status": ["clean", "dirty", "out_of_order", "retired"]
+            "app_role": ["customer", "front_desk", "editor", "manager", "admin"],"booking_status": ["hold", "pending_payment", "confirmed", "cancelled", "failed", "expired", "checked_in", "checked_out"],"meal_plan": ["room_only", "breakfast", "half_board", "full_board"],"payment_status": ["created", "paid", "failed"],"refund_status": ["pending", "processed", "failed"],"room_status": ["clean", "dirty", "out_of_order", "retired"]
           }
         }
 } as const

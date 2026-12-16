@@ -37,8 +37,8 @@ if (!name) fail("--name is required");
 if (!ROLES.includes(role)) fail(`--role must be one of: ${ROLES.join(", ")}`);
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !serviceKey) fail("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set (see .env.example)");
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+if (!url || !serviceKey) fail("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY) must be set (see .env.example)");
 
 const host = new URL(url).hostname;
 if (!["localhost", "127.0.0.1"].includes(host) && !values["allow-remote"]) {

@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookingActions } from "@/components/admin/bookings/booking-actions";
+import { PaymentPanel } from "@/components/admin/payments/payment-panel";
 import { BookingSummary } from "@/components/website/booking/booking-summary";
 import { resortDateTimeLabel } from "@/lib/bookings/format";
 import { hasPermission } from "@/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
 import { getStaffBooking } from "@/services/bookings/staff-bookings.service";
+import { paymentsForBooking } from "@/services/payments/staff-payments.service";
 
 export const metadata: Metadata = { title: "Booking" };
 
@@ -16,6 +18,8 @@ async function BookingDetails({ params }: { params: PageProps<"/admin/bookings/[
   const { reference } = await params;
   const b = await getStaffBooking(reference);
   if (!b) notFound();
+  const canViewPayments = hasPermission(user.permissions, "payments.view");
+  const payments = canViewPayments ? await paymentsForBooking(b.id) : [];
 
   const history: [string, string | null][] = [
     ["Booked at", b.createdAt],
@@ -61,6 +65,7 @@ async function BookingDetails({ params }: { params: PageProps<"/admin/bookings/[
           ))}
         </dl>
       </section>
+      {canViewPayments ? <PaymentPanel payments={payments} canRefund={hasPermission(user.permissions, "refunds.create")} /> : null}
       <BookingActions
         bookingId={b.id}
         status={b.status}

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/auth/form-message";
-import { cancelMyBookingAction } from "@/app/my-bookings/actions";
+import { cancelMyBookingAction } from "@/app/(website)/my-bookings/actions";
 
 export function CancelBookingButton({ bookingId, reference }: { bookingId: string; reference: string }) {
   const [pending, startTransition] = useTransition();

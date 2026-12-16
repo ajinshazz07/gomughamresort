@@ -89,6 +89,8 @@ Tables: `profiles`, `resorts`, `admin_audit_logs`.
 
 ## Phase 5 — Payments (Razorpay)
 
+> **As built:** tables `payments` (one open order per booking; `review_reason` `late_payment`/`amount_mismatch` until staff mark it handled), `refunds`, `payment_events` (webhook dedupe by Razorpay event id). Money is written only by `security definer` functions (`record_payment_order`, `open_payment_order`, `record_payment_captured`, `record_payment_failed`, `request_refund`, `record_refund_result`, `mark_payment_reviewed`), all service-role only except the two staff ones. A `PaymentProvider` interface with a Razorpay implementation and a `fake` one (development and tests; refused in production). The guest pays from the booking page with Razorpay Checkout; `/api/payments/verify` checks the signature and fetches the payment from Razorpay, and `/api/payments/webhook` checks the webhook signature; both feed `record_payment_captured`, which locks the payment row then the booking, so the booking is confirmed exactly once. Late or wrong-amount payments never confirm: they are flagged for a refund. Admin → **Payments** with **Needs attention (n)**; a **Payments** panel on each booking with **Check with Razorpay**, **Refund** (part or all, integer paise) and **Mark as handled**. Staff confirming by hand must say how it was paid. "Refunded" email to the guest. The original plan follows.
+
 - Tables: `payments`, `refunds`. Secret key server-only.
 - API: `/api/payments/order`, `/api/payments/verify`, `/api/payments/webhook` (signature, amount, currency, order↔booking checks; dedupe on event/payment ID).
 - Hold → confirmed exactly once; late payment on expired hold → manual-review/refund path.

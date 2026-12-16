@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { HeaderAccount } from "@/components/website/header-account";
 import { getNavPages, getPublicSettings } from "@/services/cms/public-cms.service";
 
 export async function SiteHeader() {
@@ -19,9 +21,15 @@ export async function SiteHeader() {
         <Link href="/book" className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground">
           Book
         </Link>
-        <Link href="/login" className="text-sm font-medium">
-          Login
-        </Link>
+        <Suspense
+          fallback={
+            <Link href="/login" className="text-sm font-medium">
+              Login
+            </Link>
+          }
+        >
+          <HeaderAccount />
+        </Suspense>
       </div>
     </header>
   );

@@ -57,13 +57,14 @@ test("a guest searches, logs in, books, sees My bookings and cancels", async ({ 
 
   await page.getByRole("textbox", { name: "Phone" }).fill("+91 98470 22222");
   await page.getByRole("textbox", { name: "Special requests" }).fill("Sea-facing if possible");
-  await page.getByRole("button", { name: "Confirm booking" }).click();
+  await page.getByRole("button", { name: "Continue to payment" }).click();
 
   // My bookings: detail and list
   await expect(page).toHaveURL(new RegExp(`/my-bookings/${reference}$`));
   await expect(page.getByRole("heading", { name: `Booking ${reference}` })).toBeVisible();
   await expect(page.getByText("Waiting for payment", { exact: true })).toBeVisible();
-  await expect(page.getByText("online payment is coming soon")).toBeVisible();
+  await expect(page.getByText(/Waiting for payment until \d{2}:\d{2}/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pay ₹13,650 now" })).toBeVisible();
   await expect(page.getByText("Sea-facing if possible")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await noSidewaysScroll(page);
