@@ -7,7 +7,7 @@ Next.js (App Router) + React + TypeScript, Supabase (Auth, Postgres, Storage), T
 - Roles and permissions (part of the spec): `docs/architecture/roles-and-permissions.md`
 - Roadmap and build process: `docs/superpowers/plans/2026-12-12-kovalamresort-roadmap.md`
 
-## What works now (Phases 1–4)
+## What works now (Phases 1–5)
 
 - Customers: register, log in, log out, reset password, `/my-bookings`.
 - Staff: log in at `/admin/login`, admin panel with a sidebar filtered by permission.
@@ -19,9 +19,22 @@ Next.js (App Router) + React + TypeScript, Supabase (Auth, Postgres, Storage), T
 - Rooms and prices (Phase 3): Admin → **Rooms** (room types with photos and amenities, physical rooms, housekeeping status), **Rates** (rate plans, a month calendar of nightly prices, bulk changes such as weekend prices, minimum stay, closed to arrival, stop sell), **Inventory** (a month calendar of calculated availability: total rooms − out of order + adjustment − booked; nobody types an "available" number), **Guests** (search customers, edit name and phone).
 - Public `/rooms` and `/rooms/<address>` pages, a **Room cards** block for CMS pages, and `GET /api/availability?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&adults=2&children=0&rooms=1`, which returns each bookable room type and plan with the price for the whole stay, GST included (60 searches a minute per address).
 - Every rate, inventory, room type, rate plan and guest change is written to the audit log.
-- Booking (Phase 4): guests search at `/book` (or **Check availability** on a room page), click **Book**, log in if needed, and the room is **held for 15 minutes** while they enter their details. **Confirm booking** makes it "Waiting for payment" for 30 minutes (online payment comes in Phase 5); `/my-bookings` lists their bookings, and they can cancel until the resort confirms. Two people can never get the last room: the database locks each night and checks again.
-- Admin → **Bookings** (`/admin/bookings`): filter by status, arrival dates or reference/name/email/phone; open a booking to **Confirm (paid at property)**, **Assign rooms**, **Check in**, **Check out** (the room becomes Dirty) or **Cancel booking** (managers and admins, with a reason). **New booking** takes walk-in and phone bookings, confirmed at once. The inventory calendar shows **Booked** per night. Every booking change is in the audit log (reference and status only, no guest details).
-- Emails: "received", "confirmed" and "cancelled" emails go to the guest after the change is saved. A failed email never undoes a booking.
+- Booking (Phase 4): guests search at `/book` (or **Check availability** on a room page), click **Book**, log in if needed, and the room is **held for 15 minutes** while they enter their details. **Confirm booking** makes it "Waiting for payment" for 30 minutes and opens payment (Phase 5, below); `/my-bookings` lists their bookings, and they can cancel until the resort confirms. Two people can never get the last room: the database locks each night and checks again.
+- Admin → **Bookings** (`/admin/bookings`): filter by status, arrival dates or reference/name/email/phone; open a booking to **Confirm (paid at property)** (staff must say how it was paid), **Assign rooms**, **Check in**, **Check out** (the room becomes Dirty) or **Cancel booking** (managers and admins, with a reason). **New booking** takes walk-in and phone bookings, confirmed at once. The inventory calendar shows **Booked** per night. Every booking change is in the audit log (reference and status only, no guest details).
+- Payments (Phase 5): the guest pays the full amount with Razorpay Checkout. The server checks Razorpay's signature, fetches the payment from Razorpay and confirms the booking exactly once (from the checkout callback or the webhook, whichever comes first). A payment after the booking expired, or of a different amount, never confirms it: it goes to **Needs attention** for a refund.
+- Admin → **Payments** (`/admin/payments`, `payments.view`): every payment, newest first, and a **Needs attention (n)** list. A booking's page has a **Payments** panel with its payments and refunds, **Check with Razorpay** (finds a payment whose webhook never came) and, for managers and admins (`refunds.create`), **Refund** (part or all; two refunds at once can never exceed what was paid) and **Mark as handled**.
+- Emails: "received", "confirmed", "cancelled" and "refunded" emails go to the guest after the change is saved. A failed email never undoes a booking.
+
+### Payments (Razorpay)
+
+1. Create a Razorpay account and switch to **Test Mode**.
+2. Go to **API Keys → Generate**, then put `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in `.env.local` (server only, never `NEXT_PUBLIC_`), and set `PAYMENT_PROVIDER=razorpay`.
+3. In **Webhooks**, set the URL to `<site>/api/payments/webhook` with the events `payment.captured`, `payment.failed`, `order.paid`, `refund.processed` and `refund.failed`. Choose a secret and put it in `RAZORPAY_WEBHOOK_SECRET`.
+4. Locally, the webhook needs a tunnel (for example `cloudflared tunnel --url http://localhost:3000`). Without one, the checkout callback still confirms payments, and **Check with Razorpay** on the booking page catches the rest.
+5. Use `PAYMENT_PROVIDER=fake` for offline development and the tests: a built-in Pay dialog, no Razorpay account needed. `fake` is refused in production.
+6. Pay with Razorpay's test cards and UPI ids from its documentation.
+
+Placeholder rules until the owner decides: full payment only, INR only, 30 minutes to pay (opening the payment keeps the rooms at least 15 more minutes, once), refunds decided by staff, pay at the hotel only for bookings staff make or confirm.
 
 ### Booking emails
 

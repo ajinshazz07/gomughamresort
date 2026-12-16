@@ -131,8 +131,9 @@ Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the calle
 | `inventory_holds` | 4 | own via parent booking (for the countdown), or `bookings.view` (one row per booking: expiry time and release) | fn | fn | — (expire via fn) |
 | `bookings` | 4 | own (`customer_id = auth.uid()`), or `bookings.view` | fn only (customer hold/checkout; `bookings.create` for walk-in/phone), svc (OTA, Phase 6) | fn only (status changes: `bookings.update` confirm/assign/check-in/out, `bookings.cancel`; the owner may cancel only while `hold` or `pending_payment`) | — |
 | `booking_nights`, `booking_guests`, `booking_rooms` | 4 | own via parent booking, or `bookings.view` (`booking_rooms`: staff only) | fn / svc | fn (`bookings.update`: room assignment) | — |
-| `payments` | 5 | own via booking, or `payments.view` | svc | svc | — |
-| `refunds` | 5 | own via payment, or `payments.view` | svc (server action checks `refunds.create`) | svc | — |
+| `payments` | 5 | own via booking, or `payments.view` | fn (service role only: `record_payment_order`) | fn (service role only: `record_payment_captured`, `record_payment_failed`; `mark_payment_reviewed` needs `refunds.create`) | — |
+| `refunds` | 5 | own via payment, or `payments.view` | fn `request_refund` (needs `refunds.create`; locks the payment, refuses more than is left) | fn (service role only: `record_refund_result`) | — |
+| `payment_events` | 5 | `payments.view` | svc (webhook: one row per Razorpay event id, for dedupe) | — | — |
 | `ota_connections` | 6 | `ota.view` (column `secret_reference` revoked from `authenticated`) | `ota.manage` | `ota.manage` | `ota.manage` |
 | `ota_mappings` | 6 | `ota.view` | `ota.manage` | `ota.manage` | `ota.manage` |
 | `ota_events`, `ota_sync_logs` | 6 | `ota.view` | svc | svc (retry via server action with `ota.sync`) | — |
@@ -152,6 +153,15 @@ Phase 4 booking functions (all `security definer`, `search_path = ''`, permissio
 - `public.staff_create_booking(...)`: `bookings.create`; walk-in/phone bookings, confirmed at once.
 - `private.expire_holds()`: run every minute by `pg_cron`; not callable by `anon`/`authenticated`. Availability already ignores expired holds before the job runs.
 
+Phase 5 payment functions (all `security definer`, `search_path = ''`; `supabase/migrations/20261216000002_payment_functions.sql`). Money is only written by these; the server calls them after checking Razorpay's signature and fetching the payment from Razorpay:
+- `public.record_payment_order(booking_id, provider, order_id, amount_minor)`, `public.open_payment_order(booking_id)`: service role only; one open order per booking; opening checkout keeps the rooms at least 15 more minutes (once).
+- `public.record_payment_captured(order_id, payment_id, amount_minor, currency, method)`: service role only; locks the payment, then its booking; returns `confirmed`, `already_confirmed`, `late` (booking had expired: flagged `late_payment`) or `mismatch` (flagged `amount_mismatch`). The same payment again changes nothing.
+- `public.record_payment_failed(order_id, payment_id, reason)`: service role only; the booking keeps waiting and the guest can try again.
+- `public.request_refund(payment_id, amount_minor, reason)`: `refunds.create`; the payment row is locked before the refunded total is summed, so two refunds at once cannot exceed the payment.
+- `public.record_refund_result(refund_id, provider_refund_id, status, failure)`: service role only; a processed or failed refund is final; returns true only when it moved to processed (the "refunded" email is sent then).
+- `public.mark_payment_reviewed(payment_id)`: `refunds.create`; takes a flagged payment off "Needs attention".
+- Changed: `public.confirm_booking(booking_id, note)` now needs a note of at least 3 characters saying how the booking was paid.
+
 ## 6. Storage buckets
 
 | Bucket | Public read | Insert / update / delete |
@@ -169,6 +179,7 @@ No guest documents (IDs, passports) are stored in v1. If they are added later, t
 | `GET /api/bookings/[id]` | owner, or `bookings.view`; anyone else gets 404 (never reveals that the booking exists) |
 | Admin bookings | Server actions: confirm/assign/check-in/out `bookings.update`, cancel `bookings.cancel`, walk-in/phone `bookings.create` |
 | `POST /api/payments/order`, `/verify` | owner of the booking |
+| Admin payments (`/admin/payments`, booking page **Payments** panel) | Server actions: view and **Check with Razorpay** `payments.view`; **Refund** and **Mark as handled** `refunds.create` |
 | `POST /api/payments/webhook`, `/api/ota/webhook/[provider]` | provider signature only (no user session) |
 | Admin rooms, rates, inventory, guests, CMS | **Server actions, not API routes** (decided in Phase 2). Each action calls `requirePermission(...)`: rooms `rooms.manage` (room status `rooms.status`), rates `rates.manage`, inventory `inventory.manage`, guests `guests.manage`, CMS `cms.edit`/`cms.publish` |
 | `POST /api/admin/ota/sync` | `ota.sync` |
@@ -178,7 +189,7 @@ Admin pages: each `src/app/admin/(panel)/<section>/page.tsx` calls `requirePermi
 
 ## 8. What gets audited
 
-Written to `admin_audit_logs` (by trigger or `logAdminAction`): staff created / role changed / deactivated, rate and inventory changes (one row per bulk edit: room type, rate plan, date range, weekdays, fields changed), room type and rate plan created/changed/deactivated, guest details edited by staff, booking create/cancel/check-in/check-out/room assignment by staff, refunds, CMS publish/unpublish, media delete, site settings changes, OTA connection and mapping changes, manual OTA syncs.
+Written to `admin_audit_logs` (by trigger or `logAdminAction`): staff created / role changed / deactivated, rate and inventory changes (one row per bulk edit: room type, rate plan, date range, weekdays, fields changed), room type and rate plan created/changed/deactivated, guest details edited by staff, booking create/confirm/cancel/check-in/check-out/room assignment by staff, refunds (`payment.refund_requested`: reference and amount), payment checks (`payment.checked`) and payments marked handled (`payment.reviewed`), CMS publish/unpublish, media delete, site settings changes, OTA connection and mapping changes, manual OTA syncs.
 
 ## 9. Tests every phase must include
 
