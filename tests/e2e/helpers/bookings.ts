@@ -5,7 +5,8 @@ import { createTestUser } from "./users";
 /** A new customer signed in through Supabase Auth: the access token works as `Authorization: Bearer`. */
 export async function createTestCustomerSession() {
   const user = await createTestUser({ role: "customer" });
-  const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data, error } = await anon.auth.signInWithPassword({ email: user.email, password: user.password });

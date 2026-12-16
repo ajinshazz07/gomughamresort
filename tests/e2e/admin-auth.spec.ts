@@ -84,5 +84,6 @@ test("admin login page does not leak the service role key", async ({ page }) => 
   const response = await page.goto("/admin/login");
   const html = (await response!.text()) + (await page.content());
   expect(html).not.toContain("service_role");
-  expect(html).not.toContain(process.env.SUPABASE_SERVICE_ROLE_KEY!);
+  const secretKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  if (secretKey) expect(html).not.toContain(secretKey);
 });
