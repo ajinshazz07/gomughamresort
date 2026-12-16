@@ -161,6 +161,57 @@ test.describe("the webhook alone", () => {
     expect(await unknown.json()).toEqual({ outcome: "unknown_order" });
   });
 
+  test("the same event delivered 5 times at the same moment confirms once, records one event and sends one email", async ({ request }) => {
+    const { me, booking, guestEmail } = await createPendingBooking(request);
+    const { orderId, amountMinor } = await (await orderViaApi(request, me.accessToken, booking.id)).json();
+    const event = paymentEvent("payment.captured", { orderId, paymentId: fakePaymentId(orderId), amountMinor });
+    const eventId = `evt_burst_${Date.now()}`;
+
+    const replies = await Promise.all(Array.from({ length: 5 }, () => webhookViaApi(request, event, { eventId })));
+    expect(replies.map((r) => r.status())).toEqual([200, 200, 200, 200, 200]);
+    const outcomes = await Promise.all(replies.map(async (r) => ((await r.json()) as { outcome: string }).outcome));
+    for (const o of outcomes) expect(["confirmed", "already_confirmed", "duplicate"]).toContain(o);
+
+    expect(await bookingStatus(booking.id)).toBe("confirmed");
+    expect(await confirmationEmails(guestEmail, booking.reference)).toBe(1);
+    const db = serviceClient();
+    const { data: events } = await db.from("payment_events").select("event_id").eq("event_id", eventId);
+    expect(events).toHaveLength(1);
+    const { data: payments } = await db.from("payments").select("status, provider_payment_id").eq("booking_id", booking.id);
+    expect(payments).toEqual([{ status: "paid", provider_payment_id: fakePaymentId(orderId) }]);
+  });
+
+  test("payment.captured and order.paid for one payment (two event ids) confirm once and send one email", async ({ request }) => {
+    const { me, booking, guestEmail } = await createPendingBooking(request);
+    const { orderId, amountMinor } = await (await orderViaApi(request, me.accessToken, booking.id)).json();
+    const paymentId = fakePaymentId(orderId);
+
+    const captured = await webhookViaApi(request, paymentEvent("payment.captured", { orderId, paymentId, amountMinor }));
+    expect(await captured.json()).toEqual({ outcome: "confirmed" });
+    const paid = await webhookViaApi(request, paymentEvent("order.paid", { orderId, paymentId, amountMinor }));
+    expect(paid.status()).toBe(200);
+    expect(await paid.json()).toEqual({ outcome: "already_confirmed" });
+
+    expect(await bookingStatus(booking.id)).toBe("confirmed");
+    expect(await confirmationEmails(guestEmail, booking.reference)).toBe(1);
+    const { data } = await serviceClient().from("payments").select("status, review_reason").eq("booking_id", booking.id);
+    expect(data).toEqual([{ status: "paid", review_reason: null }]);
+  });
+
+  test("a payment.failed arriving after the payment succeeded changes nothing", async ({ request }) => {
+    const { me, booking } = await createPendingBooking(request);
+    const { orderId, amountMinor } = await (await orderViaApi(request, me.accessToken, booking.id)).json();
+    expect(await (await webhookViaApi(request, paymentEvent("payment.captured", { orderId, paymentId: fakePaymentId(orderId), amountMinor }))).json())
+      .toEqual({ outcome: "confirmed" });
+
+    const late = await webhookViaApi(request, paymentEvent("payment.failed", { orderId, paymentId: fakePaymentId(orderId, "fail"), amountMinor, status: "failed" }));
+    expect(late.status()).toBe(200);
+
+    expect(await bookingStatus(booking.id)).toBe("confirmed");
+    const { data } = await serviceClient().from("payments").select("status, failure_reason").eq("booking_id", booking.id);
+    expect(data).toEqual([{ status: "paid", failure_reason: null }]);
+  });
+
   test("payment.failed leaves the booking waiting for payment", async ({ request }) => {
     const { me, booking } = await createPendingBooking(request);
     const { orderId, amountMinor } = await (await orderViaApi(request, me.accessToken, booking.id)).json();
