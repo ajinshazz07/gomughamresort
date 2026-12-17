@@ -66,6 +66,15 @@ function Fields({ type, content, set, errors, media, roomTypes }: { type: Sectio
           <TextInput label="Heading" name="heading" maxLength={120} {...field} />
           <TextInput label="Supporting text" name="subheading" maxLength={240} {...field} />
           <MediaPicker label="Background image" media={media} value={ids(content.imageId)} onChange={(v) => set("imageId", v[0] ?? "")} />
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="size-4"
+              checked={content.animation === "waves"}
+              onChange={(e) => set("animation", e.target.checked ? "waves" : "none")}
+            />
+            Animated sea background (replaces the photo)
+          </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <TextInput label="Button text" name="ctaLabel" maxLength={40} {...field} />
             <TextInput label="Button link" name="ctaHref" hint={linkHint} {...field} />

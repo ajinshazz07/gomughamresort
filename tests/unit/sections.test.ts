@@ -67,3 +67,14 @@ describe("room cards section", () => {
   });
 });
 
+describe("hero animation", () => {
+  it("accepts the waves animation and defaults to none", () => {
+    const r = parseSectionContent("hero", { heading: "Hi", animation: "waves" });
+    expect(r.ok && r.data.animation).toBe("waves");
+    const d = parseSectionContent("hero", { heading: "Hi" });
+    expect(d.ok && d.data.animation).toBe("none");
+  });
+  it("rejects an unknown animation", () => {
+    expect(parseSectionContent("hero", { heading: "Hi", animation: "fireworks" }).ok).toBe(false);
+  });
+});

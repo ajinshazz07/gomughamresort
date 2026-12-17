@@ -49,6 +49,8 @@ const heroSchema = z
     imageId: imageId.optional().or(z.literal("").transform(() => undefined)),
     ctaLabel: optionalText(40),
     ctaHref: z.union([z.literal("").transform(() => undefined), safeHrefSchema]).optional(),
+    // "waves" fills the banner with an animated sea (Three.js) instead of the photo.
+    animation: z.enum(["none", "waves"]).default("none"),
   })
   .refine((v) => Boolean(v.ctaLabel) === Boolean(v.ctaHref), {
     message: "Fill in both the button text and the button link, or neither.",

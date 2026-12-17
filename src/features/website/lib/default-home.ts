@@ -19,7 +19,7 @@ export const DEFAULT_HOME: PublishedContent = {
     {
       id: "default-hero",
       type: "hero",
-      content: { heading: "Wake up to the Arabian Sea", subheading: "A quiet beachside resort in Kovalam, Kerala.", imageId: HERO_FALLBACK.id, ctaLabel: "Check availability", ctaHref: "/book" },
+      content: { heading: "Wake up to the Arabian Sea", subheading: "A quiet beachside resort in Kovalam, Kerala.", imageId: HERO_FALLBACK.id, ctaLabel: "Check availability", ctaHref: "/book", animation: "none" },
     },
     { id: "default-stay", type: "text", content: { heading: "Stay with us", body: "Sea-view rooms, Kerala breakfast and the lighthouse beach a short walk away." } },
     { id: "default-rooms", type: "room_cards", content: { heading: "Our rooms", roomTypeIds: [] } },
