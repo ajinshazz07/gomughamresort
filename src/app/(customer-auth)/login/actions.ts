@@ -16,5 +16,6 @@ export async function loginAction(values: LoginInput, next: string | null): Prom
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { ok: false, error: authErrorMessage(error.code) };
 
-  redirect(safeRedirectPath(next, "/my-bookings"));
+  // Home by default; a page the guest was sent from (for example /book) still wins.
+  redirect(safeRedirectPath(next, "/"));
 }

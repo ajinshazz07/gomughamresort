@@ -63,7 +63,7 @@ test("a signed-in customer going straight to the admin panel is turned away", as
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password").fill(user.password);
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page).toHaveURL(/\/my-bookings$/);
+  await expect(page).toHaveURL(/\/$/);
 
   await page.goto("/admin/dashboard");
   await expect(page).toHaveURL(/\/admin\/login\?error=forbidden$/);

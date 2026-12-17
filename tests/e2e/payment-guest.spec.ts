@@ -9,7 +9,7 @@ async function logIn(page: Page, email: string, password: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page).toHaveURL(/\/my-bookings$/);
+  await expect(page).toHaveURL(/\/$/);
 }
 
 async function paymentRows(bookingId: string) {
