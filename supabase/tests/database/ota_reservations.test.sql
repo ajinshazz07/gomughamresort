@@ -70,9 +70,9 @@ select is((select array_agg(price_minor order by stay_date) from public.booking_
   'the total is split over the nights with the remainder on the last night');
 select is((select processing_status || ' ' || attempts || ' ' || (booking_id = (pg_temp.bk('BC-1')).id) from public.ota_events where external_event_id = 'E1'),
   'processed 1 true', 'the event row records status, attempts and the booking');
-select is(pg_temp.run('E1'), 'ignored|Already imported.', 'the same event again is ignored');
+select matches(pg_temp.run('E1'), '^processed\|Imported as KR-', 'the same event again reports its stored result instead of being applied twice');
 select is((select count(*) from public.bookings where external_reservation_id = 'BC-1')::int, 1, 'and still one booking');
-select is((select attempts from public.ota_events where external_event_id = 'E1'), 2, 'attempts counts both runs');
+select is((select attempts from public.ota_events where external_event_id = 'E1'), 1, 'and is not counted as another attempt');
 select is(private.available_rooms('a9000000-0000-0000-0000-000000000001', pg_temp.d(5)), 2, 'the import takes a room');
 
 -- a tax split also puts the remainder on the last night
@@ -104,11 +104,14 @@ select is(pg_temp.run('C3'), 'failed|Reservation not found yet.', 'cancel before
 select pg_temp.ev('N3', 'new', 'BC-3', ci => 20, co => 22, occurred => '2026-12-17T11:00:00Z');
 select matches(pg_temp.run('N3'), '^processed\|Imported', 'the new arrives');
 select is(private.available_rooms('a9000000-0000-0000-0000-000000000001', pg_temp.d(20)), 2, 'it holds a room');
+-- what public.ota_retry does before the service applies the event again
+update public.ota_events set processing_status = 'received' where external_event_id = 'C3';
 select matches(pg_temp.run('C3'), '^processed\|Cancelled KR-[A-Z0-9]{6}\.$', 'retrying the cancel now applies');
 select is((pg_temp.bk('BC-3')).status::text, 'cancelled', 'booking cancelled');
 select is((pg_temp.bk('BC-3')).cancel_reason, 'Cancelled on Booking.com', 'with the source as the reason');
 select is(private.available_rooms('a9000000-0000-0000-0000-000000000001', pg_temp.d(20)), 3, 'a cancellation frees inventory');
-select is(pg_temp.run('C3'), 'ignored|Already cancelled.', 'cancelling twice is ignored');
+select pg_temp.ev('C3B', 'cancelled', 'BC-3', occurred => '2026-12-17T13:00:00Z');
+select is(pg_temp.run('C3B'), 'ignored|Already cancelled.', 'a second cancellation is ignored');
 select pg_temp.ev('M3', 'modified', 'BC-3', occurred => '2026-12-17T13:00:00Z', ci => 20, co => 22);
 select is(pg_temp.run('M3'), 'failed|Reservation is cancelled.', 'a cancelled reservation cannot be modified');
 
@@ -124,8 +127,8 @@ select is(pg_temp.run('X4'), 'failed|OTA reservation has 39 nights; at most 30 a
 select pg_temp.ev('X5', 'new', 'BC-X5', guest => '');
 select is(pg_temp.run('X5'), 'failed|Guest name is missing.', 'a missing guest name fails readably');
 select pg_temp.ev('X6', 'new', 'BC-X6', total => 1, co => 8);
-select matches(pg_temp.run('X6'), '^failed\|', 'a total too small for the nights fails instead of raising');
-select is((select count(*) from public.bookings where external_reservation_id in ('BC-X1', 'BC-X2', 'BC-X3', 'BC-X4', 'BC-X5', 'BC-X6'))::int, 0, 'none of them left a booking behind');
+select matches(pg_temp.run('X6'), '^processed\|', 'a total smaller than the number of nights is still imported (some nights cost 0)');
+select is((select count(*) from public.bookings where external_reservation_id in ('BC-X1', 'BC-X2', 'BC-X3', 'BC-X4', 'BC-X5'))::int, 0, 'none of the failed ones left a booking behind');
 select is((select processing_status from public.ota_events where external_event_id = 'X2'), 'failed', 'the event is stored as failed');
 
 -- ---------------------------------------------------------------- access
@@ -133,6 +136,14 @@ set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', 'c9000000-0000-0000-0000-00000000000a', 'role', 'authenticated')::text, true);
 select throws_ok($$ select * from public.ota_apply_reservation((select id from h where k = 'E1')) $$, '42501', null, 'staff cannot call it (service role only)');
 reset role;
+
+-- ---------------------------------------------------------------- review fixes
+-- price + tax = total on the nights (no double counting), and a reservation for nothing is still recorded
+select is((select sum(price_minor + tax_minor)::bigint from public.booking_nights where booking_id = (pg_temp.bk('BC-T')).id), 1000::bigint,
+  'the nights add up to the reservation total');
+select pg_temp.ev('E1Z', 'new', 'BC-ZERO', total => 0, tax => 0, ci => 40, co => 42);
+select matches(pg_temp.run('E1Z'), '^processed\|', 'a reservation with a total of 0 is imported');
+select is((select sum(price_minor)::bigint from public.booking_nights where booking_id = (pg_temp.bk('BC-ZERO')).id), 0::bigint, 'and its nights cost 0');
 
 select * from finish();
 rollback;

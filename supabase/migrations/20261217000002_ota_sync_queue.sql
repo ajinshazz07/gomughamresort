@@ -141,7 +141,73 @@ create trigger ota_queue_rates_inserted after insert on public.daily_rates
 create trigger ota_queue_rates_updated after update on public.daily_rates
   referencing new table as new_rows for each statement execute function private.ota_queue_rates_changed();
 
+-- Deleting a rate or an inventory override changes what is for sale, so it is pushed too.
+create function private.ota_queue_inventory_deleted()
+returns trigger language plpgsql volatile security definer set search_path = ''
+as $$
+declare r record;
+begin
+  for r in select room_type_id, min(stay_date) as d1, max(stay_date) as d2 from old_rows group by room_type_id loop
+    perform private.queue_ota_sync('availability', r.room_type_id, null, r.d1, r.d2);
+  end loop;
+  return null;
+end;
+$$;
+create trigger ota_queue_inventory_deleted after delete on public.daily_inventory
+  referencing old table as old_rows for each statement execute function private.ota_queue_inventory_deleted();
+
+create function private.ota_queue_rates_deleted()
+returns trigger language plpgsql volatile security definer set search_path = ''
+as $$
+declare r record;
+begin
+  for r in
+    select rp.room_type_id, o.rate_plan_id, min(o.stay_date) as d1, max(o.stay_date) as d2
+    from old_rows o join public.rate_plans rp on rp.id = o.rate_plan_id
+    group by rp.room_type_id, o.rate_plan_id
+  loop
+    perform private.queue_ota_sync('rates', r.room_type_id, r.rate_plan_id, r.d1, r.d2);
+  end loop;
+  return null;
+end;
+$$;
+create trigger ota_queue_rates_deleted after delete on public.daily_rates
+  referencing old table as old_rows for each statement execute function private.ota_queue_rates_deleted();
+
+-- Adding, changing or retiring a physical room changes the room count for the whole horizon.
+create function private.ota_queue_rooms_new()
+returns trigger language plpgsql volatile security definer set search_path = ''
+as $$
+declare r record;
+begin
+  for r in select distinct room_type_id from new_rows loop
+    perform private.queue_ota_sync('availability', r.room_type_id, null, private.resort_today(), private.resort_today() + 365);
+  end loop;
+  return null;
+end;
+$$;
+create function private.ota_queue_rooms_old()
+returns trigger language plpgsql volatile security definer set search_path = ''
+as $$
+declare r record;
+begin
+  for r in select distinct room_type_id from old_rows loop
+    perform private.queue_ota_sync('availability', r.room_type_id, null, private.resort_today(), private.resort_today() + 365);
+  end loop;
+  return null;
+end;
+$$;
+create trigger ota_queue_rooms_inserted after insert on public.rooms
+  referencing new table as new_rows for each statement execute function private.ota_queue_rooms_new();
+create trigger ota_queue_rooms_updated after update on public.rooms
+  referencing new table as new_rows for each statement execute function private.ota_queue_rooms_new();
+create trigger ota_queue_rooms_deleted after delete on public.rooms
+  referencing old table as old_rows for each statement execute function private.ota_queue_rooms_old();
+
 -- ============================================================ worker functions
+-- Claims due rows. A row left in 'sending' for over 10 minutes (the worker died) is taken again. A key that
+-- already has a live 'sending' row waits, so an older payload can never arrive after a newer one. Paused
+-- connections send nothing.
 create function public.ota_claim_sync_batch(p_limit int)
 returns setof public.ota_sync_logs
 language plpgsql volatile security definer set search_path = ''
@@ -150,10 +216,17 @@ begin
   return query
   with due as (
     select l.id from public.ota_sync_logs l
-    where l.status = 'pending' and l.next_attempt_at <= now()
+    join public.ota_connections c on c.id = l.connection_id and c.status = 'active'
+    where ((l.status = 'pending' and l.next_attempt_at <= now())
+        or (l.status = 'sending' and l.updated_at < now() - interval '10 minutes'))
+      and not exists (
+        select 1 from public.ota_sync_logs s
+        where s.id <> l.id and s.status = 'sending' and s.updated_at >= now() - interval '10 minutes'
+          and s.connection_id = l.connection_id and s.action = l.action and s.room_type_id = l.room_type_id
+          and coalesce(s.rate_plan_id, '00000000-0000-0000-0000-000000000000'::uuid) = coalesce(l.rate_plan_id, '00000000-0000-0000-0000-000000000000'::uuid))
     order by l.next_attempt_at
     limit greatest(p_limit, 0)
-    for update skip locked
+    for update of l skip locked
   )
   update public.ota_sync_logs l set status = 'sending'
   from due where l.id = due.id
@@ -177,11 +250,25 @@ begin
     update public.ota_sync_logs set status = 'sent', response_summary = left(p_response, 500) where id = p_id;
     update public.ota_connections set last_sync_at = now() where id = r.connection_id;
   elsif p_retryable and r.retry_count < 8 then
-    update public.ota_sync_logs
-    set status = 'pending', retry_count = r.retry_count + 1,
-        next_attempt_at = now() + least(power(2, r.retry_count), 60) * interval '1 minute',
+    -- An edit made while this push was in flight queued a newer pending row for the same key: fold this row's
+    -- dates into it (keeping the later backoff) instead of clashing with the one-pending-row index.
+    update public.ota_sync_logs n
+    set date_from = least(n.date_from, r.date_from), date_to = greatest(n.date_to, r.date_to),
+        retry_count = greatest(n.retry_count, r.retry_count + 1),
+        next_attempt_at = greatest(n.next_attempt_at, now() + least(power(2, r.retry_count), 60) * interval '1 minute'),
         response_summary = left(p_response, 500)
-    where id = p_id;
+    where n.status = 'pending' and n.id <> r.id and n.connection_id = r.connection_id and n.action = r.action
+      and n.room_type_id = r.room_type_id
+      and coalesce(n.rate_plan_id, '00000000-0000-0000-0000-000000000000'::uuid) = coalesce(r.rate_plan_id, '00000000-0000-0000-0000-000000000000'::uuid);
+    if found then
+      delete from public.ota_sync_logs where id = p_id;
+    else
+      update public.ota_sync_logs
+      set status = 'pending', retry_count = r.retry_count + 1,
+          next_attempt_at = now() + least(power(2, r.retry_count), 60) * interval '1 minute',
+          response_summary = left(p_response, 500)
+      where id = p_id;
+    end if;
   else
     update public.ota_sync_logs set status = 'failed', response_summary = left(p_response, 500) where id = p_id;
   end if;
@@ -220,12 +307,13 @@ begin
     into v_days
     from (select generate_series(v_from, r.date_to, interval '1 day')::date as d) g;
   else
-    select coalesce(jsonb_agg(jsonb_build_object('date', dr.stay_date, 'priceMinor', dr.price_minor, 'minStay', dr.min_stay,
-                              'closedToArrival', dr.closed_to_arrival, 'stopSell', dr.stop_sell)
-                              order by dr.stay_date), '[]'::jsonb)
+    -- Every day in the range: a day with no rate cannot be sold here, so it is sent closed.
+    select coalesce(jsonb_agg(jsonb_build_object('date', g.d, 'priceMinor', coalesce(dr.price_minor, 0), 'minStay', coalesce(dr.min_stay, 1),
+                              'closedToArrival', coalesce(dr.closed_to_arrival, false), 'stopSell', coalesce(dr.stop_sell, dr.id is null))
+                              order by g.d), '[]'::jsonb)
     into v_days
-    from public.daily_rates dr
-    where dr.rate_plan_id = r.rate_plan_id and dr.stay_date between v_from and r.date_to;
+    from (select generate_series(v_from, r.date_to, interval '1 day')::date as d) g
+    left join public.daily_rates dr on dr.rate_plan_id = r.rate_plan_id and dr.stay_date = g.d;
   end if;
 
   return jsonb_build_object('action', r.action, 'connectionId', c.id, 'propertyExternalId', c.property_external_id,
@@ -259,7 +347,8 @@ $$;
 -- ============================================================ access
 revoke execute on function private.queue_ota_sync(text, uuid, uuid, date, date),
   private.ota_queue_nights_added(), private.ota_queue_nights_removed(), private.ota_queue_booking_status(),
-  private.ota_queue_hold_released(), private.ota_queue_inventory_changed(), private.ota_queue_rates_changed()
+  private.ota_queue_hold_released(), private.ota_queue_inventory_changed(), private.ota_queue_rates_changed(),
+  private.ota_queue_inventory_deleted(), private.ota_queue_rates_deleted(), private.ota_queue_rooms_new(), private.ota_queue_rooms_old()
   from public, anon, authenticated;
 revoke execute on function public.ota_claim_sync_batch(int), public.ota_finish_sync(uuid, boolean, boolean, text),
   public.ota_sync_payload(uuid) from public, anon, authenticated;

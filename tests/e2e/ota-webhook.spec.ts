@@ -44,11 +44,13 @@ test.describe("OTA webhook", () => {
     const responses = await Promise.all(Array.from({ length: 5 }, () => sendOtaWebhook(request, conn, [event])));
     for (const r of responses) expect(r.status()).toBe(200);
     const statuses = (await Promise.all(responses.map((r) => r.json()))).map((b) => b.results[0].status as string);
-    expect(statuses.filter((s) => s === "processed")).toHaveLength(1);
-    for (const s of statuses.filter((x) => x !== "processed")) expect(["duplicate", "ignored"]).toContain(s);
+    // every delivery reports the stored result; only one of them applied the event (one booking, one attempt, below)
+    for (const s of statuses) expect(["processed", "duplicate"]).toContain(s);
 
     const { count } = await serviceClient().from("bookings").select("id", { count: "exact", head: true }).eq("ota_connection_id", conn.id);
     expect(count).toBe(1);
+    // the event that made the booking still says so (a racing redelivery must not overwrite it)
+    expect(await otaEventRow(conn, event.externalEventId)).toMatchObject({ processing_status: "processed", attempts: 1 });
   });
 
   test("new, then modified (new dates), then cancelled all apply and free both date ranges", async ({ request }) => {
@@ -88,11 +90,26 @@ test.describe("OTA webhook", () => {
     expect(await other.json()).toEqual({ error: "Unknown channel manager." });
   });
 
-  test("a paused connection is not found", async ({ request }) => {
-    const conn = await createTestConnection({ status: "paused" });
-    const res = await sendOtaWebhook(request, conn, [otaEvent()]);
-    expect(res.status()).toBe(404);
-    expect(await res.json()).toEqual({ error: "Unknown property." });
+  test("a paused connection still accepts reservations (pause only stops what we send)", async ({ request }) => {
+    const { conn } = await setup();
+    await serviceClient().from("ota_connections").update({ status: "paused" }).eq("id", conn.id);
+    const event = otaEvent();
+    const res = await sendOtaWebhook(request, conn, [event]);
+    expect(res.status()).toBe(200);
+    expect((await res.json()).results[0].status).toBe("processed");
+    expect(await otaBooking(conn, event.externalReservationId)).not.toBeNull();
+  });
+
+  test("one invalid event does not lose the valid ones in the same message", async ({ request }) => {
+    const { conn } = await setup();
+    const good = otaEvent();
+    const bad = { ...otaEvent({ externalEventId: `EV-BAD-${shortId()}` }), guest: { name: "x".repeat(300), email: null, phone: null } };
+    const res = await sendOtaWebhook(request, conn, [good, bad]);
+    expect(res.status()).toBe(200);
+    const body = await res.json();
+    expect(body.results.map((r: { status: string }) => r.status)).toEqual(["processed", "failed"]);
+    expect(await otaBooking(conn, good.externalReservationId)).not.toBeNull();
+    expect(await otaEventRow(conn, bad.externalEventId)).toMatchObject({ processing_status: "failed", outcome: "Event is not valid: guest.name." });
   });
 
   test("an unreadable body gives 400", async ({ request }) => {

@@ -122,4 +122,16 @@ test.describe("admin OTA page", () => {
     await expect(page.getByRole("table", { name: "Connections" })).toBeVisible();
     expect(await page.content()).not.toContain(process.env.OTA_FAKE_SECRET!);
   });
+
+  test("resuming a paused connection queues a full sync", async ({ page }) => {
+    await loginAsStaff(page, "admin");
+    const rt = await createTestRoomType({ rooms: 2, rateFrom: 0, rateDays: 10 });
+    const conn = await createTestConnection({ status: "paused" });
+    await mapRoom(conn, rt.id, rt.ratePlanId, "R1", "P1");
+    expect(await syncRows(conn)).toHaveLength(0);
+    await page.goto("/admin/ota");
+    await page.getByRole("table", { name: "Connections" }).getByRole("row").filter({ hasText: conn.propertyId }).getByRole("button", { name: "Resume" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Connection resumed." })).toBeVisible();
+    expect((await syncRows(conn)).length).toBeGreaterThan(0);
+  });
 });

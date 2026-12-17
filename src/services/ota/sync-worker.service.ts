@@ -79,7 +79,14 @@ export async function runSyncBatch(limit = 20, deps: SyncDeps = defaultDeps()): 
   const summary: SyncBatchSummary = { claimed: rows.length, sent: 0, retrying: 0, failed: 0 };
   for (const row of rows) {
     const outcome = await pushRow(row, deps);
-    await deps.finish(row.id, outcome.ok, outcome.ok ? false : outcome.retryable, outcome.summary);
+    try {
+      await deps.finish(row.id, outcome.ok, outcome.ok ? false : outcome.retryable, outcome.summary);
+    } catch {
+      // One row's bookkeeping failing must not abandon the rest of the batch; the row is retaken when it is stale.
+      console.error("ota sync finish failed");
+      summary.failed += 1;
+      continue;
+    }
     if (outcome.ok) summary.sent += 1;
     else if (outcome.retryable && row.retry_count < MAX_RETRIES) summary.retrying += 1;
     else summary.failed += 1;

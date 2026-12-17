@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { hmacHex, safeEqualHex } from "@/services/payments/signatures";
-import type { ChannelManagerAdapter, OtaPushResult, OtaSyncPayload } from "./ota-adapter.interface";
+import type { ChannelManagerAdapter, OtaInvalidEvent, OtaPushResult, OtaSyncPayload } from "./ota-adapter.interface";
 import { OtaPayloadError } from "./ota-errors";
 import { otaReservationEventSchema, type OtaReservationEvent } from "./reservation-schema";
 
@@ -31,7 +32,7 @@ export class FakeAdapter implements ChannelManagerAdapter {
     return safeEqualHex(hmacHex(secret, rawBody), given);
   }
 
-  parseEvents(rawBody: string): OtaReservationEvent[] {
+  parseEvents(rawBody: string): (OtaReservationEvent | OtaInvalidEvent)[] {
     const body = readJson(rawBody);
     if (typeof body !== "object" || body === null || !Array.isArray((body as { events?: unknown }).events)) {
       throw new OtaPayloadError("The body is not a channel manager message.");
@@ -40,7 +41,12 @@ export class FakeAdapter implements ChannelManagerAdapter {
       const parsed = otaReservationEventSchema.safeParse(raw);
       if (!parsed.success) {
         const issue = parsed.error.issues[0];
-        throw new OtaPayloadError(`Event ${index + 1} is not valid: ${issue?.path.join(".") || "event"}.`);
+        const given = typeof raw === "object" && raw !== null ? (raw as { externalEventId?: unknown }).externalEventId : undefined;
+        const externalEventId =
+          typeof given === "string" && given.length > 0 && given.length <= 200
+            ? given
+            : `invalid-${createHash("sha256").update(JSON.stringify(raw) ?? String(index)).digest("hex").slice(0, 32)}`;
+        return { invalid: true as const, externalEventId, reason: `Event is not valid: ${issue?.path.join(".") || "event"}.`, raw };
       }
       return parsed.data;
     });

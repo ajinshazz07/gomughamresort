@@ -178,5 +178,57 @@ reset role;
 select is((select min(date_from) || ' ' || max(date_to) from public.ota_sync_logs where status = 'pending'),
   private.resort_today() || ' ' || (private.resort_today() + 365), 'covering the full 365-day horizon');
 
+-- ---------------------------------------------------------------- review fixes
+-- a retryable failure while a newer pending row exists folds into it (no unique violation, nothing stuck)
+delete from public.ota_sync_logs;
+insert into public.ota_sync_logs (id, connection_id, action, room_type_id, date_from, date_to)
+values ('d8000000-0000-0000-0000-000000000001', 'f8000000-0000-0000-0000-000000000001', 'availability', 'a8000000-0000-0000-0000-000000000001', pg_temp.d(1), pg_temp.d(3));
+select is((select count(*) from public.ota_claim_sync_batch(10))::int, 1, 'the row is claimed');
+insert into public.ota_sync_logs (id, connection_id, action, room_type_id, date_from, date_to)
+values ('d8000000-0000-0000-0000-000000000002', 'f8000000-0000-0000-0000-000000000001', 'availability', 'a8000000-0000-0000-0000-000000000001', pg_temp.d(10), pg_temp.d(12));
+select lives_ok($$ select public.ota_finish_sync('d8000000-0000-0000-0000-000000000001', false, true, 'down') $$, 'retrying while a newer pending row exists does not clash');
+select is((select count(*) from public.ota_sync_logs)::int, 1, 'one row is left');
+select is((select date_from || ' ' || date_to || ' ' || retry_count || ' ' || status from public.ota_sync_logs),
+  pg_temp.d(1) || ' ' || pg_temp.d(12) || ' 1 pending', 'it covers both ranges and keeps the retry count');
+
+-- a key with a live 'sending' row waits; a stale one is taken again; a paused connection sends nothing
+delete from public.ota_sync_logs;
+insert into public.ota_sync_logs (id, connection_id, action, room_type_id, date_from, date_to, status)
+values ('d8000000-0000-0000-0000-000000000003', 'f8000000-0000-0000-0000-000000000001', 'availability', 'a8000000-0000-0000-0000-000000000001', pg_temp.d(1), pg_temp.d(2), 'sending');
+insert into public.ota_sync_logs (id, connection_id, action, room_type_id, date_from, date_to)
+values ('d8000000-0000-0000-0000-000000000004', 'f8000000-0000-0000-0000-000000000001', 'availability', 'a8000000-0000-0000-0000-000000000001', pg_temp.d(5), pg_temp.d(6));
+select is((select count(*) from public.ota_claim_sync_batch(10))::int, 0, 'a newer row waits while an older push for the same key is in flight');
+alter table public.ota_sync_logs disable trigger set_updated_at;
+update public.ota_sync_logs set updated_at = now() - interval '11 minutes' where id = 'd8000000-0000-0000-0000-000000000003';
+select is((select count(*) from public.ota_claim_sync_batch(10))::int, 2, 'a push stuck for over 10 minutes is taken again, and the key is free');
+alter table public.ota_sync_logs enable trigger set_updated_at;
+delete from public.ota_sync_logs;
+insert into public.ota_sync_logs (connection_id, action, room_type_id, date_from, date_to)
+values ('f8000000-0000-0000-0000-000000000002', 'availability', 'a8000000-0000-0000-0000-000000000001', pg_temp.d(1), pg_temp.d(2));
+select is((select count(*) from public.ota_claim_sync_batch(10))::int, 0, 'a paused connection sends nothing');
+
+-- deleting rates or inventory is pushed, and the rates payload closes days that have no rate
+delete from public.ota_sync_logs;
+delete from public.daily_rates where rate_plan_id = 'e8000000-0000-0000-0000-000000000001' and stay_date between pg_temp.d(5) and pg_temp.d(7);
+select is((select date_from || ' ' || date_to from public.ota_sync_logs where action = 'rates' and connection_id = 'f8000000-0000-0000-0000-000000000001'),
+  pg_temp.d(5) || ' ' || pg_temp.d(7), 'clearing rates queues a rates push for those days');
+update public.ota_sync_logs set date_from = pg_temp.d(4), date_to = pg_temp.d(8) where action = 'rates';
+select is((select count(*) from jsonb_array_elements(public.ota_sync_payload((select id from public.ota_sync_logs where action = 'rates'))->'days') x
+           where (x->>'stopSell')::boolean and x->>'priceMinor' = '0')::int, 3, 'the three cleared days are sent closed');
+select is((select count(*) from jsonb_array_elements(public.ota_sync_payload((select id from public.ota_sync_logs where action = 'rates'))->'days') x
+           where not (x->>'stopSell')::boolean)::int, 2, 'and the two days around them stay open');
+delete from public.ota_sync_logs;
+insert into public.daily_inventory (room_type_id, stay_date, total_rooms) select 'a8000000-0000-0000-0000-000000000001', pg_temp.d(20), 2;
+delete from public.ota_sync_logs;
+delete from public.daily_inventory where room_type_id = 'a8000000-0000-0000-0000-000000000001' and stay_date = pg_temp.d(20);
+select is((select count(*) from public.ota_sync_logs where action = 'availability' and room_type_id = 'a8000000-0000-0000-0000-000000000001')::int, 1, 'resetting an inventory override queues availability');
+
+-- a change to a physical room re-sends the whole horizon
+delete from public.ota_sync_logs;
+update public.rooms set room_number = room_number where room_type_id = 'a8000000-0000-0000-0000-000000000001';
+select is((select date_from || ' ' || date_to from public.ota_sync_logs where action = 'availability' and room_type_id = 'a8000000-0000-0000-0000-000000000001'),
+  pg_temp.d(0) || ' ' || pg_temp.d(365), 'a room change queues availability for the whole horizon');
+
 select * from finish();
+
 rollback;

@@ -3,6 +3,11 @@
 -- refuses an OTA reservation because we are sold out: it records the booking and flags it overbooked.
 -- Anything it cannot store comes back as a 'failed' event with a readable outcome, never as an exception.
 
+-- An OTA can sell a room for nothing (a comp, or a pay-at-property rate it does not report): the stay must still
+-- be recorded and block the room, so a night may cost 0.
+alter table public.booking_nights drop constraint booking_nights_price_minor_check;
+alter table public.booking_nights add constraint booking_nights_price_minor_check check (price_minor >= 0);
+
 create function public.ota_apply_reservation(p_event_id uuid)
 returns table (status text, outcome text, booking_id uuid)
 language plpgsql volatile security definer set search_path = ''
@@ -38,6 +43,12 @@ begin
   select * into ev from public.ota_events e where e.id = p_event_id for update;
   if ev.id is null then
     raise exception 'Event not found.' using errcode = '22023';
+  end if;
+  -- Already applied (a redelivery that raced the first, or a staff retry that raced a redelivery): report what
+  -- is stored instead of applying again, which would overwrite the real result with "Already imported.".
+  if ev.processing_status <> 'received' then
+    return query select ev.processing_status, coalesce(ev.outcome, ''), ev.booking_id;
+    return;
   end if;
   p := ev.payload;
   v_kind := p->>'kind';
@@ -209,7 +220,7 @@ begin
 
       insert into public.booking_nights (booking_id, stay_date, room_type_id, rooms, price_minor, tax_minor)
       select bk.id, v_in + g.i, rt.id, v_rooms,
-        (v_total / v_nights + case when g.i = v_nights - 1 then v_total - (v_total / v_nights) * v_nights else 0 end)::int,
+        ((v_total - v_tax) / v_nights + case when g.i = v_nights - 1 then (v_total - v_tax) - ((v_total - v_tax) / v_nights) * v_nights else 0 end)::int,
         (v_tax / v_nights + case when g.i = v_nights - 1 then v_tax - (v_tax / v_nights) * v_nights else 0 end)::int
       from generate_series(0, v_nights - 1) g(i);
 
@@ -237,7 +248,7 @@ begin
     where x.id = bk.id;
     insert into public.booking_nights (booking_id, stay_date, room_type_id, rooms, price_minor, tax_minor)
     select bk.id, v_in + g.i, rt.id, v_rooms,
-      (v_total / v_nights + case when g.i = v_nights - 1 then v_total - (v_total / v_nights) * v_nights else 0 end)::int,
+      ((v_total - v_tax) / v_nights + case when g.i = v_nights - 1 then (v_total - v_tax) - ((v_total - v_tax) / v_nights) * v_nights else 0 end)::int,
       (v_tax / v_nights + case when g.i = v_nights - 1 then v_tax - (v_tax / v_nights) * v_nights else 0 end)::int
     from generate_series(0, v_nights - 1) g(i);
     v_status := 'processed';

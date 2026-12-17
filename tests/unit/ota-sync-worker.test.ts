@@ -32,6 +32,15 @@ function harness(opts: { rows?: { id: string; retry_count: number }[]; push?: ()
 }
 
 describe("runSyncBatch", () => {
+  it("one row's bookkeeping failing does not abandon the rest of the batch", async () => {
+    const { deps, finish } = harness({ rows: [{ id: "s1", retry_count: 0 }, { id: "s2", retry_count: 0 }] });
+    finish.mockRejectedValueOnce(new Error("db down"));
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await runSyncBatch(20, deps)).toEqual({ claimed: 2, sent: 1, retrying: 0, failed: 1 });
+    expect(finish).toHaveBeenCalledTimes(2);
+    spy.mockRestore();
+  });
+
   it("does nothing when nothing is due", async () => {
     const { deps, finish } = harness({ rows: [] });
     expect(await runSyncBatch(20, deps)).toEqual({ claimed: 0, sent: 0, retrying: 0, failed: 0 });

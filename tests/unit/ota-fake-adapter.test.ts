@@ -44,9 +44,18 @@ describe("fake adapter", () => {
     expect(new FakeAdapter().parseEvents(JSON.stringify({ propertyId: "PROP-1", events: [] }))).toEqual([]);
   });
 
-  it("refuses an event that does not fit the internal format", () => {
-    const body = JSON.stringify({ propertyId: "PROP-1", events: [{ ...event, kind: "updated" }] });
-    expect(() => new FakeAdapter().parseEvents(body)).toThrow(OtaPayloadError);
+  it("keeps a bad event as an invalid entry so the others in the message still count", () => {
+    const body = JSON.stringify({ propertyId: "PROP-1", events: [event, { ...event, externalEventId: "EV-BAD", kind: "updated" }, "nonsense"] });
+    const parsed = new FakeAdapter().parseEvents(body);
+    expect(parsed).toHaveLength(3);
+    expect(parsed[0]).toEqual(event);
+    expect(parsed[1]).toMatchObject({ invalid: true, externalEventId: "EV-BAD", reason: "Event is not valid: kind." });
+    expect(parsed[2]).toMatchObject({ invalid: true, reason: "Event is not valid: event." });
+    expect((parsed[2] as { externalEventId: string }).externalEventId).toMatch(/^invalid-[0-9a-f]{32}$/);
+  });
+
+  it("refuses a body that is not a channel manager message", () => {
+    expect(() => new FakeAdapter().parseEvents(JSON.stringify({ propertyId: "PROP-1" }))).toThrow(OtaPayloadError);
   });
 
   it("pushes successfully", async () => {

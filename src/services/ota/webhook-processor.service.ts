@@ -51,7 +51,6 @@ export async function handleOtaWebhook(provider: string, rawBody: string, header
     .select("id, secret_reference")
     .eq("provider", provider)
     .eq("property_external_id", propertyId)
-    .eq("status", "active")
     .maybeSingle();
   if (connError) throw new Error(`ota connection lookup failed (${connError.code})`);
   if (!conn) return fail(404, "Unknown property.");
@@ -75,6 +74,18 @@ export async function handleOtaWebhook(provider: string, rawBody: string, header
 
   const results: { externalEventId: string; status: string; outcome: string }[] = [];
   for (const event of events) {
+    if ("invalid" in event) {
+      // Store the unusable event for staff, once; the message as a whole is still answered 200.
+      const { error } = await admin
+        .from("ota_events")
+        .upsert(
+          { connection_id: conn.id, external_event_id: event.externalEventId, event_type: "invalid", payload: (event.raw ?? {}) as NonNullable<Json>, processing_status: "failed", outcome: event.reason.slice(0, 200), processed_at: new Date().toISOString() },
+          { onConflict: "connection_id,external_event_id", ignoreDuplicates: true },
+        );
+      if (error) throw new Error(`ota event insert failed (${error.code})`);
+      results.push({ externalEventId: event.externalEventId, status: "failed", outcome: event.reason });
+      continue;
+    }
     const { data: inserted, error } = await admin
       .from("ota_events")
       .upsert(

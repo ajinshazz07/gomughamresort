@@ -177,7 +177,11 @@ export async function setConnectionStatus(id: string, status: string): Promise<s
   if (error) fail("ota connection update", error);
   if (!data?.length) throw new UserFacingError("Connection not found.");
   await logAdminAction({ actorId: user.id, action: "ota.connection_updated", entityType: "ota_connection", entityId: id, metadata: { status } });
-  return status === "paused" ? "Connection paused." : "Connection resumed.";
+  if (status === "paused") return "Connection paused.";
+  // Changes made while paused were never queued: send everything again.
+  const { error: syncError } = await (await db()).rpc("ota_request_full_sync", { p_connection_id: id });
+  if (syncError && syncError.code !== "42501") fail("ota full sync", syncError);
+  return "Connection resumed.";
 }
 
 const mappingSchema = z.object({
