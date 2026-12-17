@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { stayDateLabel } from "@/lib/bookings/format";
 import { formatInr } from "@/lib/rooms/money";
-import type { BookingView } from "@/services/bookings/bookings.service";
+import type { StaffListItem } from "@/services/bookings/staff-bookings.service";
 
-export function BookingsTable({ bookings }: { bookings: BookingView[] }) {
+export function BookingsTable({ bookings }: { bookings: StaffListItem[] }) {
   return (
     <div className="relative overflow-x-auto rounded-xl border">
-      <table aria-label="Bookings" className="w-full min-w-[48rem] text-left text-sm">
+      <table aria-label="Bookings" className="w-full min-w-[52rem] text-left text-sm">
         <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
           <tr>
             <th scope="col" className="p-3">Reference</th>
             <th scope="col" className="p-3">Guest</th>
+            <th scope="col" className="p-3">Source</th>
             <th scope="col" className="p-3">Room type</th>
             <th scope="col" className="p-3">Arrive</th>
             <th scope="col" className="p-3">Leave</th>
@@ -25,10 +26,14 @@ export function BookingsTable({ bookings }: { bookings: BookingView[] }) {
                 <Link href={`/admin/bookings/${b.reference}`} className="font-medium hover:underline">{b.reference}</Link>
               </td>
               <td className="p-3">{b.guestName ?? "—"}</td>
+              <td className="p-3">{b.source || "—"}</td>
               <td className="p-3">{b.roomTypeName} × {b.rooms}</td>
               <td className="p-3 whitespace-nowrap">{stayDateLabel(b.checkIn)}</td>
               <td className="p-3 whitespace-nowrap">{stayDateLabel(b.checkOut)}</td>
-              <td className="p-3">{b.statusLabel}</td>
+              <td className="p-3">
+                {b.statusLabel}
+                {b.overbooked ? <span className="ml-2 rounded bg-destructive/10 px-1.5 py-0.5 text-xs font-medium text-destructive">Overbooked</span> : null}
+              </td>
               <td className="p-3 text-right">{formatInr(b.totalMinor)}</td>
             </tr>
           ))}

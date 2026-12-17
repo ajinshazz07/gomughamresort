@@ -1,16 +1,30 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { hasPermission } from "@/lib/permissions/permissions";
 import { requirePermission } from "@/services/auth/session";
+import { overbookedUpcomingCount } from "@/services/ota/staff-ota.service";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 async function Welcome() {
   const user = await requirePermission("dashboard.view");
+  const overbooked = hasPermission(user.permissions, "ota.view") ? await overbookedUpcomingCount() : null;
   return (
-    <p className="text-muted-foreground">
-      Welcome, {user.fullName ?? user.email}. Rooms, rates, bookings and reports will appear here as each phase is built.
-    </p>
+    <div className="grid gap-3">
+      <p className="text-muted-foreground">
+        Welcome, {user.fullName ?? user.email}. Rooms, rates, bookings and reports will appear here as each phase is built.
+      </p>
+      {overbooked !== null ? (
+        <Link
+          href="/admin/ota?view=attention"
+          className={overbooked > 0 ? "font-medium text-destructive underline underline-offset-4" : "underline underline-offset-4"}
+        >
+          Overbooked upcoming stays: {overbooked}
+        </Link>
+      ) : null}
+    </div>
   );
 }
 

@@ -7,7 +7,7 @@ Next.js (App Router) + React + TypeScript, Supabase (Auth, Postgres, Storage), T
 - Roles and permissions (part of the spec): `docs/architecture/roles-and-permissions.md`
 - Roadmap and build process: `docs/superpowers/plans/2026-12-12-kovalamresort-roadmap.md`
 
-## What works now (Phases 1–5)
+## What works now (Phases 1–6)
 
 - Customers: register, log in, log out, reset password, `/my-bookings`.
 - Staff: log in at `/admin/login`, admin panel with a sidebar filtered by permission.
@@ -25,6 +25,9 @@ Next.js (App Router) + React + TypeScript, Supabase (Auth, Postgres, Storage), T
 - Admin → **Payments** (`/admin/payments`, `payments.view`): every payment, newest first, and a **Needs attention (n)** list. A booking's page has a **Payments** panel with its payments and refunds, **Check with Razorpay** (finds a payment whose webhook never came), **Check refunds with Razorpay** (while a refund is pending: records how it ended if the refund webhook never came) and, for managers and admins (`refunds.create`), **Refund** (part or all; two refunds at once can never exceed what was paid) and **Mark as handled**.
 - Emails: "received", "confirmed", "cancelled" and "refunded" emails go to the guest after the change is saved. A failed email never undoes a booking.
 
+- OTA channel manager (Phase 6): reservations, changes and cancellations from Booking.com, Agoda, Expedia and MakeMyTrip arrive through one channel manager and become bookings exactly once. Availability and rates are pushed back out through a retrying queue. Today only the built-in **fake** channel manager exists (development and tests; refused in production). The real provider is added once the owner chooses one (see "OTA channel manager" below).
+- Admin → **OTA** (`/admin/ota`, `ota.view`): **Connections**, **Mappings**, **Events** and **Sync log**, and a **Needs attention (n)** list (failed events, failed syncs, overbooked stays). Managers and admins (`ota.sync`) can **Sync now** and **Retry**; only admins (`ota.manage`) add connections and mappings. OTA bookings show their source, "OTA reservation … · Paid to … / Pay at property" and an **Overbooked** badge. They have no Razorpay actions and cannot be cancelled by staff: cancel them on the OTA. The dashboard counts overbooked upcoming stays.
+
 ### Payments (Razorpay)
 
 1. Create a Razorpay account and switch to **Test Mode**.
@@ -35,6 +38,19 @@ Next.js (App Router) + React + TypeScript, Supabase (Auth, Postgres, Storage), T
 6. Pay with Razorpay's test cards and UPI ids from its documentation.
 
 Placeholder rules until the owner decides: full payment only, INR only, 30 minutes to pay (opening the payment keeps the rooms at least 15 more minutes, once), refunds decided by staff, pay at the hotel only for bookings staff make or confirm.
+
+### OTA channel manager
+
+An OTA reservation is **always recorded**. If no room is left it is saved as confirmed and flagged **Overbooked** for staff to resolve. The OTA's amounts are stored as sent, and no Razorpay order is created for it.
+
+1. **Connect.** Admin → OTA → Connections → **Add connection**: a name, the provider (`fake` for now), the property ID the channel manager gave you, and a **secret name**. Then add **Mappings** from each rate plan to the channel manager's room and rate IDs.
+2. **Secrets are environment variable names.** The secret name must look like `OTA_STAAH_SECRET`. Put the value in that server environment variable (never in the database, never `NEXT_PUBLIC_`). The value is read on the server only and never shown.
+3. **Worker secret.** Set `OTA_WORKER_SECRET` (32+ characters; required in production). `pg_cron` calls `POST /api/ota/worker` every minute with the header `x-ota-worker-secret`, which sends queued availability and rate changes (failures back off 1, 2, 4 … 60 minutes and stop at `failed` after 8 retries, until staff press **Retry**).
+4. **Tell the database where the worker is.** In Supabase, add two Vault secrets: `ota_worker_url` (for example `https://<site>/api/ota/worker`) and `ota_worker_secret` (the same value as `OTA_WORKER_SECRET`). Until both exist the cron job does nothing.
+5. **Webhook.** Point the channel manager at `<site>/api/ota/webhook/<provider>`. Requests are accepted only with a valid signature.
+6. **Locally**, set `OTA_FAKE_SECRET` and `OTA_WORKER_SECRET` in `.env.docker.local` for the e2e tests (see `.env.example`).
+
+Availability and rates are pushed for today to today + 365 days. Staff changes to an OTA booking are not possible here: change or cancel it on the OTA and the channel manager tells us.
 
 ### Booking emails
 

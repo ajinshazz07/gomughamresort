@@ -46,6 +46,19 @@ export async function otaAttentionCounts(): Promise<AttentionCounts> {
   return { events: e, syncs: s, overbooked: o, total: e + s + o };
 }
 
+/** Upcoming or current stays accepted from an OTA with no room left (ota.view). */
+export async function overbookedUpcomingCount(): Promise<number> {
+  await requirePermission("ota.view");
+  const { count, error } = await (await db())
+    .from("bookings")
+    .select("id", { count: "exact", head: true })
+    .eq("overbooked", true)
+    .neq("status", "cancelled")
+    .gte("check_out", todayInResort());
+  if (error) fail("overbooked count", error);
+  return count ?? 0;
+}
+
 export async function listConnections(): Promise<ConnectionView[]> {
   await requirePermission("ota.view");
   const { data, error } = await (await db())
