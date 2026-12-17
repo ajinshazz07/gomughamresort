@@ -13,9 +13,17 @@ export const BOOKINGS_PER_PAGE = 25;
 
 export type BookingFilters = { status?: string; from?: string; to?: string; q?: string; page?: number };
 
-export type StaffBookingView = BookingView & {
-  customerId: string | null;
+/** What staff see beside every booking: where it came from, and (for OTA bookings) the reservation and who collects. */
+export type StaffListItem = BookingView & {
   source: string;
+  overbooked: boolean;
+  /** The OTA's reservation id; null for bookings made here. */
+  otaReservationId: string | null;
+  otaPaymentModel: "ota_collect" | "pay_at_property" | null;
+};
+
+export type StaffBookingView = StaffListItem & {
+  customerId: string | null;
   staffNote: string;
   cancelReason: string | null;
   confirmedAt: string | null;
@@ -28,6 +36,18 @@ export type StaffBookingView = BookingView & {
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
+const OTA_COLUMNS = "overbooked, external_reservation_id, ota_payment_model, booking_sources(name)";
+type OtaRow = { overbooked: boolean; external_reservation_id: string | null; ota_payment_model: string | null; booking_sources: { name: string } | null };
+
+function otaFields(row: OtaRow): Pick<StaffListItem, "source" | "overbooked" | "otaReservationId" | "otaPaymentModel"> {
+  return {
+    source: row.booking_sources?.name ?? "",
+    overbooked: row.overbooked,
+    otaReservationId: row.external_reservation_id,
+    otaPaymentModel: row.ota_payment_model === "ota_collect" || row.ota_payment_model === "pay_at_property" ? row.ota_payment_model : null,
+  };
+}
+
 /** A search term for PostgREST `or(... ilike ...)`: wildcards escaped, and no characters that would end the filter. */
 function likeTerm(q: string): string {
   return q.replace(/[,()"*:]/g, " ").replace(/[\\%_]/g, (c) => `\\${c}`).trim();
@@ -38,10 +58,10 @@ async function db(): Promise<Db> {
 }
 
 /** All bookings (bookings.view), arrivals soonest first, 25 a page. Search matches reference, guest name, email or phone. */
-export async function listBookings(f: BookingFilters): Promise<{ bookings: BookingView[]; total: number }> {
+export async function listBookings(f: BookingFilters): Promise<{ bookings: StaffListItem[]; total: number }> {
   await requirePermission("bookings.view");
   const page = Math.max(1, Math.floor(f.page ?? 1) || 1);
-  let query = (await db()).from("bookings").select(BOOKING_COLUMNS, { count: "exact" });
+  let query = (await db()).from("bookings").select(`${BOOKING_COLUMNS}, ${OTA_COLUMNS}`, { count: "exact" });
   if (f.status && (BOOKING_STATUSES as string[]).includes(f.status)) query = query.eq("status", f.status as BookingStatus);
   if (f.from && ISO.test(f.from)) query = query.gte("check_in", f.from);
   if (f.to && ISO.test(f.to)) query = query.lte("check_in", f.to);
@@ -55,7 +75,7 @@ export async function listBookings(f: BookingFilters): Promise<{ bookings: Booki
     .order("created_at")
     .range((page - 1) * BOOKINGS_PER_PAGE, page * BOOKINGS_PER_PAGE - 1);
   if (error) throw error;
-  return { bookings: (data as unknown as BookingRow[]).map(toBookingView), total: count ?? 0 };
+  return { bookings: (data as unknown as (BookingRow & OtaRow)[]).map((r) => ({ ...toBookingView(r), ...otaFields(r) })), total: count ?? 0 };
 }
 
 /** One customer's bookings for the guest page in the admin panel. */
@@ -66,9 +86,9 @@ export async function listGuestBookings(customerId: string): Promise<BookingView
   return (data as unknown as BookingRow[]).map(toBookingView);
 }
 
-type ExtraRow = {
+type ExtraRow = OtaRow & {
   customer_id: string | null; staff_note: string; cancel_reason: string | null; confirmed_at: string | null; cancelled_at: string | null;
-  checked_in_at: string | null; checked_out_at: string | null; booking_sources: { name: string } | null;
+  checked_in_at: string | null; checked_out_at: string | null;
   booking_rooms: { room_id: string; rooms: { room_number: string } | null }[];
 };
 
@@ -79,7 +99,7 @@ export async function getStaffBooking(reference: string): Promise<StaffBookingVi
   const client = await db();
   const { data, error } = await client
     .from("bookings")
-    .select(`${BOOKING_COLUMNS}, customer_id, staff_note, cancel_reason, confirmed_at, cancelled_at, checked_in_at, checked_out_at, booking_sources(name), booking_rooms(room_id, rooms(room_number))`)
+    .select(`${BOOKING_COLUMNS}, customer_id, staff_note, cancel_reason, confirmed_at, cancelled_at, checked_in_at, checked_out_at, ${OTA_COLUMNS}, booking_rooms(room_id, rooms(room_number))`)
     .eq("reference", ref)
     .maybeSingle();
   if (error) throw error;
@@ -112,8 +132,8 @@ export async function getStaffBooking(reference: string): Promise<StaffBookingVi
 
   return {
     ...view,
+    ...otaFields(row),
     customerId: row.customer_id,
-    source: row.booking_sources?.name ?? "",
     staffNote: row.staff_note,
     cancelReason: row.cancel_reason,
     confirmedAt: row.confirmed_at,
@@ -162,9 +182,18 @@ export function confirmBooking(id: string, note: string): Promise<void> {
   });
 }
 
-export function cancelBooking(id: string, reason: string): Promise<void> {
+export async function cancelBooking(id: string, reason: string): Promise<void> {
+  await requirePermission("bookings.cancel");
   const parsed = cancelReasonSchema.safeParse(reason);
   if (!parsed.success) throw new UserFacingError(parsed.error.issues[0].message);
+  // An OTA booking belongs to the channel manager: cancelling it here would free the rooms while the OTA still
+  // shows the guest as booked, so it has to be cancelled on the OTA, which then tells us.
+  const { data: ota, error } = await (await db()).from("bookings").select("ota_connection_id, booking_sources(name)").eq("id", id).maybeSingle();
+  if (error) throw error;
+  if (ota?.ota_connection_id) {
+    const name = (ota as unknown as { booking_sources: { name: string } | null }).booking_sources?.name ?? "the OTA";
+    throw new UserFacingError(`Cancel this on ${name}: OTA bookings are changed by the channel manager.`);
+  }
   return change(id, {
     permission: "bookings.cancel", action: "booking.cancelled", to: "cancelled", email: "cancelled",
     call: (c, bid) => c.rpc("cancel_booking", { p_booking_id: bid, p_reason: parsed.data }),

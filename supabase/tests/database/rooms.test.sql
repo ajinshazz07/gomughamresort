@@ -41,7 +41,7 @@ select ok((select relrowsecurity from pg_class where oid = 'public.rate_plans'::
 select ok((select relrowsecurity from pg_class where oid = 'public.daily_rates'::regclass), 'RLS on daily_rates');
 select ok((select relrowsecurity from pg_class where oid = 'public.daily_inventory'::regclass), 'RLS on daily_inventory');
 select ok((select relrowsecurity from pg_class where oid = 'public.booking_sources'::regclass), 'RLS on booking_sources');
-select is((select count(*) from public.booking_sources)::int, 7, '7 booking sources seeded');
+select is((select count(*) from public.booking_sources)::int, 8, '8 booking sources seeded (Phase 6 adds ota_other)');
 select throws_ok(
   $$ insert into public.room_types (name, slug, max_adults, max_children, max_occupancy) values ('Bad', 'pgtap-bad', 2, 1, 4) $$,
   '23514', null, 'max occupancy above adults + children is refused');
@@ -85,7 +85,7 @@ select lives_ok($$ insert into public.rate_plans (id, room_type_id, name) values
 select lives_ok($$ insert into public.daily_rates (rate_plan_id, stay_date, price_minor) values ('e3000000-0000-0000-0000-000000000003', '2030-01-01', 500000) $$, 'manager sets a price');
 select lives_ok($$ insert into public.daily_inventory (room_type_id, stay_date, out_of_order) values ('a3000000-0000-0000-0000-000000000003', '2030-01-01', 1) $$, 'manager sets inventory');
 select is((select count(*) from public.room_types where slug like 'pgtap-%')::int, 3, 'manager sees hidden room types');
-select is((select count(*) from public.booking_sources)::int, 7, 'manager reads booking sources');
+select is((select count(*) from public.booking_sources)::int, 8, 'manager reads booking sources');
 reset role;
 reset request.jwt.claims;
 

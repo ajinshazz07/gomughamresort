@@ -137,14 +137,14 @@ isOneToOne: false
                   ]
                 },"bookings": {
                   Row: {
-                    "adults": number,"cancel_reason": string | null,"cancellation_policy": string,"cancelled_at": string | null,"check_in": string,"check_out": string,"checked_in_at": string | null,"checked_out_at": string | null,"children": number,"confirmed_at": string | null,"created_at": string,"created_by": string | null,"currency": string,"customer_id": string | null,"guest_email": string | null,"guest_name": string | null,"guest_phone": string | null,"id": string,"meal_plan": Database["public"]['Enums']["meal_plan"],"rate_plan_id": string,"rate_plan_name": string,"reference": string,"resort_id": string,"room_type_id": string,"room_type_name": string,"rooms_count": number,"source_id": string,"special_requests": string,"staff_note": string,"status": Database["public"]['Enums']["booking_status"],"subtotal_minor": number,"tax_minor": number,"total_minor": number,"updated_at": string
+                    "adults": number,"cancel_reason": string | null,"cancellation_policy": string,"cancelled_at": string | null,"check_in": string,"check_out": string,"checked_in_at": string | null,"checked_out_at": string | null,"children": number,"confirmed_at": string | null,"created_at": string,"created_by": string | null,"currency": string,"customer_id": string | null,"external_reservation_id": string | null,"guest_email": string | null,"guest_name": string | null,"guest_phone": string | null,"id": string,"meal_plan": Database["public"]['Enums']["meal_plan"],"ota_connection_id": string | null,"ota_last_event_at": string | null,"ota_payment_model": string | null,"overbooked": boolean,"rate_plan_id": string,"rate_plan_name": string,"reference": string,"resort_id": string,"room_type_id": string,"room_type_name": string,"rooms_count": number,"source_id": string,"special_requests": string,"staff_note": string,"status": Database["public"]['Enums']["booking_status"],"subtotal_minor": number,"tax_minor": number,"total_minor": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "adults": number,"cancel_reason"?: string | null,"cancellation_policy"?: string,"cancelled_at"?: string | null,"check_in": string,"check_out": string,"checked_in_at"?: string | null,"checked_out_at"?: string | null,"children"?: number,"confirmed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"guest_email"?: string | null,"guest_name"?: string | null,"guest_phone"?: string | null,"id"?: string,"meal_plan": Database["public"]['Enums']["meal_plan"],"rate_plan_id": string,"rate_plan_name": string,"reference": string,"resort_id"?: string,"room_type_id": string,"room_type_name": string,"rooms_count": number,"source_id": string,"special_requests"?: string,"staff_note"?: string,"status": Database["public"]['Enums']["booking_status"],"subtotal_minor": number,"tax_minor": number,"total_minor": number,"updated_at"?: string
+                    "adults": number,"cancel_reason"?: string | null,"cancellation_policy"?: string,"cancelled_at"?: string | null,"check_in": string,"check_out": string,"checked_in_at"?: string | null,"checked_out_at"?: string | null,"children"?: number,"confirmed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"external_reservation_id"?: string | null,"guest_email"?: string | null,"guest_name"?: string | null,"guest_phone"?: string | null,"id"?: string,"meal_plan": Database["public"]['Enums']["meal_plan"],"ota_connection_id"?: string | null,"ota_last_event_at"?: string | null,"ota_payment_model"?: string | null,"overbooked"?: boolean,"rate_plan_id": string,"rate_plan_name": string,"reference": string,"resort_id"?: string,"room_type_id": string,"room_type_name": string,"rooms_count": number,"source_id": string,"special_requests"?: string,"staff_note"?: string,"status": Database["public"]['Enums']["booking_status"],"subtotal_minor": number,"tax_minor": number,"total_minor": number,"updated_at"?: string
                   }
                   Update: {
-                    "adults"?: number,"cancel_reason"?: string | null,"cancellation_policy"?: string,"cancelled_at"?: string | null,"check_in"?: string,"check_out"?: string,"checked_in_at"?: string | null,"checked_out_at"?: string | null,"children"?: number,"confirmed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"guest_email"?: string | null,"guest_name"?: string | null,"guest_phone"?: string | null,"id"?: string,"meal_plan"?: Database["public"]['Enums']["meal_plan"],"rate_plan_id"?: string,"rate_plan_name"?: string,"reference"?: string,"resort_id"?: string,"room_type_id"?: string,"room_type_name"?: string,"rooms_count"?: number,"source_id"?: string,"special_requests"?: string,"staff_note"?: string,"status"?: Database["public"]['Enums']["booking_status"],"subtotal_minor"?: number,"tax_minor"?: number,"total_minor"?: number,"updated_at"?: string
+                    "adults"?: number,"cancel_reason"?: string | null,"cancellation_policy"?: string,"cancelled_at"?: string | null,"check_in"?: string,"check_out"?: string,"checked_in_at"?: string | null,"checked_out_at"?: string | null,"children"?: number,"confirmed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"external_reservation_id"?: string | null,"guest_email"?: string | null,"guest_name"?: string | null,"guest_phone"?: string | null,"id"?: string,"meal_plan"?: Database["public"]['Enums']["meal_plan"],"ota_connection_id"?: string | null,"ota_last_event_at"?: string | null,"ota_payment_model"?: string | null,"overbooked"?: boolean,"rate_plan_id"?: string,"rate_plan_name"?: string,"reference"?: string,"resort_id"?: string,"room_type_id"?: string,"room_type_name"?: string,"rooms_count"?: number,"source_id"?: string,"special_requests"?: string,"staff_note"?: string,"status"?: Database["public"]['Enums']["booking_status"],"subtotal_minor"?: number,"tax_minor"?: number,"total_minor"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -158,6 +158,12 @@ isOneToOne: false
       columns: ["customer_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_ota_connection_id_fkey"
+      columns: ["ota_connection_id"]
+isOneToOne: false
+      referencedRelation: "ota_connections"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "bookings_rate_plan_id_fkey"
@@ -346,6 +352,110 @@ isOneToOne: true
       columns: ["uploaded_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ota_connections": {
+                  Row: {
+                    "created_at": string,"id": string,"last_sync_at": string | null,"name": string,"property_external_id": string,"provider": string,"secret_reference": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"last_sync_at"?: string | null,"name": string,"property_external_id": string,"provider": string,"secret_reference": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"last_sync_at"?: string | null,"name"?: string,"property_external_id"?: string,"provider"?: string,"secret_reference"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ota_events": {
+                  Row: {
+                    "attempts": number,"booking_id": string | null,"connection_id": string,"event_type": string,"external_event_id": string,"id": string,"outcome": string | null,"payload": NonNullable<Json>,"processed_at": string | null,"processing_status": string,"received_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"booking_id"?: string | null,"connection_id": string,"event_type": string,"external_event_id": string,"id"?: string,"outcome"?: string | null,"payload": NonNullable<Json>,"processed_at"?: string | null,"processing_status"?: string,"received_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"booking_id"?: string | null,"connection_id"?: string,"event_type"?: string,"external_event_id"?: string,"id"?: string,"outcome"?: string | null,"payload"?: NonNullable<Json>,"processed_at"?: string | null,"processing_status"?: string,"received_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ota_events_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ota_events_connection_id_fkey"
+      columns: ["connection_id"]
+isOneToOne: false
+      referencedRelation: "ota_connections"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ota_mappings": {
+                  Row: {
+                    "connection_id": string,"created_at": string,"external_rate_id": string,"external_room_id": string,"id": string,"rate_plan_id": string,"room_type_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "connection_id": string,"created_at"?: string,"external_rate_id": string,"external_room_id": string,"id"?: string,"rate_plan_id": string,"room_type_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "connection_id"?: string,"created_at"?: string,"external_rate_id"?: string,"external_room_id"?: string,"id"?: string,"rate_plan_id"?: string,"room_type_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ota_mappings_connection_id_fkey"
+      columns: ["connection_id"]
+isOneToOne: false
+      referencedRelation: "ota_connections"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ota_mappings_rate_plan_id_fkey"
+      columns: ["rate_plan_id"]
+isOneToOne: false
+      referencedRelation: "rate_plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ota_mappings_room_type_id_fkey"
+      columns: ["room_type_id"]
+isOneToOne: false
+      referencedRelation: "room_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ota_sync_logs": {
+                  Row: {
+                    "action": string,"connection_id": string,"created_at": string,"date_from": string,"date_to": string,"id": string,"next_attempt_at": string,"rate_plan_id": string | null,"request_summary": Json | null,"response_summary": string | null,"retry_count": number,"room_type_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"connection_id": string,"created_at"?: string,"date_from": string,"date_to": string,"id"?: string,"next_attempt_at"?: string,"rate_plan_id"?: string | null,"request_summary"?: Json | null,"response_summary"?: string | null,"retry_count"?: number,"room_type_id": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "action"?: string,"connection_id"?: string,"created_at"?: string,"date_from"?: string,"date_to"?: string,"id"?: string,"next_attempt_at"?: string,"rate_plan_id"?: string | null,"request_summary"?: Json | null,"response_summary"?: string | null,"retry_count"?: number,"room_type_id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ota_sync_logs_connection_id_fkey"
+      columns: ["connection_id"]
+isOneToOne: false
+      referencedRelation: "ota_connections"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ota_sync_logs_rate_plan_id_fkey"
+      columns: ["rate_plan_id"]
+isOneToOne: false
+      referencedRelation: "rate_plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ota_sync_logs_room_type_id_fkey"
+      columns: ["room_type_id"]
+isOneToOne: false
+      referencedRelation: "room_types"
       referencedColumns: ["id"]
     }
                   ]
@@ -655,6 +765,46 @@ isOneToOne: false
 { Args: { "p_booking_id": string }; Returns: {
               "amount_minor": number,"provider_order_id": string
             }[]
+                           },
+"ota_apply_reservation":
+{ Args: { "p_event_id": string }; Returns: {
+              "booking_id": string,"outcome": string,"status": string
+            }[]
+                           },
+"ota_claim_sync_batch":
+{ Args: { "p_limit": number }; Returns: {
+              "action": string,
+"connection_id": string,
+"created_at": string,
+"date_from": string,
+"date_to": string,
+"id": string,
+"next_attempt_at": string,
+"rate_plan_id": string | null,
+"request_summary": Json | null,
+"response_summary": string | null,
+"retry_count": number,
+"room_type_id": string,
+"status": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "ota_sync_logs"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"ota_finish_sync":
+{ Args: { "p_id": string,"p_ok": boolean,"p_response": string,"p_retryable": boolean }; Returns: undefined
+                           },
+"ota_request_full_sync":
+{ Args: { "p_connection_id": string }; Returns: number
+                           },
+"ota_retry":
+{ Args: { "p_id": string,"p_kind": string }; Returns: string
+                           },
+"ota_sync_payload":
+{ Args: { "p_id": string }; Returns: Json
                            },
 "record_payment_captured":
 { Args: { "p_amount_minor": number,"p_currency": string,"p_method": string,"p_order_id": string,"p_payment_id": string }; Returns: string

@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Skip static files, images and provider webhooks (they carry no user session).
-    "/((?!_next/static|_next/image|favicon.ico|api/payments/webhook|api/ota/webhook|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
+    // Skip static files, images, provider webhooks and the OTA worker (they carry no user session).
+    "/((?!_next/static|_next/image|favicon.ico|api/payments/webhook|api/ota/webhook|api/ota/worker|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
   ],
 };

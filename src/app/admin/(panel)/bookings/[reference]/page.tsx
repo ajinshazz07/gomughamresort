@@ -18,7 +18,8 @@ async function BookingDetails({ params }: { params: PageProps<"/admin/bookings/[
   const { reference } = await params;
   const b = await getStaffBooking(reference);
   if (!b) notFound();
-  const canViewPayments = hasPermission(user.permissions, "payments.view");
+  // OTA bookings are never paid through Razorpay, so they have no payment panel.
+  const canViewPayments = hasPermission(user.permissions, "payments.view") && !b.otaReservationId;
   const payments = canViewPayments ? await paymentsForBooking(b.id) : [];
 
   const history: [string, string | null][] = [
@@ -34,8 +35,19 @@ async function BookingDetails({ params }: { params: PageProps<"/admin/bookings/[
       <Link href="/admin/bookings" className="text-sm underline underline-offset-4">← Bookings</Link>
       <div className="grid gap-1">
         <h2 className="text-lg font-semibold">Booking {b.reference}</h2>
-        <p className="font-medium">{b.statusLabel}</p>
+        <p className="font-medium">
+          {b.statusLabel}
+          {b.overbooked ? <span className="ml-2 rounded bg-destructive/10 px-1.5 py-0.5 text-xs font-medium text-destructive">Overbooked</span> : null}
+        </p>
         <p className="text-sm text-muted-foreground">Source: {b.source}</p>
+        {b.otaReservationId ? (
+          <p className="text-sm">
+            OTA reservation {b.otaReservationId} · {b.otaPaymentModel === "pay_at_property" ? "Pay at property" : `Paid to ${b.source}`}
+          </p>
+        ) : null}
+        {b.overbooked ? (
+          <p className="text-sm text-destructive">This stay was accepted when no room was left. Move a guest or arrange a walk before arrival.</p>
+        ) : null}
       </div>
       <BookingSummary booking={b} />
       <section className="grid gap-1 text-sm">

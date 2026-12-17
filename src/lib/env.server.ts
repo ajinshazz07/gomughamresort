@@ -65,3 +65,20 @@ export function paymentEnv(): PaymentEnv {
     RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET,
   });
 }
+
+const DEV_OTA_WORKER_SECRET = "dev-only-ota-worker-secret-not-for-production";
+
+/** The shared secret the database cron sends to POST /api/ota/worker. Required (32+ characters) in production. */
+export function parseOtaWorkerSecret(source: Record<string, string | undefined>): string {
+  const value = source.OTA_WORKER_SECRET?.trim();
+  if (!value) {
+    if (source.NODE_ENV === "production") throw new Error("OTA_WORKER_SECRET is required in production.");
+    return DEV_OTA_WORKER_SECRET;
+  }
+  if (value.length < 32) throw new Error("OTA_WORKER_SECRET must be at least 32 characters.");
+  return value;
+}
+
+export function otaWorkerSecret(): string {
+  return parseOtaWorkerSecret({ NODE_ENV: process.env.NODE_ENV, OTA_WORKER_SECRET: process.env.OTA_WORKER_SECRET });
+}
