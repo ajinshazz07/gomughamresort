@@ -54,7 +54,7 @@ export default async function MyBookingPage({ params }: PageProps<"/my-bookings/
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
       <Link href="/my-bookings" className="text-sm underline underline-offset-4">← My bookings</Link>
       <div className="grid gap-1">
-        <h1 className="text-2xl font-semibold">Booking {booking.reference}</h1>
+        <h1 className="wordmark text-2xl leading-tight md:text-4xl">Booking {booking.reference}</h1>
         <p className="font-medium">{statusLine}</p>
       </div>
       {payable ? (

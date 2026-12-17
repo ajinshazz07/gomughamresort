@@ -65,6 +65,7 @@ function Fields({ type, content, set, errors, media, roomTypes }: { type: Sectio
         <>
           <TextInput label="Heading" name="heading" maxLength={120} {...field} />
           <TextInput label="Supporting text" name="subheading" maxLength={240} {...field} />
+          {content.animation === "zoom" ? <TextInput label="Small line (capital letters)" name="eyebrow" maxLength={120} {...field} /> : null}
           <MediaPicker label="Background image" media={media} value={ids(content.imageId)} onChange={(v) => set("imageId", v[0] ?? "")} />
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField label="Fade over the photo" value={String(content.fadeStrength ?? "medium")} onChange={(v) => set("fadeStrength", v)} options={[["light", "Light"], ["medium", "Medium"], ["strong", "Strong"]]} />
@@ -78,6 +79,15 @@ function Fields({ type, content, set, errors, media, roomTypes }: { type: Sectio
               onChange={(e) => set("animation", e.target.checked ? "waves" : "none")}
             />
             Animated sea over the photo
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="size-4"
+              checked={content.animation === "zoom"}
+              onChange={(e) => set("animation", e.target.checked ? "zoom" : "none")}
+            />
+            Full-screen hero with slow zoom and booking bar
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <TextInput label="Button text" name="ctaLabel" maxLength={40} {...field} />

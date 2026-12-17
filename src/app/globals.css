@@ -143,4 +143,48 @@
   --font-kr-display: var(--font-fraunces), serif;
   --font-kr-body: var(--font-geologica), sans-serif;
   --font-kr-mono: var(--font-dm-mono), monospace;
+  --font-kr-wordmark: var(--font-cormorant), Georgia, serif;
+  --font-kr-label: var(--font-manrope), sans-serif;
+  --color-kr-ivory: oklch(95.5% 0.019 90.5);
+  --color-kr-forest: oklch(29.3% 0.043 165.5);
+  --color-kr-ink: oklch(21.2% 0.011 150);
 }
+
+/* The cinematic hero and its transparent header (the Gomugham wordmark look). */
+@keyframes gm-slow-zoom {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+@keyframes gm-fade-up {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+.wordmark {
+  font-family: var(--font-kr-wordmark);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  font-weight: 300;
+}
+.eyebrow {
+  font-family: var(--font-kr-label);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+.gm-zoom { animation: gm-slow-zoom 14s ease-out both; }
+.gm-rise { animation: gm-fade-up 1s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .gm-zoom, .gm-rise { animation: none; }
+}
+/* On a page that opens with the cinematic hero, the header floats over the photo. */
+body:has([data-cinematic-hero]) [data-site-header] {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  border-color: transparent;
+  background: transparent;
+  color: white;
+}
+body:has([data-cinematic-hero]) [data-site-header] a,
+body:has([data-cinematic-hero]) [data-site-header] button { color: inherit; }

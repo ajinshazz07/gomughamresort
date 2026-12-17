@@ -13,7 +13,7 @@ on conflict (slug) do nothing;
 
 insert into public.cms_sections (id, page_id, section_type, content_json, sort_order) values
   ('b1000000-0000-0000-0000-000000000001', 'a1000000-0000-0000-0000-000000000001', 'hero',
-   '{"heading":"Wake up to the Arabian Sea","subheading":"A quiet beachside resort in Kovalam, Kerala.","ctaLabel":"About us","ctaHref":"/about"}', 0),
+   '{"heading":"Gomugham","subheading":"An intimate coastal retreat in Kovalam, Kerala.","eyebrow":"A quiet stay by the Arabian Sea","ctaLabel":"Discover Gomugham","ctaHref":"/about","animation":"zoom"}', 0),
   ('b1000000-0000-0000-0000-000000000002', 'a1000000-0000-0000-0000-000000000001', 'text',
    '{"heading":"Stay with us","body":"Sea-view rooms, Kerala breakfast and the lighthouse beach a short walk away.\n\nOnline booking is coming soon."}', 1),
   ('b1000000-0000-0000-0000-000000000003', 'a1000000-0000-0000-0000-000000000001', 'cta',

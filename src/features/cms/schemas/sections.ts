@@ -46,11 +46,14 @@ const heroSchema = z
   .object({
     heading: requiredText(120, "Heading"),
     subheading: optionalText(240),
+    // A small line of capital letters under the supporting text, in the cinematic hero.
+    eyebrow: optionalText(120),
     imageId: imageId.optional().or(z.literal("").transform(() => undefined)),
     ctaLabel: optionalText(40),
     ctaHref: z.union([z.literal("").transform(() => undefined), safeHrefSchema]).optional(),
     // "waves" lays a soft animated sea (Three.js) over the photo, or fills the banner when there is no photo.
-    animation: z.enum(["none", "waves"]).default("none"),
+    // "zoom" is the full-screen cinematic hero: the photo slowly zooms, the name is a wide-spaced wordmark and a booking bar sits at the bottom.
+    animation: z.enum(["none", "waves", "zoom"]).default("none"),
     // The dark green fade laid over the background photo so the text stays readable.
     fadeStrength: z.enum(["light", "medium", "strong"]).default("medium"),
     fadeDirection: z.enum(["left", "bottom"]).default("left"),

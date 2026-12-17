@@ -97,7 +97,7 @@ async function Search({ searchParams }: { searchParams: PageProps<"/book">["sear
 export default function BookPage(props: PageProps<"/book">) {
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6 px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Book your stay</h1>
+      <h1 className="wordmark text-2xl leading-tight md:text-4xl">Book your stay</h1>
       <Suspense fallback={<p className="text-sm text-muted-foreground">Finding rooms…</p>}>
         <Search searchParams={props.searchParams} />
       </Suspense>

@@ -64,7 +64,7 @@ async function Bookings() {
 export default function MyBookingsPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-12">
-      <h1 className="text-2xl font-semibold">My bookings</h1>
+      <h1 className="wordmark text-2xl leading-tight md:text-4xl">My bookings</h1>
       <div className="mt-2 min-h-9">
         <Suspense fallback={<p className="text-sm text-muted-foreground">Loading your bookings…</p>}>
           <Bookings />

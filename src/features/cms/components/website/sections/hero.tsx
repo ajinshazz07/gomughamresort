@@ -1,5 +1,6 @@
 import { CmsImage } from "@/features/cms/components/website/cms-image";
 import { CmsLink } from "./cms-link";
+import { CinematicHero } from "./hero-cinematic";
 import { HeroWaves } from "./hero-waves";
 import type { SectionProps } from "./types";
 
@@ -14,6 +15,7 @@ function fadeBackground(strength: keyof typeof FADE, direction: "left" | "bottom
 }
 
 export function HeroSection({ content, media, first }: SectionProps<"hero">) {
+  if (content.animation === "zoom") return <CinematicHero content={content} media={media} first={first} />;
   const image = content.imageId ? media[content.imageId] : undefined;
   const waves = content.animation === "waves";
   const dark = Boolean(image) || waves;
@@ -27,7 +29,7 @@ export function HeroSection({ content, media, first }: SectionProps<"hero">) {
     <div className={`relative mx-auto flex max-w-[1200px] flex-col justify-center gap-6 px-4 md:px-6 ${dark ? "min-h-[440px] py-20 text-white md:min-h-[560px]" : "pt-8 pb-12"}`}>
       <div className="flex max-w-2xl flex-col gap-4">
         <Heading
-          className={`font-kr-display text-[32px] leading-[38px] font-medium tracking-[-0.015em] text-balance md:text-[52px] md:leading-[58px] md:tracking-[-0.02em] ${dark ? "" : "text-kr-on-surface"}`}
+          className={`font-kr-wordmark font-light text-[32px] leading-[38px] font-medium tracking-[-0.015em] text-balance md:text-[52px] md:leading-[58px] md:tracking-[-0.02em] ${dark ? "" : "text-kr-on-surface"}`}
         >
           {content.heading}
         </Heading>

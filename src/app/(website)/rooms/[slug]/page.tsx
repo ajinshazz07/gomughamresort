@@ -30,7 +30,7 @@ export default async function RoomPage({ params }: PageProps<"/rooms/[slug]">) {
 
   return (
     <article className="mx-auto grid max-w-5xl gap-8 px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">{room.name}</h1>
+      <h1 className="wordmark text-2xl leading-tight md:text-4xl">{room.name}</h1>
       {cover ? (
         <div className="grid gap-3">
           <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-muted">
