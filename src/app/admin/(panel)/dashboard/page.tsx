@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { hasPermission } from "@/lib/permissions/permissions";
+import { Alert, AlertDescription } from "@/shared/ui/alert";
+import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePermission } from "@/services/auth/session";
 import { overbookedUpcomingCount } from "@/services/ota/staff-ota.service";
 

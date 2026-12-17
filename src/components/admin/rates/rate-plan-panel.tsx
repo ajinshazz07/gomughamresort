@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
 import { createRatePlanAction, updateRatePlanAction } from "@/app/admin/(panel)/rates/actions";
 import type { AdminRatePlan } from "@/services/pricing/rates.service";

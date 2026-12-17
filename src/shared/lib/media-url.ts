@@ -1,4 +1,4 @@
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "@/shared/lib/env";
 
 export type MediaItem = { id: string; url: string; alt: string; width: number | null; height: number | null };
 

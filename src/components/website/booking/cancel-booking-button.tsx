@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { FormMessage } from "@/components/auth/form-message";
+import { Button } from "@/shared/ui/button";
+import { FormMessage } from "@/shared/ui/form-message";
 import { cancelMyBookingAction } from "@/app/(website)/my-bookings/actions";
 
 export function CancelBookingButton({ bookingId, reference }: { bookingId: string; reference: string }) {

@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { toActionError } from "@/lib/action-error";
+import { toActionError } from "@/shared/lib/action-error";
 import type { ActionResult } from "@/lib/validation/auth";
 import { createConnection, createMapping, deleteMapping, retryItem, setConnectionStatus, syncNow } from "@/services/ota/staff-ota.service";
 

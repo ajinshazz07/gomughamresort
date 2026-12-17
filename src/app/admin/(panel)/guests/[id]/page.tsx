@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GuestForm } from "@/components/admin/guests/guest-form";
 import { formatJoined } from "@/components/admin/guests/format";
-import { hasPermission } from "@/lib/permissions/permissions";
+import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
 import { getGuest } from "@/services/guests/guests.service";
 import { listGuestBookings } from "@/services/bookings/staff-bookings.service";
-import { stayDateLabel } from "@/lib/bookings/format";
+import { stayDateLabel } from "@/shared/lib/format";
 
 export const metadata: Metadata = { title: "Guest" };
 

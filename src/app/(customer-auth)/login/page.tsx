@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
-import { FormMessage } from "@/components/auth/form-message";
+import { FormMessage } from "@/shared/ui/form-message";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Log in" };

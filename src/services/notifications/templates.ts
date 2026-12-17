@@ -1,6 +1,6 @@
-import { partyLine, plural, resortDateTimeLabel, stayDateLabel as dayLabel } from "@/lib/bookings/format";
+import { partyLine, plural, resortDateTimeLabel, stayDateLabel as dayLabel } from "@/shared/lib/format";
 import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
-import { formatInr } from "@/lib/rooms/money";
+import { formatInr } from "@/shared/lib/money";
 import type { BookingView } from "@/services/bookings/bookings.service";
 
 export type BookingEmailKind = "received" | "confirmed" | "cancelled" | "refunded";

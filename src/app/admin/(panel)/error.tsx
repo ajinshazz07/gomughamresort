@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 
 /** Last-resort error screen inside the admin panel (keeps the sidebar and header). */
 export default function AdminError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {

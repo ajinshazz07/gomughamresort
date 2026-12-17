@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import type { FacilityIcon } from "@/lib/cms/facility-icons";
 import { FacilityGlyph } from "@/components/website/facility-glyph";
 import {

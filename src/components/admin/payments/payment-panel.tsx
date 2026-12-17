@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { FormMessage } from "@/components/auth/form-message";
-import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/shared/ui/form-message";
+import { Button } from "@/shared/ui/button";
 import { checkPaymentAction, checkRefundsAction, markReviewedAction } from "@/app/admin/(panel)/payments/actions";
-import { resortDateTimeLabel } from "@/lib/bookings/format";
-import { formatInr } from "@/lib/rooms/money";
+import { resortDateTimeLabel } from "@/shared/lib/format";
+import { formatInr } from "@/shared/lib/money";
 import type { ActionResult } from "@/lib/validation/auth";
 import type { PaymentView } from "@/services/payments/staff-payments.service";
 import { PAYMENT_STATUS_TEXT, REFUND_STATUS_TEXT, REVIEW_REASON_TEXT } from "./payment-status";

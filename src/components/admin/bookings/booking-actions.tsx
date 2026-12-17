@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { FormMessage } from "@/components/auth/form-message";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Textarea } from "@/shared/ui/textarea";
+import { FormMessage } from "@/shared/ui/form-message";
 import type { BookingStatus } from "@/lib/bookings/status";
 import type { ActionResult } from "@/lib/validation/auth";
 import {

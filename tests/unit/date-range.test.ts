@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expandDates, todayInResort, WEEKDAYS } from "@/lib/rooms/date-range";
+import { expandDates, todayInResort, WEEKDAYS } from "@/shared/lib/date-range";
 
 const ALL = [1, 2, 3, 4, 5, 6, 7];
 

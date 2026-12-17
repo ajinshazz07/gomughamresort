@@ -2,7 +2,7 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { toActionError } from "@/lib/action-error";
+import { toActionError } from "@/shared/lib/action-error";
 import type { RoomInput, RoomStatus, RoomTypeInput } from "@/lib/rooms/schemas";
 import type { ActionResult } from "@/lib/validation/auth";
 import { createRoom, setRoomStatus, updateRoom } from "@/services/rooms/rooms.service";

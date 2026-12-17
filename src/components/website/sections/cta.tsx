@@ -1,4 +1,4 @@
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 import { CmsLink } from "./cms-link";
 import type { SectionProps } from "./types";
 

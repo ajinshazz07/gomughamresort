@@ -1,6 +1,6 @@
 "use client";
 
-import { WEEKDAYS } from "@/lib/rooms/date-range";
+import { WEEKDAYS } from "@/shared/lib/date-range";
 
 /** Seven checkboxes, Monday first. Values are ISO weekdays (Mon = 1 … Sun = 7). */
 export function WeekdayPicker({ value, onChange, error }: { value: number[]; onChange: (v: number[]) => void; error?: string }) {

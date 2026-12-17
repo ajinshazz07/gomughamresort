@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { rupeesToMinor } from "@/lib/rooms/money";
+import { rupeesToMinor } from "@/shared/lib/money";
 
 const MAX_REFUND_MINOR = 1_000_000_000; // ₹1,00,00,000
 

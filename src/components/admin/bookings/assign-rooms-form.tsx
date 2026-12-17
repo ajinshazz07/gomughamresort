@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 
 /** Checkboxes for the rooms of this type that are free on every night of the stay; exactly `roomsCount` are needed. */
 export function AssignRoomsForm({ roomsCount, rooms, assigned, pending, onAssign }: {

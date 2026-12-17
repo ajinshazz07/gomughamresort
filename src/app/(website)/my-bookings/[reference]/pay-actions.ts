@@ -1,8 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { toActionError } from "@/lib/action-error";
-import { paymentEnv } from "@/lib/env.server";
+import { toActionError } from "@/shared/lib/action-error";
+import { paymentEnv } from "@/shared/lib/env.server";
 import { createClient } from "@/lib/supabase/server";
 import type { Db } from "@/lib/supabase/request";
 import { getCurrentUser } from "@/services/auth/session";

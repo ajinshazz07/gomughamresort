@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { UserFacingError } from "@/lib/action-error";
+import { UserFacingError } from "@/shared/lib/action-error";
 import { guestSchema, type GuestInput } from "@/lib/validation/guest";
 import { requirePermission } from "@/services/auth/session";
 import { logAdminAction } from "@/services/audit/audit.service";

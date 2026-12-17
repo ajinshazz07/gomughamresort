@@ -1,4 +1,4 @@
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/shared/ui/alert";
 
 export function FormMessage({ error, message }: { error?: string | null; message?: string | null }) {
   if (error) {

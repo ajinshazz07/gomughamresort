@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { slugSchema } from "@/lib/cms/page-meta";
 import { MEAL_PLANS } from "@/lib/rooms/meal-plans";
-import { daysBetween, parseIsoDate } from "@/lib/rooms/date-range";
-import { rupeesToMinor } from "@/lib/rooms/money";
+import { daysBetween, parseIsoDate } from "@/shared/lib/date-range";
+import { rupeesToMinor } from "@/shared/lib/money";
 
 const int = (min: number, max: number, label: string) =>
   z.coerce.number({ error: `Enter ${label}.` }).int(`Enter a whole number for ${label}.`)

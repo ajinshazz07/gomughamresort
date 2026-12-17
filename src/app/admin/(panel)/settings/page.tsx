@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SettingsForm } from "@/components/admin/settings-form";
-import { hasPermission } from "@/lib/permissions/permissions";
+import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
 import { getSettings } from "@/services/settings/settings.service";
 

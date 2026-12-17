@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import type { HoldRequest } from "@/lib/bookings/schemas";
 import { startBookingAction } from "@/app/(website)/book/actions";
 

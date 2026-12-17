@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { toActionError } from "@/lib/action-error";
+import { toActionError } from "@/shared/lib/action-error";
 import type { SettingsInput } from "@/lib/settings/settings";
 import type { ActionResult } from "@/lib/validation/auth";
 import { updateSettings } from "@/services/settings/settings.service";

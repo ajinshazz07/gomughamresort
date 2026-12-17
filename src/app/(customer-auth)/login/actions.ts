@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { safeRedirectPath } from "@/lib/safe-redirect";
+import { safeRedirectPath } from "@/shared/lib/safe-redirect";
 import { loginSchema, type ActionResult, type LoginInput } from "@/lib/validation/auth";
 import { authErrorMessage } from "@/services/auth/auth-errors";
 

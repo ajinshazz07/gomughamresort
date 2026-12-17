@@ -1,5 +1,5 @@
 import type { PublishedContent, PublishedSection } from "@/lib/cms/publish";
-import type { MediaItem } from "@/lib/media-url";
+import type { MediaItem } from "@/shared/lib/media-url";
 import { getMediaByIds } from "@/services/cms/public-cms.service";
 import { HeroSection } from "./hero";
 import { TextSection } from "./text";

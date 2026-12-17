@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { FormMessage } from "@/components/auth/form-message";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { FormMessage } from "@/shared/ui/form-message";
 import { uploadMediaAction } from "@/app/admin/(panel)/cms/media/actions";
 import { imageFormData } from "./image-dimensions";
 import { MAX_IMAGE_BYTES, TOO_BIG_MESSAGE } from "./upload-limits";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parsePublicEnv } from "@/lib/env";
-import { parseServerEnv } from "@/lib/env.server";
+import { parsePublicEnv } from "@/shared/lib/env";
+import { parseServerEnv } from "@/shared/lib/env.server";
 
 const site = "http://localhost:3000";
 

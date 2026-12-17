@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { User } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "@/shared/lib/env";
 import type { Database } from "@/types/database";
 
 /** Refreshes the Supabase session cookies for this request and returns the signed-in user, if any. */

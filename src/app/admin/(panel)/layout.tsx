@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { requireAdminPanel } from "@/services/auth/session";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { signOut } from "@/app/actions/sign-out";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 

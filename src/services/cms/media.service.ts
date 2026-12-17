@@ -1,8 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { IMAGE_EXTENSIONS, sniffImageType, type ImageMimeType } from "@/lib/cms/image-type";
-import { mediaPublicUrl, type MediaItem } from "@/lib/media-url";
-import { UserFacingError } from "@/lib/action-error";
+import { mediaPublicUrl, type MediaItem } from "@/shared/lib/media-url";
+import { UserFacingError } from "@/shared/lib/action-error";
 import { requirePermission } from "@/services/auth/session";
 import { logAdminAction } from "@/services/audit/audit.service";
 

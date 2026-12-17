@@ -2,7 +2,7 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { toActionError } from "@/lib/action-error";
+import { toActionError } from "@/shared/lib/action-error";
 import type { NewPageInput, PageMetaInput } from "@/lib/cms/page-meta";
 import type { SectionType } from "@/lib/cms/sections";
 import type { ActionResult } from "@/lib/validation/auth";

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { buttonVariants } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 import { BookingsTable } from "@/components/admin/bookings/bookings-table";
 import { BOOKING_STATUSES, BOOKING_STATUS_LABELS } from "@/lib/bookings/status";
 import { requirePagePermission } from "@/services/auth/session";

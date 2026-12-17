@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { UserFacingError } from "@/lib/action-error";
-import { addDays, daysBetween, expandDates, parseIsoDate } from "@/lib/rooms/date-range";
+import { UserFacingError } from "@/shared/lib/action-error";
+import { addDays, daysBetween, expandDates, parseIsoDate } from "@/shared/lib/date-range";
 import type { MealPlan } from "@/lib/rooms/meal-plans";
 import { bulkRatePriceMinor, bulkRateSchema, ratePlanSchema, type BulkRateInput, type RatePlanInput } from "@/lib/rooms/schemas";
 import { requirePermission } from "@/services/auth/session";

@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { StaffBookingInput } from "@/lib/bookings/staff-schemas";
-import { toActionError } from "@/lib/action-error";
+import { toActionError } from "@/shared/lib/action-error";
 import type { ActionResult } from "@/lib/validation/auth";
 import { assignRooms, cancelBooking, checkIn, checkOut, confirmBooking, createStaffBooking } from "@/services/bookings/staff-bookings.service";
 

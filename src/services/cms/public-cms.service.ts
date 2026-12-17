@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
-import { mediaPublicUrl, type MediaItem } from "@/lib/media-url";
+import { mediaPublicUrl, type MediaItem } from "@/shared/lib/media-url";
 import type { PublishedContent } from "@/lib/cms/publish";
 import { SETTING_KEYS, type SettingKey } from "@/lib/settings/settings";
 

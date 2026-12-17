@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePaymentEnv } from "@/lib/env.server";
+import { parsePaymentEnv } from "@/shared/lib/env.server";
 
 describe("parsePaymentEnv", () => {
   it("refuses the fake provider in production", () => {

@@ -1,8 +1,8 @@
 import "server-only";
 import { z } from "zod";
-import { UserFacingError } from "@/lib/action-error";
-import { plural } from "@/lib/bookings/format";
-import { todayInResort } from "@/lib/rooms/date-range";
+import { UserFacingError } from "@/shared/lib/action-error";
+import { plural } from "@/shared/lib/format";
+import { todayInResort } from "@/shared/lib/date-range";
 import { createClient } from "@/lib/supabase/server";
 import type { Db } from "@/lib/supabase/request";
 import { requirePermission } from "@/services/auth/session";

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 import { PaymentsTable } from "@/components/admin/payments/payments-table";
-import { hasPermission } from "@/lib/permissions/permissions";
-import { cn } from "@/lib/utils";
+import { hasPermission } from "@/shared/lib/permissions/permissions";
+import { cn } from "@/shared/lib/utils";
 import { requirePagePermission } from "@/services/auth/session";
 import { listPayments, PAYMENTS_PER_PAGE } from "@/services/payments/staff-payments.service";
 

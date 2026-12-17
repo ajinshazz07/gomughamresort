@@ -2,8 +2,8 @@
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { FormMessage } from "@/components/auth/form-message";
+import { Button } from "@/shared/ui/button";
+import { FormMessage } from "@/shared/ui/form-message";
 import {
   fakePaymentAction, startPaymentAction, verifyPaymentAction, type VerifyPaymentResult,
 } from "@/app/(website)/my-bookings/[reference]/pay-actions";

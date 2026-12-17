@@ -1,5 +1,5 @@
 import "server-only";
-import type { PaymentEnv } from "@/lib/env.server";
+import type { PaymentEnv } from "@/shared/lib/env.server";
 import { hmacHex } from "./signatures";
 
 const FAKE_ORDER = /^order_fake_([0-9a-f]{16})$/;

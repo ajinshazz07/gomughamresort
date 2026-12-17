@@ -2,12 +2,12 @@
 
 import { useId, useState, useTransition } from "react";
 import { Controller, useWatch } from "react-hook-form";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { FormField } from "@/components/auth/form-field";
-import { FormMessage } from "@/components/auth/form-message";
-import { useActionForm } from "@/components/auth/use-action-form";
-import { expandDates } from "@/lib/rooms/date-range";
+import { Button } from "@/shared/ui/button";
+import { Label } from "@/shared/ui/label";
+import { FormField } from "@/shared/ui/form-field";
+import { FormMessage } from "@/shared/ui/form-message";
+import { useActionForm } from "@/shared/hooks/use-action-form";
+import { expandDates } from "@/shared/lib/date-range";
 import { bulkRateSchema } from "@/lib/rooms/schemas";
 import { applyBulkRatesAction, clearRatesAction } from "@/app/admin/(panel)/rates/actions";
 import { dayCount, WeekdayPicker } from "./weekday-picker";

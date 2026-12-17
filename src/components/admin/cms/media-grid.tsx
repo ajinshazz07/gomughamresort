@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useState, useTransition } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button, buttonVariants } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 import { deleteMediaAction, replaceMediaAction, updateAltTextAction } from "@/app/admin/(panel)/cms/media/actions";
 import type { MediaListItem } from "@/services/cms/media.service";
 import { imageFormData } from "./image-dimensions";

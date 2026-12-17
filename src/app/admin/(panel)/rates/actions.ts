@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { toActionError } from "@/lib/action-error";
+import { toActionError } from "@/shared/lib/action-error";
 import type { BulkRateInput, RatePlanInput } from "@/lib/rooms/schemas";
 import type { ActionResult } from "@/lib/validation/auth";
 import { applyBulkRates, clearRates, createRatePlan, updateRatePlan } from "@/services/pricing/rates.service";

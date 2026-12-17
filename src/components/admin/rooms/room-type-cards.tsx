@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 import type { AdminRoomType } from "@/services/rooms/room-types.service";
 
 export function RoomTypeCards({ roomTypes, canManage }: { roomTypes: AdminRoomType[]; canManage: boolean }) {

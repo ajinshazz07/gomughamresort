@@ -6,7 +6,7 @@ import { UnsavedSectionsProvider } from "@/components/admin/cms/unsaved-context"
 import { PageSettingsForm } from "@/components/admin/cms/page-settings-form";
 import { SectionList } from "@/components/admin/cms/section-list";
 import { StatusBadge } from "@/components/admin/cms/status-badge";
-import { hasPermission } from "@/lib/permissions/permissions";
+import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
 import { listMedia } from "@/services/cms/media.service";
 import { getPageForEditor } from "@/services/cms/pages.service";

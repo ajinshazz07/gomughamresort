@@ -2,12 +2,12 @@
 
 import { useId } from "react";
 import { Controller } from "react-hook-form";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { FormField } from "@/components/auth/form-field";
-import { FormMessage } from "@/components/auth/form-message";
-import { useActionForm } from "@/components/auth/use-action-form";
+import { Button } from "@/shared/ui/button";
+import { Label } from "@/shared/ui/label";
+import { Textarea } from "@/shared/ui/textarea";
+import { FormField } from "@/shared/ui/form-field";
+import { FormMessage } from "@/shared/ui/form-message";
+import { useActionForm } from "@/shared/hooks/use-action-form";
 import { FACILITY_ICON_LABELS, FACILITY_ICON_NAMES, facilityInputSchema, type FacilityInput } from "@/lib/cms/facility-icons";
 import type { ActionResult } from "@/lib/validation/auth";
 import { MediaPicker, type MediaOption } from "./media-picker";

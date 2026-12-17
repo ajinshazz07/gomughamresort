@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 import { RoomTypeCards } from "@/components/admin/rooms/room-type-cards";
 import { RoomsTable } from "@/components/admin/rooms/rooms-table";
-import { hasPermission } from "@/lib/permissions/permissions";
+import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
 import { listRooms } from "@/services/rooms/rooms.service";
 import { listRoomTypes } from "@/services/rooms/room-types.service";

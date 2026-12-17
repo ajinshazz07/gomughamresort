@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { UserFacingError } from "@/lib/action-error";
+import { UserFacingError } from "@/shared/lib/action-error";
 import { availabilityQuerySchema } from "@/lib/rooms/schemas";
 import { searchAvailability } from "@/services/pricing/availability.service";
 import { TOO_MANY_SEARCHES, searchAllowed } from "@/services/pricing/search-limit";

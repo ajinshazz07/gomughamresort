@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "@/shared/lib/env";
 import { registerSchema, type ActionResult, type RegisterInput } from "@/lib/validation/auth";
 import { authErrorMessage } from "@/services/auth/auth-errors";
 

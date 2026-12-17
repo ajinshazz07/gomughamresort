@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "@/shared/lib/env";
 import { getPublishedSlugs } from "@/services/cms/public-cms.service";
 import { getPublicRoomTypes } from "@/services/rooms/public-rooms.service";
 

@@ -2,7 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { io } from "next/cache";
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "@/shared/lib/env";
 import type { Database } from "@/types/database";
 
 export async function createClient() {

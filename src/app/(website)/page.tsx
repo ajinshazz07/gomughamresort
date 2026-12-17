@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 import { SectionRenderer } from "@/components/website/sections/section-renderer";
 import { metadataFor } from "@/services/cms/page-metadata";
 import { getPublicSettings, getPublishedPage } from "@/services/cms/public-cms.service";

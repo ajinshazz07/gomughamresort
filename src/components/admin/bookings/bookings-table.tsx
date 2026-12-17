@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { stayDateLabel } from "@/lib/bookings/format";
-import { formatInr } from "@/lib/rooms/money";
+import { stayDateLabel } from "@/shared/lib/format";
+import { formatInr } from "@/shared/lib/money";
 import type { StaffListItem } from "@/services/bookings/staff-bookings.service";
 
 export function BookingsTable({ bookings }: { bookings: StaffListItem[] }) {

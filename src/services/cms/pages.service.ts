@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { UserFacingError } from "@/lib/action-error";
+import { UserFacingError } from "@/shared/lib/action-error";
 import { newPageSchema, pageMetaSchema, type NewPageInput, type PageMetaInput } from "@/lib/cms/page-meta";
 import { defaultSectionContent, parseSectionContent, SECTION_TYPES, type SectionType } from "@/lib/cms/sections";
 import { buildPublishedContent } from "@/lib/cms/publish";

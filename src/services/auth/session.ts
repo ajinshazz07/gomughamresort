@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { canAccessAdminPanel, hasPermission, type Permission } from "@/lib/permissions/permissions";
+import { canAccessAdminPanel, hasPermission, type Permission } from "@/shared/lib/permissions/permissions";
 import type { Database } from "@/types/database";
 
 export type AppRole = Database["public"]["Enums"]["app_role"];

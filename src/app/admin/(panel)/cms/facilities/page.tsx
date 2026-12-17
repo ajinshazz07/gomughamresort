@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FacilityList } from "@/components/admin/cms/facility-list";
-import { hasPermission } from "@/lib/permissions/permissions";
+import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
 import { listFacilities } from "@/services/cms/facilities.service";
 import { listMedia } from "@/services/cms/media.service";

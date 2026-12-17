@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { BookingSummary } from "@/components/website/booking/booking-summary";
 import { GuestDetailsForm } from "@/components/website/booking/guest-details-form";
 import { HoldCountdown } from "@/components/website/booking/hold-countdown";
-import { resortTimeLabel } from "@/lib/bookings/format";
+import { resortTimeLabel } from "@/shared/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { Db } from "@/lib/supabase/request";
 import { requireCustomer } from "@/services/auth/session";

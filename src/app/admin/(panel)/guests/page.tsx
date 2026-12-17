@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { buttonVariants } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 import { formatJoined } from "@/components/admin/guests/format";
 import { requirePagePermission } from "@/services/auth/session";
 import { GUESTS_PER_PAGE, listGuests } from "@/services/guests/guests.service";

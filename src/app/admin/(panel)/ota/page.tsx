@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 import { ConnectionForm } from "@/components/admin/ota/connection-form";
 import { ConnectionsTable } from "@/components/admin/ota/connections-table";
 import { EventsTable } from "@/components/admin/ota/events-table";
 import { MappingForm } from "@/components/admin/ota/mapping-form";
 import { MappingsTable } from "@/components/admin/ota/mappings-table";
 import { SyncLogTable } from "@/components/admin/ota/sync-log-table";
-import { stayDateLabel } from "@/lib/bookings/format";
-import { hasPermission } from "@/lib/permissions/permissions";
-import { cn } from "@/lib/utils";
+import { stayDateLabel } from "@/shared/lib/format";
+import { hasPermission } from "@/shared/lib/permissions/permissions";
+import { cn } from "@/shared/lib/utils";
 import { requirePagePermission } from "@/services/auth/session";
 import {
   connectionOptions, listConnections, listEvents, listMappings, listOverbooked, listSyncLogs, otaAttentionCounts, ratePlanOptions,

@@ -1,5 +1,5 @@
 import "server-only";
-import { UserFacingError } from "@/lib/action-error";
+import { UserFacingError } from "@/shared/lib/action-error";
 import { refundRequestSchema } from "@/lib/bookings/refund-schema";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";

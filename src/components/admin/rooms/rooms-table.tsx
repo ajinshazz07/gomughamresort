@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { FormField } from "@/components/auth/form-field";
-import { FormMessage } from "@/components/auth/form-message";
-import { useActionForm } from "@/components/auth/use-action-form";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/shared/ui/button";
+import { FormField } from "@/shared/ui/form-field";
+import { FormMessage } from "@/shared/ui/form-message";
+import { useActionForm } from "@/shared/hooks/use-action-form";
+import { Label } from "@/shared/ui/label";
 import { ROOM_STATUS_LABELS, ROOM_STATUSES, roomSchema, type RoomInput, type RoomStatus } from "@/lib/rooms/schemas";
 import type { ActionResult } from "@/lib/validation/auth";
 import { createRoomAction, setRoomStatusAction, updateRoomAction } from "@/app/admin/(panel)/rooms/actions";

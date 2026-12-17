@@ -1,6 +1,6 @@
-import { partyLine, plural, stayDateLabel } from "@/lib/bookings/format";
+import { partyLine, plural, stayDateLabel } from "@/shared/lib/format";
 import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
-import { formatInr } from "@/lib/rooms/money";
+import { formatInr } from "@/shared/lib/money";
 import type { BookingView } from "@/services/bookings/bookings.service";
 
 /** The stay, room, guests and price of a booking. */

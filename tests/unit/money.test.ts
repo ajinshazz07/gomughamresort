@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatInr, rupeesToMinor } from "@/lib/rooms/money";
+import { formatInr, rupeesToMinor } from "@/shared/lib/money";
 
 describe("formatInr", () => {
   it("shows whole rupees without decimals", () => {

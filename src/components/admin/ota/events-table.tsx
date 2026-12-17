@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { FormMessage } from "@/components/auth/form-message";
-import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/shared/ui/form-message";
+import { Button } from "@/shared/ui/button";
 import { retryAction } from "@/app/admin/(panel)/ota/actions";
-import { resortDateTimeLabel } from "@/lib/bookings/format";
+import { resortDateTimeLabel } from "@/shared/lib/format";
 import type { ActionResult } from "@/lib/validation/auth";
 import type { EventView } from "@/services/ota/staff-ota.service";
 

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { OtaConfigError } from "@/services/ota/ota-errors";
 import type { ChannelManagerAdapter, OtaPushResult, OtaSyncPayload } from "@/services/ota/ota-adapter.interface";
 import { runSyncBatch, type SyncDeps } from "@/services/ota/sync-worker.service";
-import { parseOtaWorkerSecret } from "@/lib/env.server";
+import { parseOtaWorkerSecret } from "@/shared/lib/env.server";
 
 const payload: OtaSyncPayload = {
   action: "availability",

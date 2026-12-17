@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PERMISSIONS, canAccessAdminPanel, hasPermission } from "@/lib/permissions/permissions";
+import { PERMISSIONS, canAccessAdminPanel, hasPermission } from "@/shared/lib/permissions/permissions";
 
 describe("permission helpers", () => {
   it("denies the admin panel without dashboard.view", () => {

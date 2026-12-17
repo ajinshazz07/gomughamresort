@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { FormMessage } from "@/components/auth/form-message";
-import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/shared/ui/form-message";
+import { Button } from "@/shared/ui/button";
 import { deleteMappingAction } from "@/app/admin/(panel)/ota/actions";
 import type { ActionResult } from "@/lib/validation/auth";
 import type { MappingView } from "@/services/ota/staff-ota.service";

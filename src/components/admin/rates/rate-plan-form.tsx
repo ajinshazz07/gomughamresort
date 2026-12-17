@@ -1,12 +1,12 @@
 "use client";
 
 import { useId } from "react";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { FormField } from "@/components/auth/form-field";
-import { FormMessage } from "@/components/auth/form-message";
-import { useActionForm } from "@/components/auth/use-action-form";
+import { Button } from "@/shared/ui/button";
+import { Label } from "@/shared/ui/label";
+import { Textarea } from "@/shared/ui/textarea";
+import { FormField } from "@/shared/ui/form-field";
+import { FormMessage } from "@/shared/ui/form-message";
+import { useActionForm } from "@/shared/hooks/use-action-form";
 import { MEAL_PLAN_LABELS, MEAL_PLANS } from "@/lib/rooms/meal-plans";
 import { ratePlanSchema, type RatePlanInput } from "@/lib/rooms/schemas";
 import type { ActionResult } from "@/lib/validation/auth";

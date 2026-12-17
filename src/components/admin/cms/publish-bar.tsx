@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/shared/ui/button";
 import { publishPageAction, unpublishPageAction } from "@/app/admin/(panel)/cms/actions";
 import type { PageStatus } from "@/services/cms/pages.service";
 import { unsavedMessage, useUnsavedPositions } from "./unsaved-context";

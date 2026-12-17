@@ -1,5 +1,5 @@
 import "server-only";
-import { UserFacingError } from "@/lib/action-error";
+import { UserFacingError } from "@/shared/lib/action-error";
 import { bookingErrorFor } from "@/lib/bookings/errors";
 import { guestDetailsSchema, holdRequestSchema, type GuestDetails, type HoldRequest } from "@/lib/bookings/schemas";
 import { BOOKING_STATUS_LABELS, guestCanCancel, type BookingStatus } from "@/lib/bookings/status";

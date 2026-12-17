@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 import { CmsImage } from "@/components/website/cms-image";
 import { guestsLine } from "@/components/website/room-card-list";
 import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";

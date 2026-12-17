@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { hasPermission, type Permission } from "@/lib/permissions/permissions";
+import { hasPermission, type Permission } from "@/shared/lib/permissions/permissions";
 
 /** Sections from the design spec §11. Only those built so far have an href. */
 const SECTIONS: { label: string; permission: Permission; href?: string }[] = [

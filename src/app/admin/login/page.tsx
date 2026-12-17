@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
-import { FormMessage } from "@/components/auth/form-message";
-import { canAccessAdminPanel } from "@/lib/permissions/permissions";
+import { FormMessage } from "@/shared/ui/form-message";
+import { canAccessAdminPanel } from "@/shared/lib/permissions/permissions";
 import { getCurrentUser } from "@/services/auth/session";
 import { AdminLoginForm } from "./admin-login-form";
 

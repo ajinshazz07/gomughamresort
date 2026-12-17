@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeRedirectPath } from "@/lib/safe-redirect";
+import { safeRedirectPath } from "@/shared/lib/safe-redirect";
 
 describe("safeRedirectPath", () => {
   it("keeps same-site paths", () => {

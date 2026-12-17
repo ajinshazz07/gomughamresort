@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { FormField } from "@/components/auth/form-field";
-import { FormMessage } from "@/components/auth/form-message";
-import { useActionForm } from "@/components/auth/use-action-form";
+import { Button } from "@/shared/ui/button";
+import { FormField } from "@/shared/ui/form-field";
+import { FormMessage } from "@/shared/ui/form-message";
+import { useActionForm } from "@/shared/hooks/use-action-form";
 import { newPageSchema, slugify } from "@/lib/cms/page-meta";
 import { createPageAction } from "@/app/admin/(panel)/cms/actions";
 

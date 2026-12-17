@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/shared/ui/button";
+import { Label } from "@/shared/ui/label";
 import { SECTION_LABELS, SECTION_TYPES, type SectionType } from "@/lib/cms/sections";
 import { addSectionAction } from "@/app/admin/(panel)/cms/actions";
 import type { EditorSection } from "@/services/cms/pages.service";

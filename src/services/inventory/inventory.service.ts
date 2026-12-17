@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { expandDates } from "@/lib/rooms/date-range";
+import { expandDates } from "@/shared/lib/date-range";
 import { bulkInventorySchema, type BulkInventoryInput } from "@/lib/rooms/schemas";
 import { requirePermission } from "@/services/auth/session";
 import { logAdminAction } from "@/services/audit/audit.service";

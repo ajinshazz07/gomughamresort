@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "@/shared/lib/env";
 import { createClient } from "@/lib/supabase/server";
-import { safeRedirectPath } from "@/lib/safe-redirect";
+import { safeRedirectPath } from "@/shared/lib/safe-redirect";
 
 /**
  * Exchanges the one-time code from email links (confirm signup, reset password) for a session.

@@ -1,5 +1,5 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "@/shared/lib/env";
 import type { Database } from "@/types/database";
 
 /** Anonymous client with no cookies or session: safe inside 'use cache' (same result for every visitor). */

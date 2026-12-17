@@ -7,7 +7,7 @@ const m = vi.hoisted(() => ({
   exchange: vi.fn<(code: string) => Promise<{ error: Error | null }>>(async () => ({ error: null })),
 }));
 
-vi.mock("@/lib/env", () => ({ publicEnv: () => ({ NEXT_PUBLIC_SITE_URL: "https://ajinsha.art" }) }));
+vi.mock("@/shared/lib/env", () => ({ publicEnv: () => ({ NEXT_PUBLIC_SITE_URL: "https://ajinsha.art" }) }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: vi.fn(async () => ({ auth: { exchangeCodeForSession: m.exchange } })),
 }));

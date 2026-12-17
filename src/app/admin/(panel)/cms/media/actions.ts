@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { toActionError } from "@/lib/action-error";
+import { toActionError } from "@/shared/lib/action-error";
 import type { ActionResult } from "@/lib/validation/auth";
 import type { MediaOption } from "@/components/admin/cms/media-picker";
 import { deleteMedia, replaceMedia, updateAltText, uploadMedia } from "@/services/cms/media.service";

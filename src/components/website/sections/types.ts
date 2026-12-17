@@ -1,4 +1,4 @@
-import type { MediaItem } from "@/lib/media-url";
+import type { MediaItem } from "@/shared/lib/media-url";
 import type { SectionContent, SectionType } from "@/lib/cms/sections";
 
 export type SectionProps<T extends SectionType> = {

@@ -1,8 +1,8 @@
 import "server-only";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "@/shared/lib/env";
 import type { Database } from "@/types/database";
-import { serverEnv } from "@/lib/env.server";
+import { serverEnv } from "@/shared/lib/env.server";
 
 /** Service-role client. Bypasses RLS: use only in trusted server code. */
 export function createAdminClient() {

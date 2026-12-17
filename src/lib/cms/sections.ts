@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { safeRedirectPath } from "@/lib/safe-redirect";
+import { safeRedirectPath } from "@/shared/lib/safe-redirect";
 
 export const SECTION_TYPES = ["hero", "text", "image", "gallery", "faq", "cta", "facilities", "room_cards"] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];

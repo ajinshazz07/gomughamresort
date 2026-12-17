@@ -1,5 +1,5 @@
 import "server-only";
-import { paymentEnv } from "@/lib/env.server";
+import { paymentEnv } from "@/shared/lib/env.server";
 import { createFakeProvider } from "./fake.provider";
 import { createRazorpayProvider } from "./razorpay.provider";
 

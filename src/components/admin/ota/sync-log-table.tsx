@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { FormMessage } from "@/components/auth/form-message";
-import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/shared/ui/form-message";
+import { Button } from "@/shared/ui/button";
 import { retryAction } from "@/app/admin/(panel)/ota/actions";
-import { stayDateLabel } from "@/lib/bookings/format";
+import { stayDateLabel } from "@/shared/lib/format";
 import type { ActionResult } from "@/lib/validation/auth";
 import type { SyncView } from "@/services/ota/staff-ota.service";
 

@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { toActionError } from "@/lib/action-error";
+import { toActionError } from "@/shared/lib/action-error";
 import type { FacilityInput } from "@/lib/cms/facility-icons";
 import type { ActionResult } from "@/lib/validation/auth";
 import {
