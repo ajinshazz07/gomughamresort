@@ -86,6 +86,15 @@ GST is a placeholder rule in the database (`private.gst_minor` in `supabase/migr
 2. Sign in at `/admin/login` as an editor, manager or admin, open **CMS**, pick a page.
 3. Edit blocks and **Save section**, use **Preview**, then **Publish**. The change is live at once.
 
+## Code layout
+
+- `src/app`: routes only (website, `(customer-auth)`, `admin`, `api`). Server actions sit next to their page in `actions.ts`.
+- `src/features/<name>/{components,services,schemas,lib}`: one folder per business feature: `auth`, `rooms`, `bookings`, `availability`, `inventory`, `rates`, `payments`, `ota`, `customers`, `cms`, `admin`, `website`. `components/admin` and `components/website` keep staff and public screens apart.
+- `src/shared`: code every feature uses: `ui` (buttons, inputs), `hooks`, `lib` (money, dates, permissions, env).
+- `src/server`: server-only code used by many features: `supabase` (privileged and request clients), `audit`, `notifications`, `security`. The browser client is `src/lib/supabase/client.ts`.
+- `src/types/database.ts` is generated (`npm run gen:types`); don't edit it.
+- Database: `supabase/migrations` and `supabase/tests/database` (pgTAP). Other tests: `tests/unit` and `tests/e2e`.
+
 ## Prerequisites
 
 - Node.js 24+

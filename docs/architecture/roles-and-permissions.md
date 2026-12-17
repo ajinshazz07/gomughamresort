@@ -100,7 +100,7 @@ Triggers:
 | `protect_profile_role` | `profiles` update of `role` or `is_active` | `SECURITY INVOKER`. Trusted only when no user is signed in (`auth.uid() is null`) and the caller is `postgres`/`service_role`; otherwise needs `staff.manage` and refuses a change to the caller's own row. Everyone, trusted or not, is refused when it would demote/deactivate the last active `admin` |
 | `audit_role_change` | `profiles` update of `role` or `is_active` | Inserts `admin_audit_logs` (`action = 'staff.role_changed'` or `'staff.deactivated'`) with old and new values |
 
-Column grants on `profiles`: `revoke update on profiles from authenticated, anon; grant update (full_name, phone, role, is_active) on profiles to authenticated;`. The `role`/`is_active` columns are guarded by `protect_profile_role` (above), not by the grant. Role changes from the admin panel go through `src/services/staff/staff.service.ts`, which checks `staff.manage` and updates **with the signed-in admin's own client**, so RLS and the trigger apply and the audit row records the admin as the actor.
+Column grants on `profiles`: `revoke update on profiles from authenticated, anon; grant update (full_name, phone, role, is_active) on profiles to authenticated;`. The `role`/`is_active` columns are guarded by `protect_profile_role` (above), not by the grant. Role changes from the admin panel go through `src/features/admin/services/staff.service.ts`, which checks `staff.manage` and updates **with the signed-in admin's own client**, so RLS and the trigger apply and the audit row records the admin as the actor.
 
 **Policy performance rule:** write permission checks in policies as `(select public.has_permission('x'))` so Postgres runs them once per query, not once per row.
 
