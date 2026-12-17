@@ -4,7 +4,7 @@ import { getPublicRoomTypes } from "@/features/rooms/services/public-rooms.servi
 
 export const metadata: Metadata = {
   title: "Rooms",
-  description: "Rooms and cottages at Kovalam Resort.",
+  description: "Rooms and cottages at Gomugham.",
   alternates: { canonical: "/rooms" },
 };
 

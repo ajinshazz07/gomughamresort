@@ -94,7 +94,7 @@ export type SectionContent<T extends SectionType> = z.output<(typeof sectionSche
 export function defaultSectionContent(type: SectionType): Record<string, unknown> {
   switch (type) {
     case "hero":
-      return { heading: "Welcome to Kovalam Resort" };
+      return { heading: "Welcome to Gomugham" };
     case "text":
       return { body: "" };
     case "image":

@@ -8,7 +8,7 @@ export function mailEnv() {
     port: Number(process.env.SMTP_PORT || 587),
     user: process.env.SMTP_USER?.trim() || null,
     pass: process.env.SMTP_PASS || null,
-    from: process.env.MAIL_FROM?.trim() || "Kovalam Resort <bookings@kovalamresort.example>",
+    from: process.env.MAIL_FROM?.trim() || "Gomugham <bookings@gomugham.example>",
   };
 }
 

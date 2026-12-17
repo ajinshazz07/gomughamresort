@@ -14,7 +14,7 @@ import { TOO_MANY_SEARCHES, searchAllowed } from "@/features/availability/servic
 
 export const metadata: Metadata = {
   title: "Book your stay",
-  description: "Check room availability and prices at Kovalam Resort and book online.",
+  description: "Check room availability and prices at Gomugham and book online.",
   alternates: { canonical: "/book" },
 };
 

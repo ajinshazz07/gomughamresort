@@ -13,7 +13,7 @@ export const HERO_FALLBACK: MediaItem = {
 export const DEFAULT_HOME: PublishedContent = {
   version: 1,
   title: "Home",
-  seo: { title: "Kovalam Resort", description: "A quiet beachside resort in Kovalam, Kerala.", canonicalUrl: null, ogImageId: null, noIndex: false },
+  seo: { title: "Gomugham", description: "A quiet beachside resort in Kovalam, Kerala.", canonicalUrl: null, ogImageId: null, noIndex: false },
   nav: { show: false, order: 0 },
   sections: [
     {

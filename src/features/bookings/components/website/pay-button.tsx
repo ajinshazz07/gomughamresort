@@ -129,7 +129,7 @@ export function PayButton({ bookingId, amountLabel, payable }: { bookingId: stri
         order_id: p.orderId,
         amount: p.amountMinor,
         currency: "INR",
-        name: "Kovalam Resort",
+        name: "Gomugham",
         description: p.reference,
         prefill: p.prefill,
         handler: (r) => {

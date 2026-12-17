@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/rooms/[slug]">): 
   if (!room) return {};
   return {
     title: room.name,
-    description: room.description.slice(0, 160) || `${room.name} at Kovalam Resort.`,
+    description: room.description.slice(0, 160) || `${room.name} at Gomugham.`,
     alternates: { canonical: `/rooms/${room.slug}` },
     openGraph: room.images[0] ? { images: [{ url: room.images[0].url, alt: room.images[0].alt }] } : undefined,
   };

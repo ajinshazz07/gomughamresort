@@ -17,7 +17,7 @@ export async function SiteFooter() {
     <footer className="mt-auto border-t border-kr-outline-variant bg-kr-surface-low font-kr-body text-kr-on-surface" aria-label="Contact and resort details">
       <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-8 md:px-6 text-sm sm:grid-cols-3">
         <div className="space-y-1">
-          <p className="text-base font-semibold">{s.resort_name || "Kovalam Resort"}</p>
+          <p className="text-base font-semibold">{s.resort_name || "Gomugham"}</p>
           {s.address ? <p className="whitespace-pre-line text-kr-on-surface-variant">{s.address}</p> : null}
         </div>
         <div className="space-y-1">

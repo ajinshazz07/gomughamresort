@@ -25,7 +25,7 @@ async function ForbiddenNotice({ searchParams }: { searchParams: SearchParams })
 
 export default function AdminLoginPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <AuthCard title="Staff login" description="Kovalam Resort admin panel. Accounts are created by the resort admin.">
+    <AuthCard title="Staff login" description="Gomugham admin panel. Accounts are created by the resort admin.">
       <div className="grid gap-4">
         <Suspense fallback={null}>
           <SignedInStaffRedirect />

@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Kovalam Resort", template: "%s | Kovalam Resort" },
+  title: { default: "Gomugham", template: "%s | Gomugham" },
   description: "Beachside stays in Kovalam, Kerala.",
 };
 

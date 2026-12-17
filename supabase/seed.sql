@@ -1,6 +1,6 @@
 -- Local development seed. Permissions are seeded by the migration, not here.
 insert into public.resorts (name, slug, address)
-values ('Kovalam Resort', 'kovalam-resort', 'Kovalam, Thiruvananthapuram, Kerala')
+values ('Gomugham', 'kovalam-resort', 'Kovalam, Thiruvananthapuram, Kerala')
 on conflict (slug) do nothing;
 
 -- Demo CMS pages (local only). Published pages carry a snapshot matching their sections,
@@ -21,7 +21,7 @@ insert into public.cms_sections (id, page_id, section_type, content_json, sort_o
   ('b1000000-0000-0000-0000-000000000006', 'a1000000-0000-0000-0000-000000000001', 'room_cards',
    '{"heading":"Our rooms","roomTypeIds":["a3100000-0000-0000-0000-000000000001","a3100000-0000-0000-0000-000000000002","a3100000-0000-0000-0000-000000000003"]}', 2),
   ('b1000000-0000-0000-0000-000000000004', 'a1000000-0000-0000-0000-000000000002', 'text',
-   '{"heading":"About Kovalam Resort","body":"A family-run resort on the Kovalam coast."}', 0),
+   '{"heading":"About Gomugham","body":"A family-run resort on the Kovalam coast."}', 0),
   ('b1000000-0000-0000-0000-000000000005', 'a1000000-0000-0000-0000-000000000003', 'text',
    '{"heading":"Contact","body":"Draft: contact details go here."}', 0)
 on conflict (id) do nothing;

@@ -1,4 +1,4 @@
-# Kovalam Resort
+# Gomugham
 
 Resort website and booking system: public site, customer accounts, and a staff admin panel.
 Next.js (App Router) + React + TypeScript, Supabase (Auth, Postgres, Storage), Tailwind + shadcn/ui.

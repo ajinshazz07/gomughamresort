@@ -21,7 +21,7 @@ async function AdminFrame({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-screen md:grid-cols-[220px_1fr]">
       <aside className="border-b p-4 md:border-r md:border-b-0">
-        <p className="mb-4 px-3 font-semibold">Kovalam Resort</p>
+        <p className="mb-4 px-3 font-semibold">Gomugham</p>
         <AdminSidebar permissions={user.permissions} />
       </aside>
       <div className="flex flex-col">

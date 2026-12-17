@@ -23,5 +23,5 @@ const FALLBACK: Record<string, string> = {
 
 export function roomFallbackImage(slug: string, name: string): MediaItem | undefined {
   const url = FALLBACK[slug];
-  return url ? { id: `fallback-${slug}`, url, alt: `${name} at Kovalam Resort`, width: null, height: null } : undefined;
+  return url ? { id: `fallback-${slug}`, url, alt: `${name} at Gomugham`, width: null, height: null } : undefined;
 }

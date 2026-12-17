@@ -53,7 +53,7 @@ export function bookingEmail(kind: BookingEmailKind, b: BookingView, siteUrl: st
     "",
     `See your booking: ${link}`,
     "",
-    "Kovalam Resort",
+    "Gomugham",
   ];
   const text = lines.join("\n");
   const html = `<!doctype html><html><body style="font-family:sans-serif;line-height:1.5">${lines

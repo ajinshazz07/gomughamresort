@@ -11,7 +11,7 @@ export async function SiteHeader() {
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 md:px-6">
         <Link href="/" className="flex items-center gap-2 text-base font-semibold text-kr-on-surface transition-colors hover:text-kr-primary">
           <Waves className="size-[22px] text-kr-primary" aria-hidden="true" />
-          {settings.resort_name || "Kovalam Resort"}
+          {settings.resort_name || "Gomugham"}
         </Link>
         <nav aria-label="Main" className="flex flex-1 flex-wrap items-center gap-x-5 gap-y-1 text-sm">
           {nav.map((p) => (
