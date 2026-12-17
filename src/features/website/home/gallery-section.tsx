@@ -28,9 +28,9 @@ export function GallerySection() {
         <p className="eyebrow text-kr-ivory/70">Visual chronicle</p>
         <h2 id="gallery-heading" className="ed-h2 mt-4">Light, Sea & Shade</h2>
         <p className="mt-4 font-kr-label text-sm font-light text-kr-ivory/75">Select any photograph to view it full-screen.</p>
-        <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3">
+        <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-6">
           {GALLERY.map((g, i) => (
-            <li key={g.src} className={i === 0 ? "col-span-2 md:col-span-2 md:row-span-2" : ""}>
+            <li key={g.src} className={i === 0 ? "col-span-2 md:col-span-4 md:row-span-2" : i < 3 ? "md:col-span-2" : "md:col-span-3"}>
               <button type="button" aria-label={`Open full-screen view: ${g.title}`} onClick={(e) => { opener.current = e.currentTarget; setOpen(i); }} className="group relative block aspect-[4/3] w-full overflow-hidden md:h-full">
                 <Image src={g.src} alt="" fill sizes="(min-width: 768px) 400px, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-kr-charcoal/80 to-transparent p-4 text-left">

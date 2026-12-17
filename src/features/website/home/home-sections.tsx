@@ -59,7 +59,7 @@ export function DiningSection() {
           <h2 id="dining-heading" className="ed-h2 mt-4">{DINING.title}</h2>
           <p className="mt-6 max-w-xl font-kr-label text-[15px] leading-relaxed font-light text-kr-ivory/80">{DINING.text}</p>
         </div>
-        <ul className="grid content-center gap-px bg-white/15">
+        <ul className="grid gap-px self-center bg-white/15">
           {DINING.hours.map((h) => (
             <li key={h.label} className="flex items-baseline justify-between gap-6 bg-kr-charcoal px-6 py-6">
               <span className="ed-h3">{h.label}</span>
@@ -165,7 +165,7 @@ export function ContactSection({ phone, email, address }: { phone: string; email
           <p className="eyebrow text-kr-ivory/70">Direct reservations</p>
           <h2 id="reserve-heading" className="ed-h2 mt-4 max-w-2xl">Begin Your Quiet Escape</h2>
           <p className="mt-4 max-w-xl font-kr-label text-[15px] leading-relaxed font-light text-kr-ivory/80">Choose your dates and we will show the rooms that are free, with the full price before you pay.</p>
-          <div className="mt-10"><AvailabilityBar id="reserve" label="Check suite availability" /></div>
+          <div className="mt-10"><AvailabilityBar id="reserve" label="Check suite availability" onDark /></div>
           <p className="mt-6 font-kr-label text-sm text-kr-ivory/70">Questions first? <Link href="/book" className="underline underline-offset-4">Open the booking page</Link>.</p>
         </div>
       </section>

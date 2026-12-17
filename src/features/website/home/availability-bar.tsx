@@ -29,7 +29,7 @@ function Stepper({ label, hint, name, value, min, max, onChange }: { label: stri
 }
 
 /** Dates and guests, sent to /book (which checks live availability). Used in the hero and again near the end of the page. */
-export function AvailabilityBar({ id, roomType, label = "Check availability" }: { id: string; roomType?: string; label?: string }) {
+export function AvailabilityBar({ id, roomType, label = "Check availability", onDark = false }: { id: string; roomType?: string; label?: string; onDark?: boolean }) {
   const today = useSyncExternalStore(subscribeNever, browserToday, serverToday);
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -53,7 +53,7 @@ export function AvailabilityBar({ id, roomType, label = "Check availability" }: 
       <div className="border-b border-kr-charcoal/10 md:border-r md:border-b-0"><Stepper label="Adults" hint="18+ yrs" name="adults" value={adults} min={1} max={6} onChange={setAdults} /></div>
       <div className="border-b border-kr-charcoal/10 md:border-r md:border-b-0"><Stepper label="Children" hint="0–17 yrs" name="children" value={children} min={0} max={6} onChange={setChildren} /></div>
       {roomType ? <input type="hidden" name="roomType" value={roomType} /> : null}
-      <button type="submit" className="eyebrow bg-kr-forest px-10 py-6 text-kr-ivory transition-colors hover:bg-kr-charcoal md:min-w-[15rem]">{label}</button>
+      <button type="submit" className={`eyebrow px-10 py-6 text-kr-ivory transition-colors md:min-w-[15rem] ${onDark ? "bg-kr-charcoal hover:bg-kr-ink" : "bg-kr-forest hover:bg-kr-charcoal"}`}>{label}</button>
     </form>
   );
 }
