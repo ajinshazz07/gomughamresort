@@ -56,7 +56,7 @@ test("RF#5: a failed payment can be tried again with the same order", async ({ p
   await page.getByRole("button", { name: "Pay ₹13,650 now" }).click();
   await testPayment(page).getByRole("button", { name: "Fail" }).click();
   await expect(page.getByText("The payment failed: The payment didn't go through. You can try again.")).toBeVisible();
-  await expect(page.getByText("Waiting for payment", { exact: true })).toBeVisible();
+  await expect(page.getByText("Waiting for payment", { exact: true }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Pay ₹13,650 now" }).click();
   await testPayment(page).getByRole("button", { name: "Pay", exact: true }).click();

@@ -12,5 +12,6 @@ test("signed-out visitor to /admin/dashboard goes to admin login", async ({ page
 
 test("home page is public", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Login" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Guest login" })).toBeVisible();
 });

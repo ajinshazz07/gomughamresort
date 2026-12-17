@@ -22,7 +22,7 @@ test("an admin changes contact details and the footer shows them", async ({ page
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByText("+91 98470 12345")).toBeVisible();
-    await expect(footer.getByText("Check-in: 13:00")).toBeVisible();
+    await expect(footer.getByText("Check-in 13:00")).toBeVisible();
 
     const { data } = await serviceClient()
       .from("admin_audit_logs")

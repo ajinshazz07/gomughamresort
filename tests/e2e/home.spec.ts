@@ -18,6 +18,7 @@ test("the home page shows the room cards, each linking to its room page", async 
 
 test("the hero availability bar opens the booking page with the chosen dates", async ({ page }) => {
   await page.goto("/");
+  await page.waitForLoadState("networkidle");
   await page.locator("#hero-in").fill("2027-02-10");
   await page.locator("#hero-out").fill("2027-02-12");
   await page.getByRole("form", { name: "Suite availability search" }).first().getByRole("button", { name: "Check availability" }).click();

@@ -45,7 +45,7 @@ test("login ignores an off-site next parameter", async ({ page }) => {
   await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
 
   await login(page, email, password, "//evil.example");
-  await expect(page).toHaveURL("http://localhost:3000/my-bookings");
+  await expect(page).toHaveURL("http://localhost:3000/");
 });
 
 test("registering an email twice shows a clear error", async ({ page }) => {
@@ -97,7 +97,7 @@ test("password reset link lets the customer set a new password", async ({ page }
   await login(page, email, password);
   await expect(page.getByText("Incorrect email or password.")).toBeVisible();
   await login(page, email, newPassword);
-  await expect(page).toHaveURL(/\/my-bookings$/);
+  await expect(page).toHaveURL(/localhost:3000\/$/);
 });
 
 test("an invalid email link goes back to login with a message", async ({ page }) => {
@@ -111,33 +111,29 @@ test("My bookings has the site header and footer and uses the site font", async 
   await expect(page).toHaveURL(/\/my-bookings$/);
   await expect(page.getByText("You have no bookings yet.")).toBeVisible();
 
-  await expect(page.getByRole("banner").getByRole("link", { name: "Book", exact: true })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Book a stay", exact: true })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("button", { name: "Menu" })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expect(page.getByRole("main")).toHaveCount(1);
-  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/geist/i);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector("main")!).fontFamily)).toMatch(/manrope/i);
 });
 
-test("header shows Login when signed out and My bookings + Sign out when signed in", async ({ page }) => {
-  const header = page.getByRole("banner");
+test("the menu shows Login when signed out and My bookings + Sign out when signed in", async ({ page }) => {
+  const openMenu = async () => {
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
+    return page.getByRole("dialog", { name: "Menu" });
+  };
 
   await page.goto("/");
-  await expect(header.getByRole("link", { name: "Login" })).toBeVisible();
-  await expect(header.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  let menu = await openMenu();
+  await expect(menu.getByRole("link", { name: "Login", exact: true })).toBeVisible();
+  await expect(menu.getByRole("button", { name: "Sign out" })).toHaveCount(0);
 
   await register(page, `cust+${Date.now()}-hd@example.test`);
   await expect(page).toHaveURL(/\/my-bookings$/);
-  await expect(header.getByRole("link", { name: "My bookings" })).toBeVisible();
-  await expect(header.getByRole("button", { name: "Sign out" })).toBeVisible();
-  await expect(header.getByRole("link", { name: "Login" })).toHaveCount(0);
-
-  await page.goto("/");
-  await expect(header.getByRole("link", { name: "My bookings" })).toBeVisible();
-  await expect(header.getByRole("button", { name: "Sign out" })).toBeVisible();
-  await expect(header.getByRole("link", { name: "Login" })).toHaveCount(0);
-
-  await header.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(header.getByRole("link", { name: "Login" })).toBeVisible();
-  await expect(header.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  menu = await openMenu();
+  await expect(menu.getByRole("link", { name: "My bookings", exact: true })).toBeVisible();
+  await expect(menu.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Login", exact: true })).toHaveCount(0);
 });

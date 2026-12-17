@@ -205,7 +205,9 @@ test("menu changes on a published page wait for Publish", async ({ page, browser
   const header = async () => {
     const v = await browser.newPage();
     await v.goto("/");
-    const count = await v.getByRole("banner").getByRole("link", { name: title }).count();
+    await v.waitForLoadState("networkidle");
+    await v.getByRole("banner").getByRole("button", { name: "Menu" }).click();
+    const count = await v.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: title }).count();
     await v.close();
     return count;
   };

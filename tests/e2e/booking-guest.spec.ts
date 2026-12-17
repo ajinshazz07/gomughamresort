@@ -62,7 +62,7 @@ test("a guest searches, logs in, books, sees My bookings and cancels", async ({ 
   // My bookings: detail and list
   await expect(page).toHaveURL(new RegExp(`/my-bookings/${reference}$`));
   await expect(page.getByRole("heading", { name: `Booking ${reference}` })).toBeVisible();
-  await expect(page.getByText("Waiting for payment", { exact: true })).toBeVisible();
+  await expect(page.getByText("Waiting for payment", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/Waiting for payment until \d{2}:\d{2}/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Pay ₹13,650 now" })).toBeVisible();
   await expect(page.getByText("Sea-facing if possible")).toBeVisible();
@@ -90,7 +90,7 @@ test("RF#5: another customer gets the 404 page for my booking", async ({ page, b
   const me = await createTestUser({ role: "customer" });
   await page.goto("/login");
   await logIn(page, me.email, me.password);
-  await expect(page).toHaveURL(/\/my-bookings$/);
+  await expect(page).toHaveURL(/localhost:3000\/$/);
   await page.goto(`/book?checkIn=${resortDate(3)}&checkOut=${resortDate(4)}&adults=1`);
   await page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: rt.name }) }).getByRole("button", { name: "Book" }).click();
   await expect(page).toHaveURL(/\/book\/KR-/);
@@ -101,7 +101,8 @@ test("RF#5: another customer gets the 404 page for my booking", async ({ page, b
   const theirs = await ctx.newPage();
   await theirs.goto("/login");
   await logIn(theirs, other.email, other.password);
-  await expect(theirs).toHaveURL(/\/my-bookings$/);
+  await expect(theirs).toHaveURL(/localhost:3000\/$/);
+  await theirs.goto("/my-bookings");
   await expect(theirs.getByText("You have no bookings yet.")).toBeVisible();
   for (const path of [`/my-bookings/${reference}`, `/book/${reference}`]) {
     const res = await theirs.goto(path);

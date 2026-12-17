@@ -35,7 +35,9 @@ test("a page marked show-in-nav appears in the header", async ({ page }) => {
   const slug = uniqueSlug("e2e-nav");
   await publishTestPage({ slug, title: `Nav ${slug}`, showInNav: true, sections: [{ type: "text", content: { body: "Hi" } }] });
   await page.goto("/");
-  await expect(page.getByRole("banner").getByRole("link", { name: `Nav ${slug}` })).toHaveAttribute("href", `/${slug}`);
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: `Nav ${slug}` })).toHaveAttribute("href", `/${slug}`);
 });
 
 test("script in page text is shown as text and never runs", async ({ page }) => {
