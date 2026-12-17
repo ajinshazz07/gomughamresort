@@ -3,8 +3,8 @@
 import { updateTag } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
 import type { ActionResult } from "@/lib/validation/auth";
-import type { MediaOption } from "@/components/admin/cms/media-picker";
-import { deleteMedia, replaceMedia, updateAltText, uploadMedia } from "@/services/cms/media.service";
+import type { MediaOption } from "@/features/cms/components/admin/media-picker";
+import { deleteMedia, replaceMedia, updateAltText, uploadMedia } from "@/features/cms/services/media.service";
 
 function dimension(form: FormData, key: string): number | null {
   const n = Number(form.get(key));

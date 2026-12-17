@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { FacilityList } from "@/components/admin/cms/facility-list";
+import { FacilityList } from "@/features/cms/components/admin/facility-list";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
-import { listFacilities } from "@/services/cms/facilities.service";
-import { listMedia } from "@/services/cms/media.service";
+import { listFacilities } from "@/features/cms/services/facilities.service";
+import { listMedia } from "@/features/cms/services/media.service";
 
 export const metadata: Metadata = { title: "Facilities" };
 

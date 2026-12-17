@@ -1,4 +1,4 @@
-import { getPublicSettings } from "@/services/cms/public-cms.service";
+import { getPublicSettings } from "@/features/cms/services/public-cms.service";
 
 function telHref(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;

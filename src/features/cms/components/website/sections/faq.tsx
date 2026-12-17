@@ -1,4 +1,4 @@
-import { PlainText } from "@/components/website/plain-text";
+import { PlainText } from "@/features/cms/components/website/plain-text";
 import type { SectionProps } from "./types";
 
 export function FaqSection({ content }: SectionProps<"faq">) {

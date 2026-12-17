@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { facilityIcon } from "@/lib/cms/facility-icons";
+import { facilityIcon } from "@/features/cms/lib/facility-icons";
 
 /** A facility's icon by name (unknown names show the default icon). */
 export function FacilityGlyph({ name, className }: { name: string; className?: string }) {

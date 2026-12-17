@@ -5,7 +5,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
-import { SECTION_LABELS, sectionSchemas, type SectionType } from "@/lib/cms/sections";
+import { SECTION_LABELS, sectionSchemas, type SectionType } from "@/features/cms/schemas/sections";
 import { deleteSectionAction, moveSectionAction, updateSectionAction } from "@/app/admin/(panel)/cms/actions";
 import { MediaPicker, type MediaOption } from "./media-picker";
 import { useReportUnsaved } from "./unsaved-context";

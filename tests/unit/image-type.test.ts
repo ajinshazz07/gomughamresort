@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sniffImageType } from "@/lib/cms/image-type";
+import { sniffImageType } from "@/features/cms/lib/image-type";
 
 const bytes = (...b: number[]) => new Uint8Array([...b, ...new Array(16).fill(0)]);
 const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0));

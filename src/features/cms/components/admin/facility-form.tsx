@@ -8,7 +8,7 @@ import { Textarea } from "@/shared/ui/textarea";
 import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
-import { FACILITY_ICON_LABELS, FACILITY_ICON_NAMES, facilityInputSchema, type FacilityInput } from "@/lib/cms/facility-icons";
+import { FACILITY_ICON_LABELS, FACILITY_ICON_NAMES, facilityInputSchema, type FacilityInput } from "@/features/cms/lib/facility-icons";
 import type { ActionResult } from "@/lib/validation/auth";
 import { MediaPicker, type MediaOption } from "./media-picker";
 

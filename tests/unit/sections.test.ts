@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SECTION_LABELS, SECTION_TYPES, defaultSectionContent, parseSectionContent } from "@/lib/cms/sections";
+import { SECTION_LABELS, SECTION_TYPES, defaultSectionContent, parseSectionContent } from "@/features/cms/schemas/sections";
 
 const id = "3f0c2b1e-8a4d-4c6b-9e2f-1a2b3c4d5e6f";
 

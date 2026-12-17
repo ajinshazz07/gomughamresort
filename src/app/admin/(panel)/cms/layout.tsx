@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CmsTabs } from "@/components/admin/cms/cms-tabs";
+import { CmsTabs } from "@/features/cms/components/admin/cms-tabs";
 
 export default function CmsLayout({ children }: { children: ReactNode }) {
   return (

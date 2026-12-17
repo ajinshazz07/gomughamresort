@@ -1,4 +1,4 @@
-import { parseSectionContent, type SectionType } from "@/lib/cms/sections";
+import { parseSectionContent, type SectionType } from "@/features/cms/schemas/sections";
 
 export type PublishedSection = { id: string; type: SectionType; content: Record<string, unknown> };
 

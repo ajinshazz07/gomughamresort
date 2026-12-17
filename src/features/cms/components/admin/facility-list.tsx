@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/shared/ui/button";
-import type { FacilityIcon } from "@/lib/cms/facility-icons";
-import { FacilityGlyph } from "@/components/website/facility-glyph";
+import type { FacilityIcon } from "@/features/cms/lib/facility-icons";
+import { FacilityGlyph } from "@/features/cms/components/website/facility-glyph";
 import {
   createFacilityAction,
   deleteFacilityAction,
@@ -11,7 +11,7 @@ import {
   setFacilityPublishedAction,
   updateFacilityAction,
 } from "@/app/admin/(panel)/cms/facilities/actions";
-import type { AdminFacility } from "@/services/cms/facilities.service";
+import type { AdminFacility } from "@/features/cms/services/facilities.service";
 import type { MediaOption } from "./media-picker";
 import { FacilityForm } from "./facility-form";
 

@@ -1,4 +1,4 @@
-import { CmsImage } from "@/components/website/cms-image";
+import { CmsImage } from "@/features/cms/components/website/cms-image";
 import type { SectionProps } from "./types";
 
 export function GallerySection({ content, media }: SectionProps<"gallery">) {

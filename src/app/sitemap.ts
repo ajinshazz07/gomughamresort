@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { publicEnv } from "@/shared/lib/env";
-import { getPublishedSlugs } from "@/services/cms/public-cms.service";
+import { getPublishedSlugs } from "@/features/cms/services/public-cms.service";
 import { getPublicRoomTypes } from "@/features/rooms/services/public-rooms.service";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

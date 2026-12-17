@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { buttonVariants } from "@/shared/ui/button";
-import { StatusBadge } from "@/components/admin/cms/status-badge";
+import { StatusBadge } from "@/features/cms/components/admin/status-badge";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
-import { listPages } from "@/services/cms/pages.service";
+import { listPages } from "@/features/cms/services/pages.service";
 
 export const metadata: Metadata = { title: "Pages" };
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/server/supabase/server";
 import { UserFacingError } from "@/shared/lib/action-error";
-import { facilityInputSchema, type FacilityInput } from "@/lib/cms/facility-icons";
+import { facilityInputSchema, type FacilityInput } from "@/features/cms/lib/facility-icons";
 import { requirePermission } from "@/services/auth/session";
 
 export type AdminFacility = {

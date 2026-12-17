@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RoomTypeForm } from "@/features/rooms/components/admin/room-type-form";
 import { requirePagePermission } from "@/services/auth/session";
-import { listMedia } from "@/services/cms/media.service";
+import { listMedia } from "@/features/cms/services/media.service";
 import { createRoomTypeAction } from "@/app/admin/(panel)/rooms/actions";
 
 export const metadata: Metadata = { title: "New room type" };

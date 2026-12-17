@@ -1,5 +1,5 @@
-import { buildPublishedContent } from "../../../src/lib/cms/publish";
-import type { SectionType } from "../../../src/lib/cms/sections";
+import { buildPublishedContent } from "../../../src/features/cms/lib/publish";
+import type { SectionType } from "../../../src/features/cms/schemas/sections";
 import { serviceClient } from "./supabase-admin";
 
 type TestSection = { type: SectionType; content: Record<string, unknown> };

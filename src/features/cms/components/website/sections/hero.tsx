@@ -1,5 +1,5 @@
 import { buttonVariants } from "@/shared/ui/button";
-import { CmsImage } from "@/components/website/cms-image";
+import { CmsImage } from "@/features/cms/components/website/cms-image";
 import { CmsLink } from "./cms-link";
 import type { SectionProps } from "./types";
 

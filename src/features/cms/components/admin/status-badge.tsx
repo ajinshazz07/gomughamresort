@@ -1,4 +1,4 @@
-import type { PageStatus } from "@/services/cms/pages.service";
+import type { PageStatus } from "@/features/cms/services/pages.service";
 
 export function StatusBadge({ status, hasUnpublishedChanges }: { status: PageStatus; hasUnpublishedChanges: boolean }) {
   if (status === "draft") return <span className="rounded-full bg-muted px-2 py-0.5 text-xs">Draft</span>;

@@ -5,7 +5,7 @@ import { Button } from "@/shared/ui/button";
 import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
-import { newPageSchema, slugify } from "@/lib/cms/page-meta";
+import { newPageSchema, slugify } from "@/features/cms/lib/page-meta";
 import { createPageAction } from "@/app/admin/(panel)/cms/actions";
 
 export function NewPageForm() {

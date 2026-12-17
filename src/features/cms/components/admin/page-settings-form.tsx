@@ -7,7 +7,7 @@ import { Textarea } from "@/shared/ui/textarea";
 import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
-import { pageMetaSchema, type PageMetaInput } from "@/lib/cms/page-meta";
+import { pageMetaSchema, type PageMetaInput } from "@/features/cms/lib/page-meta";
 import { updatePageMetaAction } from "@/app/admin/(panel)/cms/actions";
 import { MediaPicker, type MediaOption } from "./media-picker";
 

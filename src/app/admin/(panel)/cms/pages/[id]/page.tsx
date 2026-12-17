@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { PublishBar } from "@/components/admin/cms/publish-bar";
-import { UnsavedSectionsProvider } from "@/components/admin/cms/unsaved-context";
-import { PageSettingsForm } from "@/components/admin/cms/page-settings-form";
-import { SectionList } from "@/components/admin/cms/section-list";
-import { StatusBadge } from "@/components/admin/cms/status-badge";
+import { PublishBar } from "@/features/cms/components/admin/publish-bar";
+import { UnsavedSectionsProvider } from "@/features/cms/components/admin/unsaved-context";
+import { PageSettingsForm } from "@/features/cms/components/admin/page-settings-form";
+import { SectionList } from "@/features/cms/components/admin/section-list";
+import { StatusBadge } from "@/features/cms/components/admin/status-badge";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
-import { listMedia } from "@/services/cms/media.service";
-import { getPageForEditor } from "@/services/cms/pages.service";
+import { listMedia } from "@/features/cms/services/media.service";
+import { getPageForEditor } from "@/features/cms/services/pages.service";
 import { listRoomTypes } from "@/features/rooms/services/room-types.service";
 
 export const metadata: Metadata = { title: "Edit page" };

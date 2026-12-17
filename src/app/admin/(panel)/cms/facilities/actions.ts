@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
-import type { FacilityInput } from "@/lib/cms/facility-icons";
+import type { FacilityInput } from "@/features/cms/lib/facility-icons";
 import type { ActionResult } from "@/lib/validation/auth";
 import {
   createFacility,
@@ -10,7 +10,7 @@ import {
   moveFacility,
   setFacilityPublished,
   updateFacility,
-} from "@/services/cms/facilities.service";
+} from "@/features/cms/services/facilities.service";
 
 async function run(fn: () => Promise<unknown>, message?: string): Promise<ActionResult> {
   try {

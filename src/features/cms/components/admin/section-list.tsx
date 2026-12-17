@@ -3,9 +3,9 @@
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
-import { SECTION_LABELS, SECTION_TYPES, type SectionType } from "@/lib/cms/sections";
+import { SECTION_LABELS, SECTION_TYPES, type SectionType } from "@/features/cms/schemas/sections";
 import { addSectionAction } from "@/app/admin/(panel)/cms/actions";
-import type { EditorSection } from "@/services/cms/pages.service";
+import type { EditorSection } from "@/features/cms/services/pages.service";
 import type { MediaOption } from "./media-picker";
 import { SectionEditor, type RoomTypeChoice } from "./section-editor";
 

@@ -3,8 +3,8 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { toActionError } from "@/shared/lib/action-error";
-import type { NewPageInput, PageMetaInput } from "@/lib/cms/page-meta";
-import type { SectionType } from "@/lib/cms/sections";
+import type { NewPageInput, PageMetaInput } from "@/features/cms/lib/page-meta";
+import type { SectionType } from "@/features/cms/schemas/sections";
 import type { ActionResult } from "@/lib/validation/auth";
 import {
   addSection,
@@ -16,7 +16,7 @@ import {
   unpublishPage,
   updatePageMeta,
   updateSection,
-} from "@/services/cms/pages.service";
+} from "@/features/cms/services/pages.service";
 
 // Draft edits never change the public site, so they refresh the admin view only
 // (publish/unpublish call updateTag('cms') instead).

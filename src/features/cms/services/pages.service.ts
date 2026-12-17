@@ -1,9 +1,9 @@
 import "server-only";
 import { createClient } from "@/server/supabase/server";
 import { UserFacingError } from "@/shared/lib/action-error";
-import { newPageSchema, pageMetaSchema, type NewPageInput, type PageMetaInput } from "@/lib/cms/page-meta";
-import { defaultSectionContent, parseSectionContent, SECTION_TYPES, type SectionType } from "@/lib/cms/sections";
-import { buildPublishedContent } from "@/lib/cms/publish";
+import { newPageSchema, pageMetaSchema, type NewPageInput, type PageMetaInput } from "@/features/cms/lib/page-meta";
+import { defaultSectionContent, parseSectionContent, SECTION_TYPES, type SectionType } from "@/features/cms/schemas/sections";
+import { buildPublishedContent } from "@/features/cms/lib/publish";
 import { requirePermission } from "@/services/auth/session";
 import { logAdminAction } from "@/server/audit/audit.service";
 import type { Json } from "@/types/database";

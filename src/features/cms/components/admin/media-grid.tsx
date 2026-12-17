@@ -6,7 +6,7 @@ import { Button, buttonVariants } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { deleteMediaAction, replaceMediaAction, updateAltTextAction } from "@/app/admin/(panel)/cms/media/actions";
-import type { MediaListItem } from "@/services/cms/media.service";
+import type { MediaListItem } from "@/features/cms/services/media.service";
 import { imageFormData } from "./image-dimensions";
 import { MAX_IMAGE_BYTES, TOO_BIG_MESSAGE } from "./upload-limits";
 

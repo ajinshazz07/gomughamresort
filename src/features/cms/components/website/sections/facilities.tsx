@@ -1,6 +1,6 @@
-import { CmsImage } from "@/components/website/cms-image";
-import { FacilityGlyph } from "@/components/website/facility-glyph";
-import { getPublishedFacilities } from "@/services/cms/public-cms.service";
+import { CmsImage } from "@/features/cms/components/website/cms-image";
+import { FacilityGlyph } from "@/features/cms/components/website/facility-glyph";
+import { getPublishedFacilities } from "@/features/cms/services/public-cms.service";
 import type { SectionProps } from "./types";
 
 export async function FacilitiesSection({ content }: SectionProps<"facilities">) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pageMetaSchema, slugSchema, slugify } from "@/lib/cms/page-meta";
+import { pageMetaSchema, slugSchema, slugify } from "@/features/cms/lib/page-meta";
 
 describe("slugs", () => {
   it("refuses reserved addresses", () => {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@/shared/ui/button";
-import { CmsImage } from "@/components/website/cms-image";
+import { CmsImage } from "@/features/cms/components/website/cms-image";
 import { guestsLine } from "@/features/rooms/components/website/room-card-list";
 import { MEAL_PLAN_LABELS } from "@/features/rooms/lib/meal-plans";
 import { getPublicRoomType } from "@/features/rooms/services/public-rooms.service";

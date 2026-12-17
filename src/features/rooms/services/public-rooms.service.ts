@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/server/supabase/public";
 import type { MediaItem } from "@/shared/lib/media-url";
 import type { MealPlan } from "@/features/rooms/lib/meal-plans";
-import { getMediaByIds } from "@/services/cms/public-cms.service";
+import { getMediaByIds } from "@/features/cms/services/public-cms.service";
 
 /*
  * Public room content for the website, cached and tagged 'rooms'. Room type and rate plan

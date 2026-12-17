@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { NewPageForm } from "@/components/admin/cms/new-page-form";
+import { NewPageForm } from "@/features/cms/components/admin/new-page-form";
 import { requirePagePermission } from "@/services/auth/session";
 
 export const metadata: Metadata = { title: "New page" };

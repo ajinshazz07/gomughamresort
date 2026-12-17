@@ -10,8 +10,8 @@ import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
-import { MediaPicker, type MediaOption } from "@/components/admin/cms/media-picker";
-import { slugify } from "@/lib/cms/page-meta";
+import { MediaPicker, type MediaOption } from "@/features/cms/components/admin/media-picker";
+import { slugify } from "@/features/cms/lib/page-meta";
 import { roomTypeSchema, type RoomTypeInput } from "@/features/rooms/schemas/schemas";
 import type { ActionResult } from "@/lib/validation/auth";
 

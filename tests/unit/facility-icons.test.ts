@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Sparkles, Waves } from "lucide-react";
-import { FACILITY_ICON_NAMES, facilityIcon, facilityInputSchema } from "@/lib/cms/facility-icons";
+import { FACILITY_ICON_NAMES, facilityIcon, facilityInputSchema } from "@/features/cms/lib/facility-icons";
 
 describe("facility icons", () => {
   it("offers a fixed list of icons", () => {

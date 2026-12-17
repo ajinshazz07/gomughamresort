@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CmsImage } from "@/components/website/cms-image";
+import { CmsImage } from "@/features/cms/components/website/cms-image";
 import type { PublicRoomType } from "@/features/rooms/services/public-rooms.service";
 
 export function guestsLine(t: Pick<PublicRoomType, "maxOccupancy">): string {

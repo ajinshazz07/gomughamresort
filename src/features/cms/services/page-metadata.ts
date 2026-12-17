@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import type { PublishedContent } from "@/lib/cms/publish";
-import { getMediaByIds } from "@/services/cms/public-cms.service";
+import type { PublishedContent } from "@/features/cms/lib/publish";
+import { getMediaByIds } from "@/features/cms/services/public-cms.service";
 
 /** Builds Next.js metadata from a published page's SEO snapshot. */
 export async function metadataFor(content: PublishedContent, path: string): Promise<Metadata> {

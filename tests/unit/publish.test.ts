@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPublishedContent } from "@/lib/cms/publish";
+import { buildPublishedContent } from "@/features/cms/lib/publish";
 
 const page = { title: "About", seo_title: null, seo_description: "Our story", canonical_url: null, og_image_id: null, no_index: false };
 

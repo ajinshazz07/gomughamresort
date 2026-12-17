@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/website/site-footer";
 import { SiteHeader } from "@/components/website/site-header";
-import { SectionRenderer } from "@/components/website/sections/section-renderer";
-import { SECTION_LABELS } from "@/lib/cms/sections";
+import { SectionRenderer } from "@/features/cms/components/website/sections/section-renderer";
+import { SECTION_LABELS } from "@/features/cms/schemas/sections";
 import { requirePagePermission } from "@/services/auth/session";
-import { getPagePreview } from "@/services/cms/pages.service";
+import { getPagePreview } from "@/features/cms/services/pages.service";
 
 export const metadata: Metadata = { title: "Preview", robots: { index: false, follow: false } };
 

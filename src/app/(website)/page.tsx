@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/shared/ui/button";
-import { SectionRenderer } from "@/components/website/sections/section-renderer";
-import { metadataFor } from "@/services/cms/page-metadata";
-import { getPublicSettings, getPublishedPage } from "@/services/cms/public-cms.service";
+import { SectionRenderer } from "@/features/cms/components/website/sections/section-renderer";
+import { metadataFor } from "@/features/cms/services/page-metadata";
+import { getPublicSettings, getPublishedPage } from "@/features/cms/services/public-cms.service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPublishedPage("home");

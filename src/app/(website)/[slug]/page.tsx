@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { SectionRenderer } from "@/components/website/sections/section-renderer";
-import { metadataFor } from "@/services/cms/page-metadata";
-import { getPublishedPage } from "@/services/cms/public-cms.service";
+import { SectionRenderer } from "@/features/cms/components/website/sections/section-renderer";
+import { metadataFor } from "@/features/cms/services/page-metadata";
+import { getPublishedPage } from "@/features/cms/services/public-cms.service";
 
 // The address decides between a page and a 404, so there is no useful shell to show first.
 // Page data itself is cached (tag 'cms') and refreshed when an editor publishes.

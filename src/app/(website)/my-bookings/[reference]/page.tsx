@@ -12,7 +12,7 @@ import type { Db } from "@/server/supabase/request";
 import { requireCustomer } from "@/services/auth/session";
 import { getBooking } from "@/features/bookings/services/bookings.service";
 import { paymentWindowOpen } from "@/features/payments/services/payments.service";
-import { getPublicSettings } from "@/services/cms/public-cms.service";
+import { getPublicSettings } from "@/features/cms/services/public-cms.service";
 
 // Who is asking decides between the booking and a 404, so there is no shell worth showing first.
 export const instant = false;
