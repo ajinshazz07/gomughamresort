@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CmsImage } from "@/features/cms/components/website/cms-image";
+import { amenityIcon, roomFallbackImage } from "@/features/rooms/lib/room-visuals";
 import type { PublicRoomType } from "@/features/rooms/services/public-rooms.service";
 
 export function guestsLine(t: Pick<PublicRoomType, "maxOccupancy">): string {
@@ -10,25 +11,38 @@ export function guestsLine(t: Pick<PublicRoomType, "maxOccupancy">): string {
 export function RoomCardList({ roomTypes, headingLevel = 2, label = "Rooms" }: { roomTypes: PublicRoomType[]; headingLevel?: 2 | 3; label?: string }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <ul aria-label={label} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul aria-label={label} className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
       {roomTypes.map((t) => (
-        <li key={t.id} className="overflow-hidden rounded-xl border">
-          <div className="relative aspect-[4/3] bg-muted">
-            <CmsImage media={t.images[0]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
-          </div>
-          <div className="grid gap-2 p-5">
-            <Heading className="text-lg font-medium">
-              <Link href={`/rooms/${t.slug}`} className="hover:underline">{t.name}</Link>
-            </Heading>
-            <p className="text-sm text-muted-foreground">{guestsLine(t)}</p>
-            {t.amenities.length ? (
-              <ul aria-label={`${t.name} amenities`} className="flex flex-wrap gap-1.5">
-                {t.amenities.slice(0, 6).map((a) => (
-                  <li key={a} className="rounded-full bg-muted px-2 py-0.5 text-xs">{a}</li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
+        <li key={t.id} className="flex">
+          <Link
+            href={`/rooms/${t.slug}`}
+            className="group flex h-full w-full flex-col overflow-hidden rounded-lg border border-kr-outline-variant bg-kr-surface-lowest transition-colors duration-100 hover:border-kr-primary"
+          >
+            <div className="relative aspect-[4/3] overflow-hidden bg-kr-surface-low">
+              <CmsImage media={t.images[0] ?? roomFallbackImage(t.slug, t.name)} sizes="(min-width: 768px) 33vw, 100vw" />
+            </div>
+            <div className="flex flex-1 flex-col justify-between gap-4 p-6">
+              <div className="flex flex-col gap-1">
+                <Heading className="font-kr-display text-2xl leading-[30px] font-medium tracking-[-0.01em] text-kr-on-surface transition-colors duration-100 group-hover:text-kr-primary">
+                  {t.name}
+                </Heading>
+                <p className="font-kr-body text-sm font-medium text-kr-on-surface-variant">{guestsLine(t)}</p>
+              </div>
+              {t.amenities.length ? (
+                <ul aria-label={`${t.name} amenities`} className="grid grid-cols-2 gap-2 border-t border-kr-outline-variant pt-4">
+                  {t.amenities.slice(0, 4).map((a) => {
+                    const Icon = amenityIcon(a);
+                    return (
+                      <li key={a} className="flex items-center gap-1 font-kr-body text-sm text-kr-on-surface-variant">
+                        <Icon className="size-4 shrink-0 text-kr-primary" aria-hidden="true" />
+                        <span>{a}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+            </div>
+          </Link>
         </li>
       ))}
     </ul>

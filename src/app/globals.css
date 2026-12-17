@@ -128,3 +128,19 @@
     @apply font-sans;
   }
 }
+
+/* Home page design (Fraunces, Geologica, DM Mono and a green and gold palette). Names start with kr- so they never clash with the shadcn tokens. */
+@theme inline {
+  --color-kr-surface: #f9faf7;
+  --color-kr-surface-low: #f3f4f1;
+  --color-kr-surface-lowest: #ffffff;
+  --color-kr-on-surface: #191c1b;
+  --color-kr-on-surface-variant: #414844;
+  --color-kr-outline-variant: #c1c8c2;
+  --color-kr-primary: #012d1d;
+  --color-kr-primary-container: #1b4332;
+  --color-kr-secondary: #7a5910;
+  --font-kr-display: var(--font-fraunces), serif;
+  --font-kr-body: var(--font-geologica), sans-serif;
+  --font-kr-mono: var(--font-dm-mono), monospace;
+}

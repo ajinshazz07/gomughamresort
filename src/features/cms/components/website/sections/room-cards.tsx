@@ -11,8 +11,8 @@ export async function RoomCardsSection({ content, first }: SectionProps<"room_ca
   if (!roomTypes.length) return null;
   const Heading = first ? "h1" : "h2";
   return (
-    <section className="mx-auto max-w-6xl px-6 py-12">
-      {content.heading ? <Heading className="mb-6 text-2xl font-semibold">{content.heading}</Heading> : null}
+    <section className="mx-auto max-w-[1200px] px-4 pb-12 md:px-6">
+      {content.heading ? <Heading className="mb-6 font-kr-display text-[26px] leading-8 font-medium tracking-[-0.01em] text-kr-on-surface md:text-[34px] md:leading-10">{content.heading}</Heading> : null}
       <RoomCardList roomTypes={roomTypes} headingLevel={3} label={content.heading || "Rooms"} />
     </section>
   );

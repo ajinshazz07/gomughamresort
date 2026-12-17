@@ -14,11 +14,11 @@ export async function SiteFooter() {
   const whatsappDigits = s.whatsapp.replace(/\D/g, "");
 
   return (
-    <footer className="mt-auto border-t bg-muted/40" aria-label="Contact and resort details">
-      <div className="mx-auto grid max-w-6xl gap-8 px-6 py-10 text-sm sm:grid-cols-3">
+    <footer className="mt-auto border-t border-kr-outline-variant bg-kr-surface-low font-kr-body text-kr-on-surface" aria-label="Contact and resort details">
+      <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-8 md:px-6 text-sm sm:grid-cols-3">
         <div className="space-y-1">
-          <p className="font-semibold">{s.resort_name || "Kovalam Resort"}</p>
-          {s.address ? <p className="whitespace-pre-line text-muted-foreground">{s.address}</p> : null}
+          <p className="text-base font-semibold">{s.resort_name || "Kovalam Resort"}</p>
+          {s.address ? <p className="whitespace-pre-line text-kr-on-surface-variant">{s.address}</p> : null}
         </div>
         <div className="space-y-1">
           {s.phone ? (
@@ -41,8 +41,8 @@ export async function SiteFooter() {
           ) : null}
         </div>
         <div className="space-y-1">
-          {s.check_in_time ? <p>Check-in: {s.check_in_time}</p> : null}
-          {s.check_out_time ? <p>Check-out: {s.check_out_time}</p> : null}
+          {s.check_in_time ? <p className="font-kr-mono text-[13px] font-medium tracking-[0.02em] tabular-nums">Check-in: {s.check_in_time}</p> : null}
+          {s.check_out_time ? <p className="font-kr-mono text-[13px] font-medium tracking-[0.02em] tabular-nums">Check-out: {s.check_out_time}</p> : null}
           {social.length ? (
             <p className="flex flex-wrap gap-3 pt-1">
               {social.map((l) => (

@@ -50,12 +50,16 @@ function renderSection(section: PublishedSection, media: Record<string, MediaIte
 export async function SectionRenderer({
   content,
   firstIsPageHeading = true,
+  builtInMedia = {},
 }: {
   content: PublishedContent;
   /** The first section's heading is the page's h1 (false when rendering one section of a longer page). */
   firstIsPageHeading?: boolean;
+  /** Images that are not in the media library (the built-in default page). */
+  builtInMedia?: Record<string, MediaItem>;
 }) {
-  const media = await getMediaByIds(imageIdsIn(content.sections));
+  const libraryIds = imageIdsIn(content.sections).filter((id) => !(id in builtInMedia));
+  const media = { ...(await getMediaByIds(libraryIds)), ...builtInMedia };
   return (
     <>
       {content.sections.map((section, i) => {
