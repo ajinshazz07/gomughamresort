@@ -11,7 +11,7 @@ const SECTIONS: { label: string; permission: Permission; href?: string }[] = [
   { label: "Bookings", permission: "bookings.view", href: "/admin/bookings" },
   { label: "Guests", permission: "guests.view", href: "/admin/guests" },
   { label: "Payments", permission: "payments.view", href: "/admin/payments" },
-  { label: "OTA", permission: "ota.view" },
+  { label: "OTA", permission: "ota.view", href: "/admin/ota" },
   { label: "Reports", permission: "reports.view" },
   { label: "Settings", permission: "settings.view", href: "/admin/settings" },
 ];

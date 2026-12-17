@@ -800,6 +800,9 @@ isOneToOne: false
 "ota_request_full_sync":
 { Args: { "p_connection_id": string }; Returns: number
                            },
+"ota_retry":
+{ Args: { "p_id": string,"p_kind": string }; Returns: string
+                           },
 "ota_sync_payload":
 { Args: { "p_id": string }; Returns: Json
                            },
