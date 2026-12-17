@@ -18,7 +18,7 @@ export async function SiteHeader() {
           {settings.email ? <a href={`mailto:${settings.email}`}>Enquire</a> : null}
         </div>
       ) : null}
-      <div className="mx-auto grid max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-4 md:px-6">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-[auto_1fr_auto] items-center gap-2 sm:grid-cols-[1fr_auto_1fr] px-4 py-4 sm:gap-4 md:px-6">
         <div className="justify-self-start">
           <MenuDrawer>
             <nav aria-label="Main" className="flex flex-col gap-5 font-kr-wordmark text-3xl">
@@ -39,11 +39,11 @@ export async function SiteHeader() {
             </div>
           </MenuDrawer>
         </div>
-        <Link href="/" className="flex flex-col items-center gap-1 text-center">
+        <Link href="/" className="flex min-w-0 flex-col items-center gap-1 justify-self-center text-center">
           <Waves className="size-4 opacity-80" aria-hidden="true" />
-          <span className="wordmark text-lg leading-none md:text-xl">{settings.resort_name || "Gomugham"}</span>
+          <span className="wordmark text-base leading-none sm:text-lg md:text-xl">{settings.resort_name || "Gomugham"}</span>
         </Link>
-        <Link href="/book" className="eyebrow inline-flex min-h-11 items-center justify-self-end border border-current px-4 transition-colors hover:bg-white/15 md:px-6">
+        <Link href="/book" className="eyebrow inline-flex min-h-10 items-center justify-self-end border border-current px-3 text-[0.625rem] whitespace-nowrap transition-colors hover:bg-white/15 sm:min-h-11 sm:px-4 sm:text-[0.6875rem] md:px-6">
           Book a stay
         </Link>
       </div>

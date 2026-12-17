@@ -38,8 +38,8 @@ export async function SuitesSection() {
                     </ul>
                   ) : null}
                   <div className="mt-8 flex flex-wrap gap-3">
-                    <Link href={`/rooms/${r.slug}`} className="eyebrow inline-flex min-h-12 items-center border border-kr-charcoal px-8 transition-colors hover:bg-kr-charcoal hover:text-kr-ivory">Explore suite</Link>
-                    <Link href={`/book?roomType=${r.slug}`} className="eyebrow inline-flex min-h-12 items-center bg-kr-forest px-8 text-kr-ivory transition-colors hover:bg-kr-charcoal">Check dates</Link>
+                    <Link href={`/rooms/${r.slug}`} className="eyebrow inline-flex min-h-12 w-full items-center justify-center border border-kr-charcoal px-8 transition-colors hover:bg-kr-charcoal hover:text-kr-ivory sm:w-auto">Explore suite</Link>
+                    <Link href={`/book?roomType=${r.slug}`} className="eyebrow inline-flex min-h-12 w-full items-center justify-center bg-kr-forest px-8 text-kr-ivory transition-colors hover:bg-kr-charcoal sm:w-auto">Check dates</Link>
                   </div>
                 </div>
               </article>

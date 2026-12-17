@@ -38,8 +38,8 @@ export function AvailabilityBar({ id, roomType, label = "Check availability", on
   const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
 
   return (
-    <form action="/book" method="get" aria-label="Suite availability search" className="mx-auto grid w-full max-w-[1200px] bg-kr-ivory text-kr-charcoal md:grid-cols-[1.6fr_0.7fr_0.7fr_auto]">
-      <div className="border-b border-kr-charcoal/10 px-5 py-4 md:border-r md:border-b-0">
+    <form action="/book" method="get" aria-label="Suite availability search" className="mx-auto grid w-full max-w-[1200px] bg-kr-ivory text-kr-charcoal md:grid-cols-2 lg:grid-cols-[1.6fr_0.7fr_0.7fr_auto]">
+      <div className="border-b border-kr-charcoal/10 px-5 py-4 md:col-span-2 lg:col-span-1 lg:border-r lg:border-b-0">
         <p className="eyebrow mb-2 text-[0.625rem] text-kr-secondary">Check-in / Check-out</p>
         <div className="flex flex-wrap items-center gap-3 font-kr-label text-sm">
           <label htmlFor={`${id}-in`} className="sr-only">Check-in date</label>
@@ -50,10 +50,10 @@ export function AvailabilityBar({ id, roomType, label = "Check availability", on
         </div>
         <p className="mt-1 min-h-4 font-kr-label text-xs text-kr-charcoal/60">{nights > 0 ? `${short(checkIn)} — ${short(checkOut)} · ${nights} ${nights === 1 ? "night" : "nights"}` : ""}</p>
       </div>
-      <div className="border-b border-kr-charcoal/10 md:border-r md:border-b-0"><Stepper label="Adults" hint="18+ yrs" name="adults" value={adults} min={1} max={6} onChange={setAdults} /></div>
-      <div className="border-b border-kr-charcoal/10 md:border-r md:border-b-0"><Stepper label="Children" hint="0–17 yrs" name="children" value={children} min={0} max={6} onChange={setChildren} /></div>
+      <div className="border-b border-kr-charcoal/10 md:border-r lg:border-b-0"><Stepper label="Adults" hint="18+ yrs" name="adults" value={adults} min={1} max={6} onChange={setAdults} /></div>
+      <div className="border-b border-kr-charcoal/10 lg:border-r lg:border-b-0"><Stepper label="Children" hint="0–17 yrs" name="children" value={children} min={0} max={6} onChange={setChildren} /></div>
       {roomType ? <input type="hidden" name="roomType" value={roomType} /> : null}
-      <button type="submit" className={`eyebrow px-10 py-6 text-kr-ivory transition-colors md:min-w-[15rem] ${onDark ? "bg-kr-charcoal hover:bg-kr-ink" : "bg-kr-forest hover:bg-kr-charcoal"}`}>{label}</button>
+      <button type="submit" className={`eyebrow px-10 py-6 text-kr-ivory transition-colors md:col-span-2 lg:col-span-1 lg:min-w-[15rem] ${onDark ? "bg-kr-charcoal hover:bg-kr-ink" : "bg-kr-forest hover:bg-kr-charcoal"}`}>{label}</button>
     </form>
   );
 }

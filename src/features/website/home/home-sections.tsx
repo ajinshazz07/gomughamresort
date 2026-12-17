@@ -18,9 +18,9 @@ export function AboutSection() {
         </div>
         <dl className="grid grid-cols-2 gap-px self-end bg-kr-sand">
           {ABOUT.facts.map((f) => (
-            <div key={f.label} className="bg-kr-ivory p-6">
+            <div key={f.label} className="min-w-0 bg-kr-ivory p-4 sm:p-6">
               <dt className="ed-h3">{f.value}</dt>
-              <dd className="eyebrow mt-2 text-[0.625rem] text-kr-charcoal/60">{f.label}</dd>
+              <dd className="eyebrow mt-2 text-[0.625rem] tracking-[0.2em] break-words text-kr-charcoal/60">{f.label}</dd>
             </div>
           ))}
         </dl>
