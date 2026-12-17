@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 import { checkPayment, checkRefunds, markReviewed, requestRefund } from "@/features/payments/services/staff-payments.service";
 
 async function run(work: () => Promise<string>): Promise<ActionResult> {

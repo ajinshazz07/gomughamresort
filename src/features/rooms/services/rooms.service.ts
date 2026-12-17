@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/server/supabase/server";
 import { UserFacingError } from "@/shared/lib/action-error";
 import { roomSchema, roomStatusSchema, type RoomInput, type RoomStatus } from "@/features/rooms/schemas/schemas";
-import { requirePermission } from "@/services/auth/session";
+import { requirePermission } from "@/features/auth/services/session";
 
 export type AdminRoom = {
   id: string;

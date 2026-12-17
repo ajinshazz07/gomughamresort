@@ -4,7 +4,7 @@ import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { toActionError } from "@/shared/lib/action-error";
 import type { RoomInput, RoomStatus, RoomTypeInput } from "@/features/rooms/schemas/schemas";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 import { createRoom, setRoomStatus, updateRoom } from "@/features/rooms/services/rooms.service";
 import { createRoomType, updateRoomType } from "@/features/rooms/services/room-types.service";
 

@@ -5,7 +5,7 @@ import { toActionError } from "@/shared/lib/action-error";
 import { paymentEnv } from "@/shared/lib/env.server";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
-import { getCurrentUser } from "@/services/auth/session";
+import { getCurrentUser } from "@/features/auth/services/session";
 import { fakeCheckoutResponse } from "@/features/payments/services/fake-checkout";
 import { underRateLimit } from "@/server/security/rate-limit";
 import {

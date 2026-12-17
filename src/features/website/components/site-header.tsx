@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { HeaderAccount } from "@/components/website/header-account";
+import { HeaderAccount } from "@/features/auth/components/header-account";
 import { getNavPages, getPublicSettings } from "@/features/cms/services/public-cms.service";
 
 export async function SiteHeader() {

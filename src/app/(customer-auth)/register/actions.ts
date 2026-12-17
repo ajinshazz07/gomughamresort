@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/server/supabase/server";
 import { publicEnv } from "@/shared/lib/env";
-import { registerSchema, type ActionResult, type RegisterInput } from "@/lib/validation/auth";
-import { authErrorMessage } from "@/services/auth/auth-errors";
+import { registerSchema, type ActionResult, type RegisterInput } from "@/features/auth/schemas/auth";
+import { authErrorMessage } from "@/features/auth/services/auth-errors";
 
 export async function registerAction(values: RegisterInput): Promise<ActionResult> {
   const parsed = registerSchema.safeParse(values);

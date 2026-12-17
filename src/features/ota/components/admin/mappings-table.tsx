@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { FormMessage } from "@/shared/ui/form-message";
 import { Button } from "@/shared/ui/button";
 import { deleteMappingAction } from "@/app/admin/(panel)/ota/actions";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 import type { MappingView } from "@/features/ota/services/staff-ota.service";
 
 export function MappingsTable({ mappings, canManage }: { mappings: MappingView[]; canManage: boolean }) {

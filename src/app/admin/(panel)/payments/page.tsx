@@ -5,7 +5,7 @@ import { buttonVariants } from "@/shared/ui/button";
 import { PaymentsTable } from "@/features/payments/components/admin/payments-table";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { cn } from "@/shared/lib/utils";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import { listPayments, PAYMENTS_PER_PAGE } from "@/features/payments/services/staff-payments.service";
 
 export const metadata: Metadata = { title: "Payments" };

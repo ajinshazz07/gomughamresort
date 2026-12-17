@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authErrorMessage } from "@/services/auth/auth-errors";
+import { authErrorMessage } from "@/features/auth/services/auth-errors";
 
 describe("authErrorMessage", () => {
   it("never says which of email or password was wrong", () => {

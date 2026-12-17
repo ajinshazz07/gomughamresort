@@ -4,9 +4,9 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { formatJoined } from "@/components/admin/guests/format";
-import { requirePagePermission } from "@/services/auth/session";
-import { GUESTS_PER_PAGE, listGuests } from "@/services/guests/guests.service";
+import { formatJoined } from "@/features/customers/components/admin/format";
+import { requirePagePermission } from "@/features/auth/services/session";
+import { GUESTS_PER_PAGE, listGuests } from "@/features/customers/services/guests.service";
 
 export const metadata: Metadata = { title: "Guests" };
 

@@ -2,7 +2,7 @@
 
 import { createClient } from "@/server/supabase/server";
 import { publicEnv } from "@/shared/lib/env";
-import { forgotPasswordSchema, type ActionResult, type ForgotPasswordInput } from "@/lib/validation/auth";
+import { forgotPasswordSchema, type ActionResult, type ForgotPasswordInput } from "@/features/auth/schemas/auth";
 
 const SENT = "If an account exists for that email, we've sent a reset link.";
 

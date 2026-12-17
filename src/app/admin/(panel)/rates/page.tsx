@@ -7,7 +7,7 @@ import { AddRatePlan, SelectedPlan } from "@/features/rates/components/admin/rat
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { todayInResort } from "@/shared/lib/date-range";
 import { formatInr } from "@/shared/lib/money";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import { getRateMonth, listRatePlans, monthRange } from "@/features/rates/services/rates.service";
 import { listRoomTypes } from "@/features/rooms/services/room-types.service";
 

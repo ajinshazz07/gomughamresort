@@ -3,7 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
 import type { BulkRateInput, RatePlanInput } from "@/features/rooms/schemas/schemas";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 import { applyBulkRates, clearRates, createRatePlan, updateRatePlan } from "@/features/rates/services/rates.service";
 
 // Prices and inventory reach guests only through the uncached availability API, so rate changes refresh

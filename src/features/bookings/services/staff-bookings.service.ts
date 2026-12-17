@@ -4,7 +4,7 @@ import { cancelReasonSchema, roomIdsSchema, staffBookingSchema, staffNoteSchema,
 import { UserFacingError } from "@/shared/lib/action-error";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
-import { requirePermission } from "@/services/auth/session";
+import { requirePermission } from "@/features/auth/services/session";
 import { logAdminAction } from "@/server/audit/audit.service";
 import { sendBookingEmail } from "@/server/notifications/notification.service";
 import { BOOKING_COLUMNS, getBooking, throwBookingError, toBookingView, type BookingRow, type BookingView } from "./bookings.service";

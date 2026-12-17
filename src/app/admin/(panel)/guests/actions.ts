@@ -2,9 +2,9 @@
 
 import { refresh } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
-import type { GuestInput } from "@/lib/validation/guest";
-import type { ActionResult } from "@/lib/validation/auth";
-import { updateGuest } from "@/services/guests/guests.service";
+import type { GuestInput } from "@/features/customers/schemas/guest";
+import type { ActionResult } from "@/features/auth/schemas/auth";
+import { updateGuest } from "@/features/customers/services/guests.service";
 
 export async function updateGuestAction(id: string, values: GuestInput): Promise<ActionResult> {
   try {

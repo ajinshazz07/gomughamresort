@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { requireCustomer, type CurrentUser } from "@/services/auth/session";
+import { requireCustomer, type CurrentUser } from "@/features/auth/services/session";
 import { signOut } from "@/app/actions/sign-out";
 import { Button } from "@/shared/ui/button";
 import { stayDateLabel } from "@/shared/lib/format";

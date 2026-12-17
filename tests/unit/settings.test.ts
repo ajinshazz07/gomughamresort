@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SETTING_KEYS, settingsSchema } from "@/lib/settings/settings";
+import { SETTING_KEYS, settingsSchema } from "@/features/admin/schemas/settings";
 
 describe("settingsSchema", () => {
   it("lists the 11 site settings keys", () => {

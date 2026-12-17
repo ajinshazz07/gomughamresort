@@ -6,7 +6,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { createMappingAction } from "@/app/admin/(panel)/ota/actions";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 
 const selectClass = "h-8 rounded-lg border border-input bg-transparent px-2 text-sm";
 

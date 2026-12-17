@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { SiteFooter } from "@/components/website/site-footer";
-import { SiteHeader } from "@/components/website/site-header";
+import { SiteFooter } from "@/features/website/components/site-footer";
+import { SiteHeader } from "@/features/website/components/site-header";
 import { SectionRenderer } from "@/features/cms/components/website/sections/section-renderer";
 import { SECTION_LABELS } from "@/features/cms/schemas/sections";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import { getPagePreview } from "@/features/cms/services/pages.service";
 
 export const metadata: Metadata = { title: "Preview", robots: { index: false, follow: false } };

@@ -12,7 +12,7 @@ import { MEAL_PLAN_LABELS } from "@/features/rooms/lib/meal-plans";
 import { formatInr } from "@/shared/lib/money";
 import { addDays, todayInResort } from "@/shared/lib/date-range";
 import { availabilityQuerySchema } from "@/features/rooms/schemas/schemas";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import { searchAvailability, type AvailabilityOffer } from "@/features/availability/services/availability.service";
 
 export const metadata: Metadata = { title: "New booking" };

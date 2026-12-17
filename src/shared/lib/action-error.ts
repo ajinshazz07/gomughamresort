@@ -1,5 +1,5 @@
 import "server-only";
-import { ForbiddenError } from "@/services/auth/session";
+import { ForbiddenError } from "@/features/auth/services/session";
 
 /** Errors a service throws on purpose, with a message safe to show to staff. */
 export class UserFacingError extends Error {

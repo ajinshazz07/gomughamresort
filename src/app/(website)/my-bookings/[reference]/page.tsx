@@ -9,7 +9,7 @@ import { resortTimeLabel } from "@/shared/lib/format";
 import { formatInr } from "@/shared/lib/money";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
-import { requireCustomer } from "@/services/auth/session";
+import { requireCustomer } from "@/features/auth/services/session";
 import { getBooking } from "@/features/bookings/services/bookings.service";
 import { paymentWindowOpen } from "@/features/payments/services/payments.service";
 import { getPublicSettings } from "@/features/cms/services/public-cms.service";

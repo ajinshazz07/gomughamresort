@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/server/supabase/server";
 import { safeRedirectPath } from "@/shared/lib/safe-redirect";
-import { loginSchema, type ActionResult, type LoginInput } from "@/lib/validation/auth";
-import { authErrorMessage } from "@/services/auth/auth-errors";
+import { loginSchema, type ActionResult, type LoginInput } from "@/features/auth/schemas/auth";
+import { authErrorMessage } from "@/features/auth/services/auth-errors";
 
 export async function loginAction(values: LoginInput, next: string | null): Promise<ActionResult> {
   const parsed = loginSchema.safeParse(values);

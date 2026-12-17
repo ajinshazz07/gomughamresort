@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 import type { MediaOption } from "@/features/cms/components/admin/media-picker";
 import { deleteMedia, replaceMedia, updateAltText, uploadMedia } from "@/features/cms/services/media.service";
 

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { AuthCard } from "@/components/auth/auth-card";
+import { AuthCard } from "@/features/auth/components/auth-card";
 import { FormMessage } from "@/shared/ui/form-message";
 import { canAccessAdminPanel } from "@/shared/lib/permissions/permissions";
-import { getCurrentUser } from "@/services/auth/session";
+import { getCurrentUser } from "@/features/auth/services/session";
 import { AdminLoginForm } from "./admin-login-form";
 
 export const metadata: Metadata = { title: "Staff login", robots: { index: false, follow: false } };

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { toActionError } from "@/shared/lib/action-error";
 import type { NewPageInput, PageMetaInput } from "@/features/cms/lib/page-meta";
 import type { SectionType } from "@/features/cms/schemas/sections";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 import {
   addSection,
   createPage,

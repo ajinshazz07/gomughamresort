@@ -13,7 +13,7 @@ import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { MediaPicker, type MediaOption } from "@/features/cms/components/admin/media-picker";
 import { slugify } from "@/features/cms/lib/page-meta";
 import { roomTypeSchema, type RoomTypeInput } from "@/features/rooms/schemas/schemas";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 
 function AmenitiesInput({ id, value, onChange, error }: { id: string; value: string[]; onChange: (v: string[]) => void; error?: string }) {
   const [text, setText] = useState(value.join(", "));

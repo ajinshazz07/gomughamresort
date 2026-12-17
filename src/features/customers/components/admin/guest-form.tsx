@@ -5,7 +5,7 @@ import { Button } from "@/shared/ui/button";
 import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
-import { guestSchema, type GuestInput } from "@/lib/validation/guest";
+import { guestSchema, type GuestInput } from "@/features/customers/schemas/guest";
 import { updateGuestAction } from "@/app/admin/(panel)/guests/actions";
 
 export function GuestForm({ id, defaults, canEdit }: { id: string; defaults: GuestInput; canEdit: boolean }) {

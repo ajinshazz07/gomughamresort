@@ -2,8 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/server/supabase/server";
-import { resetPasswordSchema, type ActionResult, type ResetPasswordInput } from "@/lib/validation/auth";
-import { authErrorMessage } from "@/services/auth/auth-errors";
+import { resetPasswordSchema, type ActionResult, type ResetPasswordInput } from "@/features/auth/schemas/auth";
+import { authErrorMessage } from "@/features/auth/services/auth-errors";
 
 export async function resetPasswordAction(values: ResetPasswordInput): Promise<ActionResult> {
   const parsed = resetPasswordSchema.safeParse(values);

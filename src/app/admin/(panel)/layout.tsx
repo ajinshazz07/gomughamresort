@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
-import { requireAdminPanel } from "@/services/auth/session";
-import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { requireAdminPanel } from "@/features/auth/services/session";
+import { AdminSidebar } from "@/features/admin/components/admin-sidebar";
 import { signOut } from "@/app/actions/sign-out";
 import { Button } from "@/shared/ui/button";
 

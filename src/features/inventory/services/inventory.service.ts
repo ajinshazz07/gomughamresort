@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/server/supabase/server";
 import { expandDates } from "@/shared/lib/date-range";
 import { bulkInventorySchema, type BulkInventoryInput } from "@/features/rooms/schemas/schemas";
-import { requirePermission } from "@/services/auth/session";
+import { requirePermission } from "@/features/auth/services/session";
 import { logAdminAction } from "@/server/audit/audit.service";
 import { monthRange } from "@/features/rates/services/rates.service";
 

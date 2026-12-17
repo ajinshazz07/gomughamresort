@@ -6,7 +6,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { BookingsTable } from "@/features/bookings/components/admin/bookings-table";
 import { BOOKING_STATUSES, BOOKING_STATUS_LABELS } from "@/features/bookings/lib/status";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import { BOOKINGS_PER_PAGE, listBookings } from "@/features/bookings/services/staff-bookings.service";
 
 export const metadata: Metadata = { title: "Bookings" };

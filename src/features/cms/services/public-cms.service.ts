@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/server/supabase/public";
 import { mediaPublicUrl, type MediaItem } from "@/shared/lib/media-url";
 import type { PublishedContent } from "@/features/cms/lib/publish";
-import { SETTING_KEYS, type SettingKey } from "@/lib/settings/settings";
+import { SETTING_KEYS, type SettingKey } from "@/features/admin/schemas/settings";
 
 /*
  * Public reads for the website. Everything here is cached and tagged 'cms';

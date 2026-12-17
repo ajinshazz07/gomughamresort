@@ -11,7 +11,7 @@ import { SyncLogTable } from "@/features/ota/components/admin/sync-log-table";
 import { stayDateLabel } from "@/shared/lib/format";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { cn } from "@/shared/lib/utils";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import {
   connectionOptions, listConnections, listEvents, listMappings, listOverbooked, listSyncLogs, otaAttentionCounts, ratePlanOptions,
 } from "@/features/ota/services/staff-ota.service";

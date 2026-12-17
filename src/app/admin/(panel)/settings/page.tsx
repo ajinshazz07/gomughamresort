@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { SettingsForm } from "@/components/admin/settings-form";
+import { SettingsForm } from "@/features/admin/components/settings-form";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
-import { requirePagePermission } from "@/services/auth/session";
-import { getSettings } from "@/services/settings/settings.service";
+import { requirePagePermission } from "@/features/auth/services/session";
+import { getSettings } from "@/features/admin/services/settings.service";
 
 export const metadata: Metadata = { title: "Settings" };
 

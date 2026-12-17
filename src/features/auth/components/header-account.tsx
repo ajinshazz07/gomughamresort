@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { signOut } from "@/app/actions/sign-out";
-import { getCurrentUser } from "@/services/auth/session";
+import { getCurrentUser } from "@/features/auth/services/session";
 
 /** Request-bound (reads the session): render inside <Suspense> so the header stays static. */
 export async function HeaderAccount() {

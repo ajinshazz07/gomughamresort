@@ -4,7 +4,7 @@ import { Button } from "@/shared/ui/button";
 import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
-import { registerSchema } from "@/lib/validation/auth";
+import { registerSchema } from "@/features/auth/schemas/auth";
 import { registerAction } from "./actions";
 
 export function RegisterForm() {

@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/server/supabase/server";
 import { UserFacingError } from "@/shared/lib/action-error";
 import { facilityInputSchema, type FacilityInput } from "@/features/cms/lib/facility-icons";
-import { requirePermission } from "@/services/auth/session";
+import { requirePermission } from "@/features/auth/services/session";
 
 export type AdminFacility = {
   id: string;

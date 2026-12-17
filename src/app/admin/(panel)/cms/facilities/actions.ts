@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
 import type { FacilityInput } from "@/features/cms/lib/facility-icons";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 import {
   createFacility,
   deleteFacility,

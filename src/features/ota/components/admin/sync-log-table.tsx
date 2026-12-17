@@ -5,7 +5,7 @@ import { FormMessage } from "@/shared/ui/form-message";
 import { Button } from "@/shared/ui/button";
 import { retryAction } from "@/app/admin/(panel)/ota/actions";
 import { stayDateLabel } from "@/shared/lib/format";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 import type { SyncView } from "@/features/ota/services/staff-ota.service";
 
 const STATUS_TEXT: Record<string, string> = { pending: "Waiting", sending: "Sending", sent: "Sent", failed: "Failed" };

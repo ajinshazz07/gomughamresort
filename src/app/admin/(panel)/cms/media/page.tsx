@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MediaGrid } from "@/features/cms/components/admin/media-grid";
 import { MediaUpload } from "@/features/cms/components/admin/media-upload";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import { listMedia } from "@/features/cms/services/media.service";
 
 export const metadata: Metadata = { title: "Media" };

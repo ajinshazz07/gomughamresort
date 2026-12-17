@@ -4,7 +4,7 @@ import { Button } from "@/shared/ui/button";
 import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
-import { resetPasswordSchema } from "@/lib/validation/auth";
+import { resetPasswordSchema } from "@/features/auth/schemas/auth";
 import { resetPasswordAction } from "./actions";
 
 export function ResetPasswordForm() {

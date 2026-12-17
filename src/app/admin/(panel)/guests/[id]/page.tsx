@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { GuestForm } from "@/components/admin/guests/guest-form";
-import { formatJoined } from "@/components/admin/guests/format";
+import { GuestForm } from "@/features/customers/components/admin/guest-form";
+import { formatJoined } from "@/features/customers/components/admin/format";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
-import { requirePagePermission } from "@/services/auth/session";
-import { getGuest } from "@/services/guests/guests.service";
+import { requirePagePermission } from "@/features/auth/services/session";
+import { getGuest } from "@/features/customers/services/guests.service";
 import { listGuestBookings } from "@/features/bookings/services/staff-bookings.service";
 import { stayDateLabel } from "@/shared/lib/format";
 

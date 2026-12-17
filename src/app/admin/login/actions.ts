@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/server/supabase/server";
 import { canAccessAdminPanel } from "@/shared/lib/permissions/permissions";
-import { loginSchema, type ActionResult, type LoginInput } from "@/lib/validation/auth";
-import { authErrorMessage } from "@/services/auth/auth-errors";
+import { loginSchema, type ActionResult, type LoginInput } from "@/features/auth/schemas/auth";
+import { authErrorMessage } from "@/features/auth/services/auth-errors";
 
 const NO_ADMIN_ACCESS = "This account does not have admin access.";
 

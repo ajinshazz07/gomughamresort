@@ -7,7 +7,7 @@ import { PageSettingsForm } from "@/features/cms/components/admin/page-settings-
 import { SectionList } from "@/features/cms/components/admin/section-list";
 import { StatusBadge } from "@/features/cms/components/admin/status-badge";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import { listMedia } from "@/features/cms/services/media.service";
 import { getPageForEditor } from "@/features/cms/services/pages.service";
 import { listRoomTypes } from "@/features/rooms/services/room-types.service";

@@ -5,7 +5,7 @@ import { buttonVariants } from "@/shared/ui/button";
 import { RoomTypeCards } from "@/features/rooms/components/admin/room-type-cards";
 import { RoomsTable } from "@/features/rooms/components/admin/rooms-table";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import { listRooms } from "@/features/rooms/services/rooms.service";
 import { listRoomTypes } from "@/features/rooms/services/room-types.service";
 

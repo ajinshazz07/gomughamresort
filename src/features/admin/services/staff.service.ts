@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/server/supabase/server";
-import { requirePermission, type AppRole } from "@/services/auth/session";
+import { requirePermission, type AppRole } from "@/features/auth/services/session";
 
 /**
  * Staff management. Updates run as the signed-in admin (not the service role), so RLS and the

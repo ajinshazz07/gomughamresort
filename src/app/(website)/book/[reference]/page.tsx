@@ -7,7 +7,7 @@ import { HoldCountdown } from "@/features/bookings/components/website/hold-count
 import { resortTimeLabel } from "@/shared/lib/format";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
-import { requireCustomer } from "@/services/auth/session";
+import { requireCustomer } from "@/features/auth/services/session";
 import { getBooking } from "@/features/bookings/services/bookings.service";
 
 // Who is asking decides between the booking and a 404, so there is no shell worth showing first.

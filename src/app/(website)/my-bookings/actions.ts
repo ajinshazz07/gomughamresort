@@ -4,8 +4,8 @@ import { refresh } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
-import type { ActionResult } from "@/lib/validation/auth";
-import { getCurrentUser } from "@/services/auth/session";
+import type { ActionResult } from "@/features/auth/schemas/auth";
+import { getCurrentUser } from "@/features/auth/services/session";
 import { cancelOwnBooking, getBooking } from "@/features/bookings/services/bookings.service";
 
 /** A guest cancels their own booking (allowed before it is confirmed; the database checks the status). */

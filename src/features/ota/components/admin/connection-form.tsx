@@ -6,7 +6,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { createConnectionAction } from "@/app/admin/(panel)/ota/actions";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 
 /** Adds a channel manager connection (ota.manage). The secret field is the NAME of a server environment variable. */
 export function ConnectionForm() {

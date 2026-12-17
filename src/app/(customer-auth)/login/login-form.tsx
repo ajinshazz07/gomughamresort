@@ -4,7 +4,7 @@ import { Button } from "@/shared/ui/button";
 import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
-import { loginSchema } from "@/lib/validation/auth";
+import { loginSchema } from "@/features/auth/schemas/auth";
 import { loginAction } from "./actions";
 
 export function LoginForm() {

@@ -5,7 +5,7 @@ import { BulkInventoryForm } from "@/features/inventory/components/admin/bulk-in
 import { MonthGrid } from "@/features/rates/components/admin/month-grid";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { todayInResort } from "@/shared/lib/date-range";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import { getInventoryMonth } from "@/features/inventory/services/inventory.service";
 import { monthRange } from "@/features/rates/services/rates.service";
 import { listRoomTypes } from "@/features/rooms/services/room-types.service";

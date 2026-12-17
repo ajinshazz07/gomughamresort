@@ -7,7 +7,7 @@ import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { FormMessage } from "@/shared/ui/form-message";
 import type { BookingStatus } from "@/features/bookings/lib/status";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 import {
   assignRoomsAction, cancelBookingAction, checkInAction, checkOutAction, confirmBookingAction,
 } from "@/app/admin/(panel)/bookings/actions";

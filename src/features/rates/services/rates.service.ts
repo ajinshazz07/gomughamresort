@@ -4,7 +4,7 @@ import { UserFacingError } from "@/shared/lib/action-error";
 import { addDays, daysBetween, expandDates, parseIsoDate } from "@/shared/lib/date-range";
 import type { MealPlan } from "@/features/rooms/lib/meal-plans";
 import { bulkRatePriceMinor, bulkRateSchema, ratePlanSchema, type BulkRateInput, type RatePlanInput } from "@/features/rooms/schemas/schemas";
-import { requirePermission } from "@/services/auth/session";
+import { requirePermission } from "@/features/auth/services/session";
 import { logAdminAction } from "@/server/audit/audit.service";
 
 export type AdminRatePlan = {

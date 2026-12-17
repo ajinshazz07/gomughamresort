@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type FieldValues, type Path, type DefaultValues } from "react-hook-form";
 import type { z } from "zod";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 
 /** React Hook Form + Zod on the client, then a server action that validates again. */
 export function useActionForm<TSchema extends z.ZodType<FieldValues, FieldValues>>(

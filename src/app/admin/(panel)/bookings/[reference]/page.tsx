@@ -7,7 +7,7 @@ import { PaymentPanel } from "@/features/payments/components/admin/payment-panel
 import { BookingSummary } from "@/features/bookings/components/website/booking-summary";
 import { resortDateTimeLabel } from "@/shared/lib/format";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import { getStaffBooking } from "@/features/bookings/services/staff-bookings.service";
 import { paymentsForBooking } from "@/features/payments/services/staff-payments.service";
 

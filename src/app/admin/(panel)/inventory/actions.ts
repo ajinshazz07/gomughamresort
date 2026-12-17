@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
 import type { BulkInventoryInput } from "@/features/rooms/schemas/schemas";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 import { applyBulkInventory } from "@/features/inventory/services/inventory.service";
 
 export async function applyBulkInventoryAction(values: BulkInventoryInput): Promise<ActionResult> {

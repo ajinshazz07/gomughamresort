@@ -5,8 +5,8 @@ import { toActionError } from "@/shared/lib/action-error";
 import { guestDetailsSchema, holdRequestSchema, type GuestDetails, type HoldRequest } from "@/features/bookings/schemas/schemas";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
-import type { ActionResult } from "@/lib/validation/auth";
-import { getCurrentUser } from "@/services/auth/session";
+import type { ActionResult } from "@/features/auth/schemas/auth";
+import { getCurrentUser } from "@/features/auth/services/session";
 import { completeBooking, holdBooking } from "@/features/bookings/services/bookings.service";
 import { underRateLimit } from "@/server/security/rate-limit";
 

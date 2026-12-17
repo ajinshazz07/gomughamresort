@@ -2,9 +2,9 @@
 
 import { updateTag } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
-import type { SettingsInput } from "@/lib/settings/settings";
-import type { ActionResult } from "@/lib/validation/auth";
-import { updateSettings } from "@/services/settings/settings.service";
+import type { SettingsInput } from "@/features/admin/schemas/settings";
+import type { ActionResult } from "@/features/auth/schemas/auth";
+import { updateSettings } from "@/features/admin/services/settings.service";
 
 export async function updateSettingsAction(values: SettingsInput): Promise<ActionResult> {
   try {

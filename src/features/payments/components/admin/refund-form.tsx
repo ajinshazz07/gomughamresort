@@ -6,7 +6,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { refundPaymentAction } from "@/app/admin/(panel)/payments/actions";
-import type { ActionResult } from "@/lib/validation/auth";
+import type { ActionResult } from "@/features/auth/schemas/auth";
 
 /** Refund part or all of a paid payment. The amount left is a hint: the database decides. The result is shown by the
  * panel (this form disappears once nothing is left to refund). */

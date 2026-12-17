@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/shared/ui/button";
 import { StatusBadge } from "@/features/cms/components/admin/status-badge";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
-import { requirePagePermission } from "@/services/auth/session";
+import { requirePagePermission } from "@/features/auth/services/session";
 import { listPages } from "@/features/cms/services/pages.service";
 
 export const metadata: Metadata = { title: "Pages" };
