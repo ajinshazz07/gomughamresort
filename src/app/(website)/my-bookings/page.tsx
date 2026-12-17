@@ -16,11 +16,16 @@ function AccountBar({ user }: { user: CurrentUser }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <p className="text-sm text-muted-foreground">Signed in as {user.fullName ?? user.email}</p>
-      <form action={signOut.bind(null, "/")}>
-        <Button type="submit" variant="outline">
-          Sign out
-        </Button>
-      </form>
+      <div className="flex items-center gap-4">
+        <Link href="/account" className="text-sm underline underline-offset-4">
+          My profile
+        </Link>
+        <form action={signOut.bind(null, "/")}>
+          <Button type="submit" variant="outline">
+            Sign out
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }

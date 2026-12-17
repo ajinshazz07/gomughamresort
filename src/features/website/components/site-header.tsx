@@ -2,6 +2,7 @@ import { Waves } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { HeaderAccount } from "@/features/auth/components/header-account";
+import { HeaderLogin, HeaderLoginFallback } from "@/features/auth/components/header-login";
 import { getNavPages, getPublicSettings } from "@/features/cms/services/public-cms.service";
 import { MenuDrawer } from "./menu-drawer";
 
@@ -41,11 +42,16 @@ export async function SiteHeader() {
         </div>
         <Link href="/" className="flex min-w-0 flex-col items-center gap-1 justify-self-center text-center">
           <Waves className="size-4 opacity-80" aria-hidden="true" />
-          <span className="wordmark text-base leading-none sm:text-lg md:text-xl">{settings.resort_name || "Gomugham"}</span>
+          <span className="wordmark text-sm leading-none max-[399px]:tracking-[0.15em]! min-[400px]:text-base sm:text-lg md:text-xl">{settings.resort_name || "Gomugham"}</span>
         </Link>
-        <Link href="/book" className="eyebrow inline-flex min-h-10 items-center justify-self-end border border-current px-3 text-[0.625rem] whitespace-nowrap transition-colors hover:bg-white/15 sm:min-h-11 sm:px-4 sm:text-[0.6875rem] md:px-6">
-          Book a stay
-        </Link>
+        <div className="flex items-center gap-1 justify-self-end sm:gap-3">
+          <Suspense fallback={<HeaderLoginFallback />}>
+            <HeaderLogin />
+          </Suspense>
+          <Link href="/book" className="eyebrow inline-flex min-h-10 items-center border border-current px-3 text-[0.625rem] whitespace-nowrap transition-colors hover:bg-white/15 sm:min-h-11 sm:px-4 sm:text-[0.6875rem] md:px-6">
+            Book a stay
+          </Link>
+        </div>
       </div>
     </header>
   );

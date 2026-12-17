@@ -14,6 +14,7 @@ export async function HeaderAccount() {
   }
   return (
     <div className="flex items-center gap-4 text-sm font-medium">
+      <Link href="/account">My profile</Link>
       <Link href="/my-bookings">My bookings</Link>
       <form action={signOut.bind(null, "/")}>
         <button type="submit" className="font-medium">

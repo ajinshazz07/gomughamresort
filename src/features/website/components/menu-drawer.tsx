@@ -15,9 +15,9 @@ export function MenuDrawer({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="site-menu" className="eyebrow inline-flex items-center gap-3 py-2">
+      <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="site-menu" aria-label="Menu" className="eyebrow inline-flex items-center gap-3 py-2">
         <Menu className="size-4" aria-hidden="true" />
-        Menu
+        <span className="hidden min-[400px]:inline">Menu</span>
       </button>
       {open ? (
         <div id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex bg-kr-ink/60" onClick={() => setOpen(false)}>

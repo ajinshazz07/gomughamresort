@@ -137,3 +137,19 @@ test("the menu shows Login when signed out and My bookings + Sign out when signe
   await expect(menu.getByRole("button", { name: "Sign out" })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Login", exact: true })).toHaveCount(0);
 });
+
+test("the profile page is for signed-in customers and shows their details read-only", async ({ page }) => {
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/login\?next=%2Faccount$/);
+
+  const email = `cust+${Date.now()}-pf@example.test`;
+  await register(page, email);
+  await expect(page).toHaveURL(/\/my-bookings$/);
+  await page.getByRole("link", { name: "My profile" }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(page.getByRole("heading", { name: "My profile", level: 1 })).toBeVisible();
+  const details = page.getByRole("list", { name: "Your profile" }).or(page.locator('dl[aria-label="Your profile"]'));
+  await expect(details).toContainText("Test Guest");
+  await expect(details).toContainText(email);
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+});

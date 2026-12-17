@@ -10,7 +10,7 @@ export async function proxy(request: NextRequest) {
   const { response, user } = await updateSession(request);
   const { pathname, search } = request.nextUrl;
 
-  if (!user && (pathname === "/my-bookings" || pathname.startsWith("/my-bookings/"))) {
+  if (!user && (pathname === "/account" || pathname === "/my-bookings" || pathname.startsWith("/my-bookings/"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(pathname + search)}`;
