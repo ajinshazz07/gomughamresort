@@ -145,7 +145,9 @@
   --font-kr-mono: var(--font-dm-mono), monospace;
   --font-kr-wordmark: var(--font-cormorant), Georgia, serif;
   --font-kr-label: var(--font-manrope), sans-serif;
-  --color-kr-ivory: oklch(95.5% 0.019 90.5);
+  --color-kr-ivory: #f7f5ef;
+  --color-kr-charcoal: #181a18;
+  --color-kr-sand: #ded6c8;
   --color-kr-forest: oklch(29.3% 0.043 165.5);
   --color-kr-ink: oklch(21.2% 0.011 150);
 }
@@ -160,18 +162,21 @@
   to { opacity: 1; transform: none; }
 }
 .wordmark {
-  font-family: var(--font-kr-wordmark);
+  font-family: var(--font-cormorant), Georgia, serif;
   letter-spacing: 0.42em;
   text-transform: uppercase;
   font-weight: 300;
 }
 .eyebrow {
-  font-family: var(--font-kr-label);
+  font-family: var(--font-manrope), sans-serif;
   letter-spacing: 0.34em;
   text-transform: uppercase;
   font-size: 0.6875rem;
   font-weight: 500;
 }
+.ed-hero { font-family: var(--font-cormorant), Georgia, serif; letter-spacing: 0.04em; font-size: clamp(2.25rem, 4.4vw, 4.125rem); line-height: 1.08; text-transform: uppercase; font-weight: 400; }
+.ed-h2 { font-family: var(--font-cormorant), Georgia, serif; letter-spacing: 0.03em; font-size: clamp(1.85rem, 3.2vw, 3rem); line-height: 1.14; text-transform: uppercase; font-weight: 400; }
+.ed-h3 { font-family: var(--font-cormorant), Georgia, serif; letter-spacing: 0.02em; font-size: clamp(1.45rem, 2.2vw, 2.15rem); line-height: 1.2; font-weight: 400; }
 .gm-zoom { animation: gm-slow-zoom 14s ease-out both; }
 .gm-rise { animation: gm-fade-up 1s ease-out both; }
 @media (prefers-reduced-motion: reduce) {

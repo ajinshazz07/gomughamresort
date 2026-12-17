@@ -5,19 +5,29 @@ import { HeaderAccount } from "@/features/auth/components/header-account";
 import { getNavPages, getPublicSettings } from "@/features/cms/services/public-cms.service";
 import { MenuDrawer } from "./menu-drawer";
 
+const SECTIONS: [string, string][] = [["Home", "/#home"], ["About", "/#about"], ["Accommodation", "/#accommodation"], ["Experiences", "/#experiences"], ["Dining", "/#dining"], ["Wellness", "/#wellness"], ["Gallery", "/#gallery"], ["Resort policy", "/#resort-policy"], ["Contact", "/#contact"]];
+
 export async function SiteHeader() {
   const [settings, nav] = await Promise.all([getPublicSettings(), getNavPages()]);
+  const extra = nav.filter((p) => p.slug !== "home" && p.slug !== "about" && p.slug !== "contact");
   return (
     <header data-site-header className="sticky top-0 z-30 border-b border-kr-outline-variant bg-kr-surface/95 font-kr-body text-kr-on-surface">
+      {settings.phone ? (
+        <div className="eyebrow mx-auto hidden max-w-[1200px] items-center justify-end gap-6 px-6 pt-3 text-[0.625rem] opacity-80 md:flex">
+          <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}>{settings.phone}</a>
+          {settings.email ? <a href={`mailto:${settings.email}`}>Enquire</a> : null}
+        </div>
+      ) : null}
       <div className="mx-auto grid max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-4 md:px-6">
         <div className="justify-self-start">
           <MenuDrawer>
             <nav aria-label="Main" className="flex flex-col gap-5 font-kr-wordmark text-3xl">
-              <Link href="/">Home</Link>
-              {nav.filter((p) => p.slug !== "home").map((p) => (
+              {SECTIONS.map(([label, href]) => (
+                <Link key={href} href={href}>{label}</Link>
+              ))}
+              {extra.map((p) => (
                 <Link key={p.slug} href={`/${p.slug}`}>{p.title}</Link>
               ))}
-              <Link href="/rooms">Rooms</Link>
             </nav>
             <div className="eyebrow">
               <Suspense fallback={<Link href="/login">Login</Link>}>
