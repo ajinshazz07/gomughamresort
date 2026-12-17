@@ -6,7 +6,7 @@ import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
 import { requirePermission } from "@/services/auth/session";
 import { logAdminAction } from "@/server/audit/audit.service";
-import { getBooking, throwBookingError } from "@/services/bookings/bookings.service";
+import { getBooking, throwBookingError } from "@/features/bookings/services/bookings.service";
 import { sendBookingEmail } from "@/server/notifications/notification.service";
 import { recheckOrder } from "./payments.service";
 import { paymentProvider, PaymentProviderError } from "./provider";

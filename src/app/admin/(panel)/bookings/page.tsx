@@ -4,10 +4,10 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { BookingsTable } from "@/components/admin/bookings/bookings-table";
-import { BOOKING_STATUSES, BOOKING_STATUS_LABELS } from "@/lib/bookings/status";
+import { BookingsTable } from "@/features/bookings/components/admin/bookings-table";
+import { BOOKING_STATUSES, BOOKING_STATUS_LABELS } from "@/features/bookings/lib/status";
 import { requirePagePermission } from "@/services/auth/session";
-import { BOOKINGS_PER_PAGE, listBookings } from "@/services/bookings/staff-bookings.service";
+import { BOOKINGS_PER_PAGE, listBookings } from "@/features/bookings/services/staff-bookings.service";
 
 export const metadata: Metadata = { title: "Bookings" };
 

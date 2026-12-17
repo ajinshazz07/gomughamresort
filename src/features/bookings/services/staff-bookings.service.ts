@@ -1,6 +1,6 @@
 import "server-only";
-import { BOOKING_STATUSES, type BookingStatus } from "@/lib/bookings/status";
-import { cancelReasonSchema, roomIdsSchema, staffBookingSchema, staffNoteSchema, type StaffBookingInput } from "@/lib/bookings/staff-schemas";
+import { BOOKING_STATUSES, type BookingStatus } from "@/features/bookings/lib/status";
+import { cancelReasonSchema, roomIdsSchema, staffBookingSchema, staffNoteSchema, type StaffBookingInput } from "@/features/bookings/schemas/staff-schemas";
 import { UserFacingError } from "@/shared/lib/action-error";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";

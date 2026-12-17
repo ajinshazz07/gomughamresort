@@ -1,6 +1,6 @@
-import { holdRequestSchema } from "@/lib/bookings/schemas";
-import { holdBooking } from "@/services/bookings/bookings.service";
-import { NO_STORE, bookingRoute, readBody } from "@/services/bookings/booking-api";
+import { holdRequestSchema } from "@/features/bookings/schemas/schemas";
+import { holdBooking } from "@/features/bookings/services/bookings.service";
+import { NO_STORE, bookingRoute, readBody } from "@/features/bookings/services/booking-api";
 
 /** POST /api/bookings/hold — holds rooms for 15 minutes. Body: { ratePlanId, checkIn, checkOut, adults, children?, rooms? }. */
 export async function POST(request: Request) {

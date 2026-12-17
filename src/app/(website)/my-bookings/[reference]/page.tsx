@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookingSummary } from "@/components/website/booking/booking-summary";
-import { CancelBookingButton } from "@/components/website/booking/cancel-booking-button";
-import { HoldCountdown } from "@/components/website/booking/hold-countdown";
-import { PayButton } from "@/components/website/booking/pay-button";
+import { BookingSummary } from "@/features/bookings/components/website/booking-summary";
+import { CancelBookingButton } from "@/features/bookings/components/website/cancel-booking-button";
+import { HoldCountdown } from "@/features/bookings/components/website/hold-countdown";
+import { PayButton } from "@/features/bookings/components/website/pay-button";
 import { resortTimeLabel } from "@/shared/lib/format";
 import { formatInr } from "@/shared/lib/money";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
 import { requireCustomer } from "@/services/auth/session";
-import { getBooking } from "@/services/bookings/bookings.service";
+import { getBooking } from "@/features/bookings/services/bookings.service";
 import { paymentWindowOpen } from "@/features/payments/services/payments.service";
 import { getPublicSettings } from "@/services/cms/public-cms.service";
 

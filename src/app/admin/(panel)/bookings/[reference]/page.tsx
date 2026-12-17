@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BookingActions } from "@/components/admin/bookings/booking-actions";
+import { BookingActions } from "@/features/bookings/components/admin/booking-actions";
 import { PaymentPanel } from "@/features/payments/components/admin/payment-panel";
-import { BookingSummary } from "@/components/website/booking/booking-summary";
+import { BookingSummary } from "@/features/bookings/components/website/booking-summary";
 import { resortDateTimeLabel } from "@/shared/lib/format";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
-import { getStaffBooking } from "@/services/bookings/staff-bookings.service";
+import { getStaffBooking } from "@/features/bookings/services/staff-bookings.service";
 import { paymentsForBooking } from "@/features/payments/services/staff-payments.service";
 
 export const metadata: Metadata = { title: "Booking" };

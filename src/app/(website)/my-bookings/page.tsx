@@ -8,7 +8,7 @@ import { stayDateLabel } from "@/shared/lib/format";
 import { formatInr } from "@/shared/lib/money";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
-import { listOwnBookings } from "@/services/bookings/bookings.service";
+import { listOwnBookings } from "@/features/bookings/services/bookings.service";
 
 export const metadata: Metadata = { title: "My bookings", robots: { index: false } };
 

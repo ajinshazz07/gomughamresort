@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookingErrorFor } from "@/lib/bookings/errors";
+import { bookingErrorFor } from "@/features/bookings/lib/errors";
 
 describe("bookingErrorFor", () => {
   it("maps sold out to 409 with the database message", () => {

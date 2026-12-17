@@ -7,7 +7,7 @@ import { formatJoined } from "@/components/admin/guests/format";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
 import { getGuest } from "@/services/guests/guests.service";
-import { listGuestBookings } from "@/services/bookings/staff-bookings.service";
+import { listGuestBookings } from "@/features/bookings/services/staff-bookings.service";
 import { stayDateLabel } from "@/shared/lib/format";
 
 export const metadata: Metadata = { title: "Guest" };

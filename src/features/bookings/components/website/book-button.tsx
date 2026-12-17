@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/shared/ui/button";
-import type { HoldRequest } from "@/lib/bookings/schemas";
+import type { HoldRequest } from "@/features/bookings/schemas/schemas";
 import { startBookingAction } from "@/app/(website)/book/actions";
 
 export function BookButton({ request, roomType }: { request: HoldRequest; roomType?: string }) {

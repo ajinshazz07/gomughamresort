@@ -1,5 +1,5 @@
-import { getBooking } from "@/services/bookings/bookings.service";
-import { NO_STORE, bookingRoute, jsonError } from "@/services/bookings/booking-api";
+import { getBooking } from "@/features/bookings/services/bookings.service";
+import { NO_STORE, bookingRoute, jsonError } from "@/features/bookings/services/booking-api";
 
 /** GET /api/bookings/<id or reference> — the caller's own booking (staff: any). Anyone else: 404. */
 export async function GET(request: Request, ctx: RouteContext<"/api/bookings/[id]">) {

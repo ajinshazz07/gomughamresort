@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BookingSummary } from "@/components/website/booking/booking-summary";
-import { GuestDetailsForm } from "@/components/website/booking/guest-details-form";
-import { HoldCountdown } from "@/components/website/booking/hold-countdown";
+import { BookingSummary } from "@/features/bookings/components/website/booking-summary";
+import { GuestDetailsForm } from "@/features/bookings/components/website/guest-details-form";
+import { HoldCountdown } from "@/features/bookings/components/website/hold-countdown";
 import { resortTimeLabel } from "@/shared/lib/format";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
 import { requireCustomer } from "@/services/auth/session";
-import { getBooking } from "@/services/bookings/bookings.service";
+import { getBooking } from "@/features/bookings/services/bookings.service";
 
 // Who is asking decides between the booking and a 404, so there is no shell worth showing first.
 export const instant = false;

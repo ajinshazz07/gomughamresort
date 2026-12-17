@@ -1,4 +1,4 @@
-import { NO_STORE, bookingRoute, readBody } from "@/services/bookings/booking-api";
+import { NO_STORE, bookingRoute, readBody } from "@/features/bookings/services/booking-api";
 import { paymentOrderSchema, startPayment } from "@/features/payments/services/payments.service";
 
 /** POST /api/payments/order — opens checkout for the caller's booking waiting for payment. Body: { bookingId }. */

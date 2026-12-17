@@ -1,7 +1,7 @@
 import { partyLine, plural, stayDateLabel } from "@/shared/lib/format";
 import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
 import { formatInr } from "@/shared/lib/money";
-import type { BookingView } from "@/services/bookings/bookings.service";
+import type { BookingView } from "@/features/bookings/services/bookings.service";
 
 /** The stay, room, guests and price of a booking. */
 export function BookingSummary({ booking: b }: { booking: BookingView }) {

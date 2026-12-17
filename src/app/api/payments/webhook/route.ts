@@ -1,4 +1,4 @@
-import { NO_STORE } from "@/services/bookings/booking-api";
+import { NO_STORE } from "@/features/bookings/services/booking-api";
 import { handleWebhook } from "@/features/payments/services/payments.service";
 
 /**

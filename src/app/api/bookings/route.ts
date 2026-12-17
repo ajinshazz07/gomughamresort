@@ -1,6 +1,6 @@
-import { guestDetailsSchema } from "@/lib/bookings/schemas";
-import { completeBooking } from "@/services/bookings/bookings.service";
-import { NO_STORE, bookingRoute, readBody } from "@/services/bookings/booking-api";
+import { guestDetailsSchema } from "@/features/bookings/schemas/schemas";
+import { completeBooking } from "@/features/bookings/services/bookings.service";
+import { NO_STORE, bookingRoute, readBody } from "@/features/bookings/services/booking-api";
 
 /** POST /api/bookings — the guest's details for a held booking. Body: { bookingId, guestName, guestEmail, guestPhone, specialRequests? }. */
 export async function POST(request: Request) {

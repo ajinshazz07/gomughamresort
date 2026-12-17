@@ -7,7 +7,7 @@ import { Textarea } from "@/shared/ui/textarea";
 import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
-import { guestDetailsSchema, type GuestDetails } from "@/lib/bookings/schemas";
+import { guestDetailsSchema, type GuestDetails } from "@/features/bookings/schemas/schemas";
 import { completeBookingAction } from "@/app/(website)/book/actions";
 
 export function GuestDetailsForm({ defaults }: { defaults: GuestDetails }) {

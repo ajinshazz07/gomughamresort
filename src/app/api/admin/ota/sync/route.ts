@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getRequestSupabase } from "@/server/supabase/request";
-import { NO_STORE, jsonError } from "@/services/bookings/booking-api";
+import { NO_STORE, jsonError } from "@/features/bookings/services/booking-api";
 import { logAdminAction } from "@/server/audit/audit.service";
 import { runSyncBatch } from "@/features/ota/services/sync-worker.service";
 

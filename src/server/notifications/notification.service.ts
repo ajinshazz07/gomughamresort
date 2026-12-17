@@ -1,6 +1,6 @@
 import "server-only";
 import { publicEnv } from "@/shared/lib/env";
-import type { BookingView } from "@/services/bookings/bookings.service";
+import type { BookingView } from "@/features/bookings/services/bookings.service";
 import { mailer } from "./mailer";
 import { bookingEmail, type BookingEmailExtra, type BookingEmailKind } from "./templates";
 

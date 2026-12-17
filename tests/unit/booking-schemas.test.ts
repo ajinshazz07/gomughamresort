@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { guestDetailsSchema, holdRequestSchema } from "@/lib/bookings/schemas";
-import { BOOKING_STATUS_LABELS } from "@/lib/bookings/status";
+import { guestDetailsSchema, holdRequestSchema } from "@/features/bookings/schemas/schemas";
+import { BOOKING_STATUS_LABELS } from "@/features/bookings/lib/status";
 
 const plan = "e5000000-0000-4000-8000-000000000001";
 const booking = "b5000000-0000-4000-8000-000000000001";

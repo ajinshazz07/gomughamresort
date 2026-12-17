@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { stayDateLabel } from "@/shared/lib/format";
 import { formatInr } from "@/shared/lib/money";
-import type { StaffListItem } from "@/services/bookings/staff-bookings.service";
+import type { StaffListItem } from "@/features/bookings/services/staff-bookings.service";
 
 export function BookingsTable({ bookings }: { bookings: StaffListItem[] }) {
   return (

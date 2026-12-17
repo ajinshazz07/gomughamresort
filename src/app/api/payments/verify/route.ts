@@ -1,4 +1,4 @@
-import { NO_STORE, bookingRoute, readBody } from "@/services/bookings/booking-api";
+import { NO_STORE, bookingRoute, readBody } from "@/features/bookings/services/booking-api";
 import { verifyCheckout, verifyPaymentSchema } from "@/features/payments/services/payments.service";
 
 /**

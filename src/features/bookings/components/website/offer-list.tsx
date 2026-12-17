@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { BookButton } from "@/components/website/booking/book-button";
+import { BookButton } from "@/features/bookings/components/website/book-button";
 import { plural } from "@/shared/lib/format";
-import type { HoldRequest } from "@/lib/bookings/schemas";
+import type { HoldRequest } from "@/features/bookings/schemas/schemas";
 import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
 import { formatInr } from "@/shared/lib/money";
 import type { AvailabilityQuery } from "@/lib/rooms/schemas";

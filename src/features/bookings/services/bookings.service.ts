@@ -1,8 +1,8 @@
 import "server-only";
 import { UserFacingError } from "@/shared/lib/action-error";
-import { bookingErrorFor } from "@/lib/bookings/errors";
-import { guestDetailsSchema, holdRequestSchema, type GuestDetails, type HoldRequest } from "@/lib/bookings/schemas";
-import { BOOKING_STATUS_LABELS, guestCanCancel, type BookingStatus } from "@/lib/bookings/status";
+import { bookingErrorFor } from "@/features/bookings/lib/errors";
+import { guestDetailsSchema, holdRequestSchema, type GuestDetails, type HoldRequest } from "@/features/bookings/schemas/schemas";
+import { BOOKING_STATUS_LABELS, guestCanCancel, type BookingStatus } from "@/features/bookings/lib/status";
 import type { MealPlan } from "@/lib/rooms/meal-plans";
 import type { Db } from "@/server/supabase/request";
 import { sendBookingEmail } from "@/server/notifications/notification.service";

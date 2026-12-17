@@ -6,7 +6,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { FormMessage } from "@/shared/ui/form-message";
-import type { BookingStatus } from "@/lib/bookings/status";
+import type { BookingStatus } from "@/features/bookings/lib/status";
 import type { ActionResult } from "@/lib/validation/auth";
 import {
   assignRoomsAction, cancelBookingAction, checkInAction, checkOutAction, confirmBookingAction,

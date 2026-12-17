@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bookingEmail } from "@/server/notifications/templates";
-import type { BookingView } from "@/services/bookings/bookings.service";
+import type { BookingView } from "@/features/bookings/services/bookings.service";
 
 const sample: BookingView = {
   id: "b1", reference: "KR-ABC234", status: "confirmed", statusLabel: "Confirmed", checkIn: "2026-12-21", checkOut: "2026-12-23", nights: 2,

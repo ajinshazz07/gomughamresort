@@ -6,7 +6,7 @@ import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
 import type { ActionResult } from "@/lib/validation/auth";
 import { getCurrentUser } from "@/services/auth/session";
-import { cancelOwnBooking, getBooking } from "@/services/bookings/bookings.service";
+import { cancelOwnBooking, getBooking } from "@/features/bookings/services/bookings.service";
 
 /** A guest cancels their own booking (allowed before it is confirmed; the database checks the status). */
 export async function cancelMyBookingAction(bookingId: string): Promise<ActionResult> {
