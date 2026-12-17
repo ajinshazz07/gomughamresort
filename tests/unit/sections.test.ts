@@ -78,3 +78,20 @@ describe("hero animation", () => {
     expect(parseSectionContent("hero", { heading: "Hi", animation: "fireworks" }).ok).toBe(false);
   });
 });
+
+describe("hero fade", () => {
+  it("defaults to a medium fade from the left", () => {
+    const r = parseSectionContent("hero", { heading: "Hi" });
+    expect(r.ok && r.data.fadeStrength).toBe("medium");
+    expect(r.ok && r.data.fadeDirection).toBe("left");
+  });
+  it("accepts light and strong fades and a bottom direction", () => {
+    const r = parseSectionContent("hero", { heading: "Hi", fadeStrength: "strong", fadeDirection: "bottom" });
+    expect(r.ok && r.data.fadeStrength).toBe("strong");
+    expect(r.ok && r.data.fadeDirection).toBe("bottom");
+  });
+  it("rejects unknown fade values", () => {
+    expect(parseSectionContent("hero", { heading: "Hi", fadeStrength: "extreme" }).ok).toBe(false);
+    expect(parseSectionContent("hero", { heading: "Hi", fadeDirection: "up" }).ok).toBe(false);
+  });
+});

@@ -49,8 +49,11 @@ const heroSchema = z
     imageId: imageId.optional().or(z.literal("").transform(() => undefined)),
     ctaLabel: optionalText(40),
     ctaHref: z.union([z.literal("").transform(() => undefined), safeHrefSchema]).optional(),
-    // "waves" fills the banner with an animated sea (Three.js) instead of the photo.
+    // "waves" lays a soft animated sea (Three.js) over the photo, or fills the banner when there is no photo.
     animation: z.enum(["none", "waves"]).default("none"),
+    // The dark green fade laid over the background photo so the text stays readable.
+    fadeStrength: z.enum(["light", "medium", "strong"]).default("medium"),
+    fadeDirection: z.enum(["left", "bottom"]).default("left"),
   })
   .refine((v) => Boolean(v.ctaLabel) === Boolean(v.ctaHref), {
     message: "Fill in both the button text and the button link, or neither.",

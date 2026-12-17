@@ -66,6 +66,10 @@ function Fields({ type, content, set, errors, media, roomTypes }: { type: Sectio
           <TextInput label="Heading" name="heading" maxLength={120} {...field} />
           <TextInput label="Supporting text" name="subheading" maxLength={240} {...field} />
           <MediaPicker label="Background image" media={media} value={ids(content.imageId)} onChange={(v) => set("imageId", v[0] ?? "")} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SelectField label="Fade over the photo" value={String(content.fadeStrength ?? "medium")} onChange={(v) => set("fadeStrength", v)} options={[["light", "Light"], ["medium", "Medium"], ["strong", "Strong"]]} />
+            <SelectField label="Fade direction" value={String(content.fadeDirection ?? "left")} onChange={(v) => set("fadeDirection", v)} options={[["left", "From the left"], ["bottom", "From the bottom"]]} />
+          </div>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -73,7 +77,7 @@ function Fields({ type, content, set, errors, media, roomTypes }: { type: Sectio
               checked={content.animation === "waves"}
               onChange={(e) => set("animation", e.target.checked ? "waves" : "none")}
             />
-            Animated sea background (replaces the photo)
+            Animated sea over the photo
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <TextInput label="Button text" name="ctaLabel" maxLength={40} {...field} />
@@ -303,5 +307,20 @@ export function SectionEditor(props: {
         ) : null}
       </form>
     </section>
+  );
+}
+
+function SelectField({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
+  return (
+    <label className="grid gap-1.5 text-sm font-medium">
+      {label}
+      <select className="h-9 rounded-md border bg-background px-2 text-sm font-normal" value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

@@ -10,6 +10,7 @@ precision mediump float;
 varying vec2 vUv;
 uniform float uTime;
 uniform float uAspect;
+uniform float uOpacity;
 void main(){
   vec2 p = vec2(vUv.x * uAspect, vUv.y);
   float h = 0.0;
@@ -25,11 +26,12 @@ void main(){
   col = mix(col, light, crest * 0.32);
   float glow = exp(-pow((vUv.x - 0.78) * 2.2, 2.0)) * (1.0 - depth) * 0.18;
   col += vec3(0.9, 0.8, 0.5) * glow;
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col, uOpacity);
 }`;
 
 /** Animated sea drawn with Three.js behind the hero text. Loads three on demand; the dark green base shows if WebGL is unavailable. */
-export function HeroWaves() {
+/** `overlay` draws the water as a faint layer over a photo; without it the sea fills the banner. */
+export function HeroWaves({ overlay = false }: { overlay?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,11 +45,12 @@ export function HeroWaves() {
       if (disposed) return;
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
       try {
-        renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "low-power" });
+        renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "low-power" });
       } catch {
         return; // no WebGL: the CSS background stays
       }
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      renderer.setClearColor(0x000000, 0);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       const canvas = renderer.domElement;
       canvas.setAttribute("aria-hidden", "true");
@@ -56,8 +59,8 @@ export function HeroWaves() {
 
       const scene = new THREE.Scene();
       const camera = new THREE.Camera();
-      const uniforms = { uTime: { value: 0 }, uAspect: { value: 1 } };
-      const material = new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms });
+      const uniforms = { uTime: { value: 0 }, uAspect: { value: 1 }, uOpacity: { value: overlay ? 0.28 : 1 } };
+      const material = new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms, transparent: true });
       const geometry = new THREE.PlaneGeometry(2, 2);
       scene.add(new THREE.Mesh(geometry, material));
 
@@ -112,7 +115,7 @@ export function HeroWaves() {
       disposed = true;
       cleanup();
     };
-  }, []);
+  }, [overlay]);
 
-  return <div ref={host} aria-hidden="true" className="absolute inset-0 -z-10 bg-kr-primary" />;
+  return <div ref={host} aria-hidden="true" className={`absolute inset-0 ${overlay ? "" : "bg-kr-primary"}`} />;
 }
