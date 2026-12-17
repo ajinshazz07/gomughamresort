@@ -48,14 +48,23 @@ async function Search({ searchParams }: { searchParams: PageProps<"/book">["sear
   const query = availabilityQuerySchema.safeParse(values);
   if (!query.success) {
     problem = query.error.issues[0]?.message ?? "Check the search details.";
-  } else if (!(await searchAllowed(await headers()))) {
-    problem = TOO_MANY_SEARCHES;
   } else {
-    try {
-      offers = await searchAvailability(query.data);
-    } catch (e) {
-      if (!(e instanceof UserFacingError)) throw e;
-      problem = e.message;
+    // The rate-limit check and the search are independent database calls: run them together so the page waits
+    // for one round trip, not two. A search over the limit is thrown away, never shown.
+    const [allowed, found] = await Promise.all([
+      searchAllowed(await headers()),
+      searchAvailability(query.data).then(
+        (list) => ({ list }),
+        (failure: unknown) => ({ failure }),
+      ),
+    ]);
+    if (!allowed) {
+      problem = TOO_MANY_SEARCHES;
+    } else if ("failure" in found) {
+      if (!(found.failure instanceof UserFacingError)) throw found.failure;
+      problem = found.failure.message;
+    } else {
+      offers = found.list;
     }
   }
   const shown = roomType ? offers.filter((o) => o.roomTypeSlug === roomType) : offers;
