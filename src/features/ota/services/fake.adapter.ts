@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { hmacHex, safeEqualHex } from "@/services/payments/signatures";
+import { hmacHex, safeEqualHex } from "@/features/payments/services/signatures";
 import type { ChannelManagerAdapter, OtaInvalidEvent, OtaPushResult, OtaSyncPayload } from "./ota-adapter.interface";
 import { OtaPayloadError } from "./ota-errors";
 import { otaReservationEventSchema, type OtaReservationEvent } from "../schemas/reservation-schema";

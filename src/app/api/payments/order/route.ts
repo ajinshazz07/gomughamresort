@@ -1,5 +1,5 @@
 import { NO_STORE, bookingRoute, readBody } from "@/services/bookings/booking-api";
-import { paymentOrderSchema, startPayment } from "@/services/payments/payments.service";
+import { paymentOrderSchema, startPayment } from "@/features/payments/services/payments.service";
 
 /** POST /api/payments/order — opens checkout for the caller's booking waiting for payment. Body: { bookingId }. */
 export async function POST(request: Request) {

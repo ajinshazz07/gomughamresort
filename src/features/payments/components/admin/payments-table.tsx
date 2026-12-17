@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 import { markReviewedAction } from "@/app/admin/(panel)/payments/actions";
 import { resortDateTimeLabel } from "@/shared/lib/format";
 import { formatInr } from "@/shared/lib/money";
-import type { PaymentView } from "@/services/payments/staff-payments.service";
+import type { PaymentView } from "@/features/payments/services/staff-payments.service";
 import { PAYMENT_STATUS_TEXT, REVIEW_REASON_TEXT } from "./payment-status";
 
 export function PaymentsTable({

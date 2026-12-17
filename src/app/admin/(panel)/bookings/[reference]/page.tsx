@@ -3,13 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookingActions } from "@/components/admin/bookings/booking-actions";
-import { PaymentPanel } from "@/components/admin/payments/payment-panel";
+import { PaymentPanel } from "@/features/payments/components/admin/payment-panel";
 import { BookingSummary } from "@/components/website/booking/booking-summary";
 import { resortDateTimeLabel } from "@/shared/lib/format";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
 import { getStaffBooking } from "@/services/bookings/staff-bookings.service";
-import { paymentsForBooking } from "@/services/payments/staff-payments.service";
+import { paymentsForBooking } from "@/features/payments/services/staff-payments.service";
 
 export const metadata: Metadata = { title: "Booking" };
 

@@ -1,5 +1,5 @@
 import { NO_STORE, bookingRoute, readBody } from "@/services/bookings/booking-api";
-import { verifyCheckout, verifyPaymentSchema } from "@/services/payments/payments.service";
+import { verifyCheckout, verifyPaymentSchema } from "@/features/payments/services/payments.service";
 
 /**
  * POST /api/payments/verify — the checkout callback. Body: { bookingId, orderId, paymentId, signature }.

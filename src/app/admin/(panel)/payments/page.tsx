@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { buttonVariants } from "@/shared/ui/button";
-import { PaymentsTable } from "@/components/admin/payments/payments-table";
+import { PaymentsTable } from "@/features/payments/components/admin/payments-table";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { cn } from "@/shared/lib/utils";
 import { requirePagePermission } from "@/services/auth/session";
-import { listPayments, PAYMENTS_PER_PAGE } from "@/services/payments/staff-payments.service";
+import { listPayments, PAYMENTS_PER_PAGE } from "@/features/payments/services/staff-payments.service";
 
 export const metadata: Metadata = { title: "Payments" };
 

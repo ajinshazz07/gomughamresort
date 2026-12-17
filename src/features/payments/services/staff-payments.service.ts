@@ -1,6 +1,6 @@
 import "server-only";
 import { UserFacingError } from "@/shared/lib/action-error";
-import { refundRequestSchema } from "@/lib/bookings/refund-schema";
+import { refundRequestSchema } from "@/features/payments/schemas/refund-schema";
 import { createAdminClient } from "@/server/supabase/admin";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";

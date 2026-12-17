@@ -1,8 +1,8 @@
 import { createHmac } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PaymentProviderError } from "@/services/payments/provider";
-import { createRazorpayProvider } from "@/services/payments/razorpay.provider";
-import { createFakeProvider } from "@/services/payments/fake.provider";
+import { PaymentProviderError } from "@/features/payments/services/provider";
+import { createRazorpayProvider } from "@/features/payments/services/razorpay.provider";
+import { createFakeProvider } from "@/features/payments/services/fake.provider";
 
 const cfg = { keyId: "rzp_test_abc", keySecret: "super_key_secret", webhookSecret: "super_webhook_secret" };
 const hmac = (secret: string, data: string) => createHmac("sha256", secret).update(data).digest("hex");

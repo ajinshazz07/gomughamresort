@@ -1,4 +1,4 @@
-import type { PaymentView, RefundView, ReviewReason } from "@/services/payments/staff-payments.service";
+import type { PaymentView, RefundView, ReviewReason } from "@/features/payments/services/staff-payments.service";
 
 export const PAYMENT_STATUS_TEXT: Record<PaymentView["status"], string> = {
   created: "Waiting for payment",

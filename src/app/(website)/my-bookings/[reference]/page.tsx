@@ -11,7 +11,7 @@ import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
 import { requireCustomer } from "@/services/auth/session";
 import { getBooking } from "@/services/bookings/bookings.service";
-import { paymentWindowOpen } from "@/services/payments/payments.service";
+import { paymentWindowOpen } from "@/features/payments/services/payments.service";
 import { getPublicSettings } from "@/services/cms/public-cms.service";
 
 // Who is asking decides between the booking and a 404, so there is no shell worth showing first.

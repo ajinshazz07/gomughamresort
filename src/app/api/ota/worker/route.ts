@@ -1,6 +1,6 @@
 import { otaWorkerSecret } from "@/shared/lib/env.server";
 import { NO_STORE } from "@/services/bookings/booking-api";
-import { safeEqualHex } from "@/services/payments/signatures";
+import { safeEqualHex } from "@/features/payments/services/signatures";
 import { runSyncBatch } from "@/features/ota/services/sync-worker.service";
 
 /**

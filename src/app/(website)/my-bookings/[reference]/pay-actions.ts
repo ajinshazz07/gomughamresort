@@ -6,11 +6,11 @@ import { paymentEnv } from "@/shared/lib/env.server";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
 import { getCurrentUser } from "@/services/auth/session";
-import { fakeCheckoutResponse } from "@/services/payments/fake-checkout";
+import { fakeCheckoutResponse } from "@/features/payments/services/fake-checkout";
 import { underRateLimit } from "@/server/security/rate-limit";
 import {
   paymentOrderSchema, startPayment, verifyCheckout, verifyPaymentSchema, type StartedPayment, type VerifyResult,
-} from "@/services/payments/payments.service";
+} from "@/features/payments/services/payments.service";
 
 // The pay screen's server actions. They call the same payment service as /api/payments/order and /verify,
 // with the same per-guest limits (20 orders, 30 verifies a minute).

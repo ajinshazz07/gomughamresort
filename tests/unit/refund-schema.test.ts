@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refundRequestSchema, rupeesToPaise } from "@/lib/bookings/refund-schema";
+import { refundRequestSchema, rupeesToPaise } from "@/features/payments/schemas/refund-schema";
 
 const payment = "c5000000-0000-4000-8000-000000000001";
 const FORMAT = "Enter an amount in rupees, with at most 2 decimals.";

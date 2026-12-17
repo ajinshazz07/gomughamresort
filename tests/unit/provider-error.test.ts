@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PaymentProviderError, providerFailureLog } from "@/services/payments/provider-error";
+import { PaymentProviderError, providerFailureLog } from "@/features/payments/services/provider-error";
 
 describe("providerFailureLog", () => {
   it("includes Razorpay's status and error code", () => {

@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
 import type { ActionResult } from "@/lib/validation/auth";
-import { checkPayment, checkRefunds, markReviewed, requestRefund } from "@/services/payments/staff-payments.service";
+import { checkPayment, checkRefunds, markReviewed, requestRefund } from "@/features/payments/services/staff-payments.service";
 
 async function run(work: () => Promise<string>): Promise<ActionResult> {
   let message: string;

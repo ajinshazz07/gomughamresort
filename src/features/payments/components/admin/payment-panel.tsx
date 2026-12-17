@@ -7,7 +7,7 @@ import { checkPaymentAction, checkRefundsAction, markReviewedAction } from "@/ap
 import { resortDateTimeLabel } from "@/shared/lib/format";
 import { formatInr } from "@/shared/lib/money";
 import type { ActionResult } from "@/lib/validation/auth";
-import type { PaymentView } from "@/services/payments/staff-payments.service";
+import type { PaymentView } from "@/features/payments/services/staff-payments.service";
 import { PAYMENT_STATUS_TEXT, REFUND_STATUS_TEXT, REVIEW_REASON_TEXT } from "./payment-status";
 import { RefundForm } from "./refund-form";
 

@@ -1,5 +1,5 @@
 import { NO_STORE } from "@/services/bookings/booking-api";
-import { handleWebhook } from "@/services/payments/payments.service";
+import { handleWebhook } from "@/features/payments/services/payments.service";
 
 /**
  * POST /api/payments/webhook — Razorpay events. No session and no per-user rate limit: the signature over the

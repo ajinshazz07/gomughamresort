@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { fakeCheckoutResponse } from "@/services/payments/fake-checkout";
-import { createFakeProvider } from "@/services/payments/fake.provider";
+import { fakeCheckoutResponse } from "@/features/payments/services/fake-checkout";
+import { createFakeProvider } from "@/features/payments/services/fake.provider";
 
 const fakeEnv = { PAYMENT_PROVIDER: "fake" as const, RAZORPAY_KEY_ID: "rzp_test_fake", RAZORPAY_KEY_SECRET: "fake_key_secret", RAZORPAY_WEBHOOK_SECRET: "w" };
 const orderId = "order_fake_0123456789abcdef";
