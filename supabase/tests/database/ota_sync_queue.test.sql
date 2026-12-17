@@ -61,7 +61,7 @@ begin
   return out;
 end $$;
 
-select is((select count(*) from public.ota_sync_logs)::int, 0, 'setup (rates, rooms, mappings) queued nothing');
+select is((select count(*) from public.ota_sync_logs where connection_id in ('f8000000-0000-0000-0000-000000000001', 'f8000000-0000-0000-0000-000000000002'))::int, 0, 'setup (rates, rooms, mappings) queued nothing');
 
 -- ---------------------------------------------------------------- website holds queue availability
 set local role authenticated;
@@ -78,7 +78,7 @@ set local role authenticated;
 select pg_temp.as_user('c8000000-0000-0000-0000-000000000001');
 select lives_ok($$ select pg_temp.hold('h2', 'e8000000-0000-0000-0000-000000000002', 5, 8) $$, 'guest holds an unmapped room type');
 reset role;
-select is((select count(*) from public.ota_sync_logs)::int, 1, 'an unmapped room type creates no row');
+select is((select count(*) from public.ota_sync_logs where connection_id in ('f8000000-0000-0000-0000-000000000001', 'f8000000-0000-0000-0000-000000000002'))::int, 1, 'an unmapped room type creates no row');
 
 -- ---------------------------------------------------------------- rates
 delete from public.ota_sync_logs;

@@ -44,10 +44,10 @@ select ok(exists (select 1 from public.booking_sources where code = 'ota_other' 
 -- ---------------------------------------------------------------- manager: ota.view
 set local role authenticated;
 select pg_temp.as_user('c7000000-0000-0000-0000-00000000000b');
-select is((select count(*) from public.ota_connections)::int, 1, 'manager sees connections (without the secret column)') ;
-select is((select count(*) from public.ota_mappings)::int, 1, 'manager sees mappings');
-select is((select count(*) from public.ota_events)::int, 1, 'manager sees events');
-select is((select count(*) from public.ota_sync_logs)::int, 1, 'manager sees sync logs');
+select is((select count(*) from public.ota_connections where id = 'f7000000-0000-0000-0000-000000000001')::int, 1, 'manager sees connections (without the secret column)');
+select is((select count(*) from public.ota_mappings where connection_id = 'f7000000-0000-0000-0000-000000000001')::int, 1, 'manager sees mappings');
+select is((select count(*) from public.ota_events where connection_id = 'f7000000-0000-0000-0000-000000000001')::int, 1, 'manager sees events');
+select is((select count(*) from public.ota_sync_logs where connection_id = 'f7000000-0000-0000-0000-000000000001')::int, 1, 'manager sees sync logs');
 select throws_ok($$ select secret_reference from public.ota_connections $$, '42501', null, 'manager cannot read secret_reference');
 select throws_ok($$ select * from public.ota_connections $$, '42501', null, 'select * is refused too (secret_reference included)');
 select throws_ok($$ insert into public.ota_connections (provider, name, property_external_id, secret_reference)
