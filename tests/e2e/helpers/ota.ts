@@ -97,3 +97,38 @@ export async function otaEventRow(conn: TestConnection, externalEventId: string)
   if (error) throw error;
   return data;
 }
+
+/** Calls the outbound worker as the database cron would. */
+export function callWorker(request: APIRequestContext, secret: string | null = process.env.OTA_WORKER_SECRET!) {
+  return request.post("/api/ota/worker", { headers: secret === null ? {} : { "x-ota-worker-secret": secret } });
+}
+
+/** Runs the worker until nothing is due, so a test starts without other tests' leftover rows. */
+export async function drainWorker(request: APIRequestContext) {
+  for (let i = 0; i < 10; i++) {
+    const body = await (await callWorker(request)).json();
+    if (body.claimed === 0) return;
+  }
+}
+
+/** A signed-in staff member's access token (works as `Authorization: Bearer`). */
+export async function staffAccessToken(role: "front_desk" | "manager" | "admin") {
+  const { createTestUser } = await import("./users");
+  const { createClient } = await import("@supabase/supabase-js");
+  const user = await createTestUser({ role });
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key!, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await anon.auth.signInWithPassword({ email: user.email, password: user.password });
+  if (error || !data.session) throw error ?? new Error("staff sign-in failed");
+  return { ...user, accessToken: data.session.access_token };
+}
+
+export async function syncRows(conn: TestConnection) {
+  const { data, error } = await serviceClient()
+    .from("ota_sync_logs")
+    .select("id, action, status, retry_count, date_from, date_to, request_summary, response_summary")
+    .eq("connection_id", conn.id)
+    .order("created_at");
+  if (error) throw error;
+  return data;
+}
