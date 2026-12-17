@@ -39,8 +39,6 @@ function payload(externalRoomId: string): OtaSyncPayload {
     days: [{ date: "2026-12-20", available: 2 }, { date: "2026-12-21", available: 1 }],
   };
 }
-const conn = { propertyExternalId: "PROP-1", secret: "s" };
-
 describe("fake adapter", () => {
   it("parses a body with no events (a ping) into nothing", () => {
     expect(new FakeAdapter().parseEvents(JSON.stringify({ propertyId: "PROP-1", events: [] }))).toEqual([]);
@@ -52,11 +50,11 @@ describe("fake adapter", () => {
   });
 
   it("pushes successfully", async () => {
-    expect(await new FakeAdapter().push(payload("R1"), conn)).toEqual({ ok: true, summary: "fake: 2 days" });
+    expect(await new FakeAdapter().push(payload("R1"))).toEqual({ ok: true, summary: "fake: 2 days" });
   });
 
   it("a fail- room is a retryable failure", async () => {
-    expect(await new FakeAdapter().push(payload("fail-R1"), conn)).toEqual({
+    expect(await new FakeAdapter().push(payload("fail-R1"))).toEqual({
       ok: false,
       retryable: true,
       summary: "fake: channel manager unavailable",
@@ -64,7 +62,7 @@ describe("fake adapter", () => {
   });
 
   it("a reject- room is not retryable", async () => {
-    expect(await new FakeAdapter().push(payload("reject-R1"), conn)).toEqual({ ok: false, retryable: false, summary: "fake: rejected" });
+    expect(await new FakeAdapter().push(payload("reject-R1"))).toEqual({ ok: false, retryable: false, summary: "fake: rejected" });
   });
 });
 
