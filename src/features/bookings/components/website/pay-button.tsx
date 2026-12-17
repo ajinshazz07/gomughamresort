@@ -53,7 +53,7 @@ function loadCheckout(): Promise<void> {
 const NOT_COMPLETED = "Payment not completed. You can try again.";
 const PROVIDER_DOWN = "We couldn't reach the payment service. Please try again.";
 /** The guest paid at Razorpay but our check didn't answer: the webhook will still confirm it. */
-const CHECKING = "We're checking your payment. Refresh this page in a minute; you won't be charged twice.";
+const CHECKING = "We're checking your payment. This page updates by itself; you won't be charged twice.";
 
 /** A server action that rejects (network, server crash) becomes a message instead of the error screen. */
 async function orFailure<T>(call: () => Promise<T>): Promise<T | null> {

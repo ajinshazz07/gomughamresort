@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { BookingSummary } from "@/features/bookings/components/website/booking-summary";
 import { CancelBookingButton } from "@/features/bookings/components/website/cancel-booking-button";
 import { HoldCountdown } from "@/features/bookings/components/website/hold-countdown";
+import { BookingProgress } from "@/features/bookings/components/website/booking-progress";
+import { getBookingSnapshot } from "@/features/bookings/services/booking-progress.service";
 import { PayButton } from "@/features/bookings/components/website/pay-button";
 import { resortTimeLabel } from "@/shared/lib/format";
 import { formatInr } from "@/shared/lib/money";
@@ -45,6 +47,7 @@ export default async function MyBookingPage({ params }: PageProps<"/my-bookings/
       .is("review_reason", null);
     paidMinor = (paid ?? []).reduce((sum, p) => sum + Number(p.amount_minor), 0);
   }
+  const snapshot = await getBookingSnapshot(db, booking.id);
   const statusLine = paidMinor > 0 ? `Confirmed. Paid ${formatInr(paidMinor)}.` : booking.statusLabel;
 
   return (
@@ -65,6 +68,7 @@ export default async function MyBookingPage({ params }: PageProps<"/my-bookings/
       {expired ? (
         <p role="alert" className="rounded-lg border border-destructive/40 p-4">This booking has expired. Its rooms are released.</p>
       ) : null}
+      {snapshot && booking.status !== "hold" ? <BookingProgress key={`${snapshot.status}-${snapshot.payment}-${snapshot.refund}`} bookingId={booking.id} initial={snapshot} /> : null}
       <PayButton bookingId={booking.id} amountLabel={formatInr(booking.totalMinor)} payable={payable} />
       {stillHeld ? (
         <Link href={`/book/${booking.reference}`} className="justify-self-start underline underline-offset-4">Finish this booking</Link>
