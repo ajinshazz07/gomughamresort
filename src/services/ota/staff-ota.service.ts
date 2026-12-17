@@ -3,10 +3,10 @@ import { z } from "zod";
 import { UserFacingError } from "@/shared/lib/action-error";
 import { plural } from "@/shared/lib/format";
 import { todayInResort } from "@/shared/lib/date-range";
-import { createClient } from "@/lib/supabase/server";
-import type { Db } from "@/lib/supabase/request";
+import { createClient } from "@/server/supabase/server";
+import type { Db } from "@/server/supabase/request";
 import { requirePermission } from "@/services/auth/session";
-import { logAdminAction } from "@/services/audit/audit.service";
+import { logAdminAction } from "@/server/audit/audit.service";
 import { applyOtaEvent } from "./webhook-processor.service";
 import { runSyncBatch } from "./sync-worker.service";
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/server/supabase/admin";
 
 /**
  * The caller's address as the hosting proxy saw it. x-real-ip and the last x-forwarded-for hop are

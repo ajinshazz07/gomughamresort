@@ -3,12 +3,12 @@
 import { redirect } from "next/navigation";
 import { toActionError } from "@/shared/lib/action-error";
 import { guestDetailsSchema, holdRequestSchema, type GuestDetails, type HoldRequest } from "@/lib/bookings/schemas";
-import { createClient } from "@/lib/supabase/server";
-import type { Db } from "@/lib/supabase/request";
+import { createClient } from "@/server/supabase/server";
+import type { Db } from "@/server/supabase/request";
 import type { ActionResult } from "@/lib/validation/auth";
 import { getCurrentUser } from "@/services/auth/session";
 import { completeBooking, holdBooking } from "@/services/bookings/bookings.service";
-import { underRateLimit } from "@/services/security/rate-limit";
+import { underRateLimit } from "@/server/security/rate-limit";
 
 const SLUG = /^[a-z0-9-]{1,80}$/;
 

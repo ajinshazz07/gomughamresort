@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/server/supabase/admin";
 import { PaymentProviderError } from "./provider-error";
 import { checkoutSignatureOk, webhookSignatureOk } from "./signatures";
 import type { PaymentProvider, PaymentProviderConfig, ProviderPayment } from "./provider";

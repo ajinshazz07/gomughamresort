@@ -1,7 +1,7 @@
 import "server-only";
 import type { ZodType } from "zod";
-import { getRequestSupabase, type Db } from "@/lib/supabase/request";
-import { clientAddress, underRateLimit } from "@/services/security/rate-limit";
+import { getRequestSupabase, type Db } from "@/server/supabase/request";
+import { clientAddress, underRateLimit } from "@/server/security/rate-limit";
 import { BookingError } from "./bookings.service";
 
 export const NO_STORE = { "Cache-Control": "no-store" };

@@ -1,8 +1,8 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/server/supabase/server";
 import { SETTING_KEYS, settingsSchema, type SettingKey, type SettingsInput } from "@/lib/settings/settings";
 import { requirePermission } from "@/services/auth/session";
-import { logAdminAction } from "@/services/audit/audit.service";
+import { logAdminAction } from "@/server/audit/audit.service";
 
 export async function getSettings(): Promise<Record<SettingKey, string>> {
   await requirePermission("settings.view");

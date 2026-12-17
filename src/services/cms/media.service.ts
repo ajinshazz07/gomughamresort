@@ -1,10 +1,10 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/server/supabase/server";
 import { IMAGE_EXTENSIONS, sniffImageType, type ImageMimeType } from "@/lib/cms/image-type";
 import { mediaPublicUrl, type MediaItem } from "@/shared/lib/media-url";
 import { UserFacingError } from "@/shared/lib/action-error";
 import { requirePermission } from "@/services/auth/session";
-import { logAdminAction } from "@/services/audit/audit.service";
+import { logAdminAction } from "@/server/audit/audit.service";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 

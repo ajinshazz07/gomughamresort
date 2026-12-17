@@ -3,11 +3,11 @@
 import { refresh } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
 import { paymentEnv } from "@/shared/lib/env.server";
-import { createClient } from "@/lib/supabase/server";
-import type { Db } from "@/lib/supabase/request";
+import { createClient } from "@/server/supabase/server";
+import type { Db } from "@/server/supabase/request";
 import { getCurrentUser } from "@/services/auth/session";
 import { fakeCheckoutResponse } from "@/services/payments/fake-checkout";
-import { underRateLimit } from "@/services/security/rate-limit";
+import { underRateLimit } from "@/server/security/rate-limit";
 import {
   paymentOrderSchema, startPayment, verifyCheckout, verifyPaymentSchema, type StartedPayment, type VerifyResult,
 } from "@/services/payments/payments.service";

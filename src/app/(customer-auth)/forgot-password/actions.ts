@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/server/supabase/server";
 import { publicEnv } from "@/shared/lib/env";
 import { forgotPasswordSchema, type ActionResult, type ForgotPasswordInput } from "@/lib/validation/auth";
 

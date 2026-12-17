@@ -2,8 +2,8 @@
 
 import { refresh } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
-import { createClient } from "@/lib/supabase/server";
-import type { Db } from "@/lib/supabase/request";
+import { createClient } from "@/server/supabase/server";
+import type { Db } from "@/server/supabase/request";
 import type { ActionResult } from "@/lib/validation/auth";
 import { getCurrentUser } from "@/services/auth/session";
 import { cancelOwnBooking, getBooking } from "@/services/bookings/bookings.service";

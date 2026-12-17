@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/server/supabase/server";
 import { safeRedirectPath } from "@/shared/lib/safe-redirect";
 import { loginSchema, type ActionResult, type LoginInput } from "@/lib/validation/auth";
 import { authErrorMessage } from "@/services/auth/auth-errors";

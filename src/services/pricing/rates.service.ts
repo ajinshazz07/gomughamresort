@@ -1,11 +1,11 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/server/supabase/server";
 import { UserFacingError } from "@/shared/lib/action-error";
 import { addDays, daysBetween, expandDates, parseIsoDate } from "@/shared/lib/date-range";
 import type { MealPlan } from "@/lib/rooms/meal-plans";
 import { bulkRatePriceMinor, bulkRateSchema, ratePlanSchema, type BulkRateInput, type RatePlanInput } from "@/lib/rooms/schemas";
 import { requirePermission } from "@/services/auth/session";
-import { logAdminAction } from "@/services/audit/audit.service";
+import { logAdminAction } from "@/server/audit/audit.service";
 
 export type AdminRatePlan = {
   id: string;

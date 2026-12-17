@@ -1,9 +1,9 @@
 import "server-only";
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/admin";
-import type { Db } from "@/lib/supabase/request";
+import { createAdminClient } from "@/server/supabase/admin";
+import type { Db } from "@/server/supabase/request";
 import { BookingError, getBooking, throwBookingError, type BookingView } from "@/services/bookings/bookings.service";
-import { sendBookingEmail } from "@/services/notifications/notification.service";
+import { sendBookingEmail } from "@/server/notifications/notification.service";
 import { paymentProvider, type PaymentProvider, type ProviderPayment } from "./provider";
 import { providerFailureLog } from "./provider-error";
 

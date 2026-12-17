@@ -1,5 +1,5 @@
 import "server-only";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/server/supabase/admin";
 import type { Json } from "@/types/database";
 
 export type AdminAction = {

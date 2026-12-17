@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { updateSession } from "@/lib/supabase/proxy-session";
+import { updateSession } from "@/server/supabase/proxy-session";
 
 /**
  * Refreshes the Supabase session and sends signed-out visitors to the right login page.

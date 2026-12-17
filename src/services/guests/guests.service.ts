@@ -1,9 +1,9 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/server/supabase/server";
 import { UserFacingError } from "@/shared/lib/action-error";
 import { guestSchema, type GuestInput } from "@/lib/validation/guest";
 import { requirePermission } from "@/services/auth/session";
-import { logAdminAction } from "@/services/audit/audit.service";
+import { logAdminAction } from "@/server/audit/audit.service";
 
 export const GUESTS_PER_PAGE = 25;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookingEmail } from "@/services/notifications/templates";
+import { bookingEmail } from "@/server/notifications/templates";
 import type { BookingView } from "@/services/bookings/bookings.service";
 
 const sample: BookingView = {

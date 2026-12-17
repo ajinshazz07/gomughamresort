@@ -6,8 +6,8 @@ import { signOut } from "@/app/actions/sign-out";
 import { Button } from "@/shared/ui/button";
 import { stayDateLabel } from "@/shared/lib/format";
 import { formatInr } from "@/shared/lib/money";
-import { createClient } from "@/lib/supabase/server";
-import type { Db } from "@/lib/supabase/request";
+import { createClient } from "@/server/supabase/server";
+import type { Db } from "@/server/supabase/request";
 import { listOwnBookings } from "@/services/bookings/bookings.service";
 
 export const metadata: Metadata = { title: "My bookings", robots: { index: false } };

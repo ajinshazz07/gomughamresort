@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
 import { publicEnv } from "@/shared/lib/env";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/server/supabase/server";
 import type { Database } from "@/types/database";
 
 export type Db = SupabaseClient<Database>;

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/shared/lib/env";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/server/supabase/server";
 import { safeRedirectPath } from "@/shared/lib/safe-redirect";
 
 /**

@@ -4,8 +4,8 @@ import { bookingErrorFor } from "@/lib/bookings/errors";
 import { guestDetailsSchema, holdRequestSchema, type GuestDetails, type HoldRequest } from "@/lib/bookings/schemas";
 import { BOOKING_STATUS_LABELS, guestCanCancel, type BookingStatus } from "@/lib/bookings/status";
 import type { MealPlan } from "@/lib/rooms/meal-plans";
-import type { Db } from "@/lib/supabase/request";
-import { sendBookingEmail } from "@/services/notifications/notification.service";
+import type { Db } from "@/server/supabase/request";
+import { sendBookingEmail } from "@/server/notifications/notification.service";
 
 /** An error from a booking function, with the HTTP status the API should answer with. */
 export class BookingError extends UserFacingError {

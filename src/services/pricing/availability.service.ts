@@ -1,5 +1,5 @@
 import "server-only";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/server/supabase/admin";
 import { UserFacingError } from "@/shared/lib/action-error";
 import type { MealPlan } from "@/lib/rooms/meal-plans";
 import { availabilityQuerySchema, type AvailabilityQuery } from "@/lib/rooms/schemas";

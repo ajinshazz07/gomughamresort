@@ -8,9 +8,9 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn(async () => ({})) }));
+vi.mock("@/server/supabase/server", () => ({ createClient: vi.fn(async () => ({})) }));
 vi.mock("@/services/auth/session", () => ({ getCurrentUser: vi.fn(async () => m.user), ForbiddenError: class extends Error {} }));
-vi.mock("@/services/security/rate-limit", () => ({ underRateLimit: m.under }));
+vi.mock("@/server/security/rate-limit", () => ({ underRateLimit: m.under }));
 vi.mock("@/services/payments/payments.service", async (importActual) => ({
   ...(await importActual<typeof import("@/services/payments/payments.service")>()),
   startPayment: m.startPayment,

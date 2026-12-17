@@ -1,5 +1,5 @@
 import "server-only";
-import { clientAddress, underRateLimit } from "@/services/security/rate-limit";
+import { clientAddress, underRateLimit } from "@/server/security/rate-limit";
 
 const SEARCHES_PER_MINUTE = 60;
 

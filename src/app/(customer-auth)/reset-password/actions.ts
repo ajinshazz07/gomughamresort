@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/server/supabase/server";
 import { resetPasswordSchema, type ActionResult, type ResetPasswordInput } from "@/lib/validation/auth";
 import { authErrorMessage } from "@/services/auth/auth-errors";
 

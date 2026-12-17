@@ -2,11 +2,11 @@ import "server-only";
 import { BOOKING_STATUSES, type BookingStatus } from "@/lib/bookings/status";
 import { cancelReasonSchema, roomIdsSchema, staffBookingSchema, staffNoteSchema, type StaffBookingInput } from "@/lib/bookings/staff-schemas";
 import { UserFacingError } from "@/shared/lib/action-error";
-import { createClient } from "@/lib/supabase/server";
-import type { Db } from "@/lib/supabase/request";
+import { createClient } from "@/server/supabase/server";
+import type { Db } from "@/server/supabase/request";
 import { requirePermission } from "@/services/auth/session";
-import { logAdminAction } from "@/services/audit/audit.service";
-import { sendBookingEmail } from "@/services/notifications/notification.service";
+import { logAdminAction } from "@/server/audit/audit.service";
+import { sendBookingEmail } from "@/server/notifications/notification.service";
 import { BOOKING_COLUMNS, getBooking, throwBookingError, toBookingView, type BookingRow, type BookingView } from "./bookings.service";
 
 export const BOOKINGS_PER_PAGE = 25;

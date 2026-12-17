@@ -1,13 +1,13 @@
 import "server-only";
 import { UserFacingError } from "@/shared/lib/action-error";
 import { refundRequestSchema } from "@/lib/bookings/refund-schema";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
-import type { Db } from "@/lib/supabase/request";
+import { createAdminClient } from "@/server/supabase/admin";
+import { createClient } from "@/server/supabase/server";
+import type { Db } from "@/server/supabase/request";
 import { requirePermission } from "@/services/auth/session";
-import { logAdminAction } from "@/services/audit/audit.service";
+import { logAdminAction } from "@/server/audit/audit.service";
 import { getBooking, throwBookingError } from "@/services/bookings/bookings.service";
-import { sendBookingEmail } from "@/services/notifications/notification.service";
+import { sendBookingEmail } from "@/server/notifications/notification.service";
 import { recheckOrder } from "./payments.service";
 import { paymentProvider, PaymentProviderError } from "./provider";
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/server/supabase/server";
 import { requirePermission, type AppRole } from "@/services/auth/session";
 
 /**
