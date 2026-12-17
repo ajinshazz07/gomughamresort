@@ -29,7 +29,10 @@ export async function SiteHeader() {
                 <Link key={p.slug} href={`/${p.slug}`}>{p.title}</Link>
               ))}
             </nav>
-            <div className="eyebrow">
+            <div className="eyebrow flex flex-col gap-4 border-t border-white/20 pt-6">
+              <Link href="/rooms">All rooms & rates</Link>
+              <Link href="/book">Book a stay</Link>
+              <Link href="/my-bookings">My bookings & payment status</Link>
               <Suspense fallback={<Link href="/login">Login</Link>}>
                 <HeaderAccount />
               </Suspense>

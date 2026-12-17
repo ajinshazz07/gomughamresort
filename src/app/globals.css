@@ -182,6 +182,38 @@
 @media (prefers-reduced-motion: reduce) {
   .gm-zoom, .gm-rise { animation: none; }
 }
+/* The public website re-skins the shared form, button and card components: square corners, ivory paper, forest green and the Manrope text face. */
+.gm-theme {
+  --background: #f7f5ef;
+  --foreground: #181a18;
+  --card: #fbfaf6;
+  --card-foreground: #181a18;
+  --popover: #fbfaf6;
+  --popover-foreground: #181a18;
+  --primary: oklch(29.3% 0.043 165.5);
+  --primary-foreground: #f7f5ef;
+  --secondary: #ede8dc;
+  --secondary-foreground: #181a18;
+  --muted: #ede8dc;
+  --muted-foreground: #5b5f5a;
+  --accent: #ede8dc;
+  --accent-foreground: #181a18;
+  --border: #ded6c8;
+  --input: #cfc6b4;
+  --ring: oklch(29.3% 0.043 165.5);
+  --radius: 0rem;
+  font-family: var(--font-manrope), sans-serif;
+  background: #f7f5ef;
+  color: #181a18;
+}
+.gm-theme [data-slot="button"] {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.7rem;
+  font-weight: 500;
+  border-radius: 0;
+}
+.gm-theme h2, .gm-theme h3 { font-family: var(--font-cormorant), Georgia, serif; font-weight: 400; letter-spacing: 0.02em; }
 /* On a page that opens with the cinematic hero, the header floats over the photo. */
 body:has([data-cinematic-hero]) [data-site-header] {
   position: absolute;
