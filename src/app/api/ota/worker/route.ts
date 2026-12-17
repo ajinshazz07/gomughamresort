@@ -1,7 +1,7 @@
 import { otaWorkerSecret } from "@/shared/lib/env.server";
 import { NO_STORE } from "@/services/bookings/booking-api";
 import { safeEqualHex } from "@/services/payments/signatures";
-import { runSyncBatch } from "@/services/ota/sync-worker.service";
+import { runSyncBatch } from "@/features/ota/services/sync-worker.service";
 
 /**
  * POST /api/ota/worker — called every minute by the database cron (pg_cron through pg_net). No session: the shared

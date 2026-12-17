@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
 import type { ActionResult } from "@/lib/validation/auth";
-import { createConnection, createMapping, deleteMapping, retryItem, setConnectionStatus, syncNow } from "@/services/ota/staff-ota.service";
+import { createConnection, createMapping, deleteMapping, retryItem, setConnectionStatus, syncNow } from "@/features/ota/services/staff-ota.service";
 
 async function run(work: () => Promise<string>): Promise<ActionResult> {
   let message: string;

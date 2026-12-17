@@ -1,4 +1,4 @@
-import type { OtaReservationEvent } from "./reservation-schema";
+import type { OtaReservationEvent } from "../schemas/reservation-schema";
 
 export type OtaSyncDay = {
   date: string;

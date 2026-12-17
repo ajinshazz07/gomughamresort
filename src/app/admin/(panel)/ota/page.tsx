@@ -2,19 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { buttonVariants } from "@/shared/ui/button";
-import { ConnectionForm } from "@/components/admin/ota/connection-form";
-import { ConnectionsTable } from "@/components/admin/ota/connections-table";
-import { EventsTable } from "@/components/admin/ota/events-table";
-import { MappingForm } from "@/components/admin/ota/mapping-form";
-import { MappingsTable } from "@/components/admin/ota/mappings-table";
-import { SyncLogTable } from "@/components/admin/ota/sync-log-table";
+import { ConnectionForm } from "@/features/ota/components/admin/connection-form";
+import { ConnectionsTable } from "@/features/ota/components/admin/connections-table";
+import { EventsTable } from "@/features/ota/components/admin/events-table";
+import { MappingForm } from "@/features/ota/components/admin/mapping-form";
+import { MappingsTable } from "@/features/ota/components/admin/mappings-table";
+import { SyncLogTable } from "@/features/ota/components/admin/sync-log-table";
 import { stayDateLabel } from "@/shared/lib/format";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { cn } from "@/shared/lib/utils";
 import { requirePagePermission } from "@/services/auth/session";
 import {
   connectionOptions, listConnections, listEvents, listMappings, listOverbooked, listSyncLogs, otaAttentionCounts, ratePlanOptions,
-} from "@/services/ota/staff-ota.service";
+} from "@/features/ota/services/staff-ota.service";
 
 export const metadata: Metadata = { title: "OTA" };
 

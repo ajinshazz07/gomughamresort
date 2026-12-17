@@ -6,7 +6,7 @@ import { Button } from "@/shared/ui/button";
 import { setConnectionStatusAction, syncNowAction } from "@/app/admin/(panel)/ota/actions";
 import { resortDateTimeLabel } from "@/shared/lib/format";
 import type { ActionResult } from "@/lib/validation/auth";
-import type { ConnectionView } from "@/services/ota/staff-ota.service";
+import type { ConnectionView } from "@/features/ota/services/staff-ota.service";
 
 export function ConnectionsTable({ connections, canManage, canSync }: { connections: ConnectionView[]; canManage: boolean; canSync: boolean }) {
   const [pending, startTransition] = useTransition();

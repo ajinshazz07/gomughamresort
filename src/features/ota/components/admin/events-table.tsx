@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 import { retryAction } from "@/app/admin/(panel)/ota/actions";
 import { resortDateTimeLabel } from "@/shared/lib/format";
 import type { ActionResult } from "@/lib/validation/auth";
-import type { EventView } from "@/services/ota/staff-ota.service";
+import type { EventView } from "@/features/ota/services/staff-ota.service";
 
 const STATUS_TEXT: Record<string, string> = { received: "Received", processed: "Processed", ignored: "Ignored", failed: "Failed" };
 

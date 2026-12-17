@@ -1,5 +1,5 @@
 import { NO_STORE } from "@/services/bookings/booking-api";
-import { handleOtaWebhook } from "@/services/ota/webhook-processor.service";
+import { handleOtaWebhook } from "@/features/ota/services/webhook-processor.service";
 
 /**
  * POST /api/ota/webhook/<provider> — channel manager messages. No session and no per-user rate limit: the

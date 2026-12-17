@@ -1,6 +1,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import type { APIRequestContext } from "@playwright/test";
-import type { OtaReservationEvent } from "@/services/ota/reservation-schema";
+import type { OtaReservationEvent } from "@/features/ota/schemas/reservation-schema";
 import { resortDate, shortId } from "./rooms";
 import { serviceClient } from "./supabase-admin";
 

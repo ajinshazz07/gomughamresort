@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { ChannelManagerAdapter } from "@/services/ota/ota-adapter.interface";
-import { OtaPayloadError } from "@/services/ota/ota-errors";
-import { otaReservationEventSchema } from "@/services/ota/reservation-schema";
+import type { ChannelManagerAdapter } from "@/features/ota/services/ota-adapter.interface";
+import { OtaPayloadError } from "@/features/ota/services/ota-errors";
+import { otaReservationEventSchema } from "@/features/ota/schemas/reservation-schema";
 
 /** Every channel manager adapter must pass this. `sign` returns the headers a genuine provider call carries. */
 export function runAdapterContract(

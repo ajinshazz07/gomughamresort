@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePermission } from "@/services/auth/session";
-import { overbookedUpcomingCount } from "@/services/ota/staff-ota.service";
+import { overbookedUpcomingCount } from "@/features/ota/services/staff-ota.service";
 
 export const metadata: Metadata = { title: "Dashboard" };
 

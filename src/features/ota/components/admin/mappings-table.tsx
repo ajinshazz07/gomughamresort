@@ -5,7 +5,7 @@ import { FormMessage } from "@/shared/ui/form-message";
 import { Button } from "@/shared/ui/button";
 import { deleteMappingAction } from "@/app/admin/(panel)/ota/actions";
 import type { ActionResult } from "@/lib/validation/auth";
-import type { MappingView } from "@/services/ota/staff-ota.service";
+import type { MappingView } from "@/features/ota/services/staff-ota.service";
 
 export function MappingsTable({ mappings, canManage }: { mappings: MappingView[]; canManage: boolean }) {
   const [pending, startTransition] = useTransition();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { otaReservationEventSchema } from "@/services/ota/reservation-schema";
+import { otaReservationEventSchema } from "@/features/ota/schemas/reservation-schema";
 
 const valid = {
   externalEventId: "EV-1",

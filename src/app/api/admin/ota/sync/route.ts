@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getRequestSupabase } from "@/server/supabase/request";
 import { NO_STORE, jsonError } from "@/services/bookings/booking-api";
 import { logAdminAction } from "@/server/audit/audit.service";
-import { runSyncBatch } from "@/services/ota/sync-worker.service";
+import { runSyncBatch } from "@/features/ota/services/sync-worker.service";
 
 const bodySchema = z.object({ connectionId: z.guid() });
 

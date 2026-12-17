@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { OtaConfigError } from "@/services/ota/ota-errors";
-import type { ChannelManagerAdapter, OtaPushResult, OtaSyncPayload } from "@/services/ota/ota-adapter.interface";
-import { runSyncBatch, type SyncDeps } from "@/services/ota/sync-worker.service";
+import { OtaConfigError } from "@/features/ota/services/ota-errors";
+import type { ChannelManagerAdapter, OtaPushResult, OtaSyncPayload } from "@/features/ota/services/ota-adapter.interface";
+import { runSyncBatch, type SyncDeps } from "@/features/ota/services/sync-worker.service";
 import { parseOtaWorkerSecret } from "@/shared/lib/env.server";
 
 const payload: OtaSyncPayload = {

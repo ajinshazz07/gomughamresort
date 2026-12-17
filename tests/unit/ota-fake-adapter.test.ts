@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHmac } from "node:crypto";
-import { adapterFor, connectionSecret } from "@/services/ota/adapters";
-import { FakeAdapter } from "@/services/ota/fake.adapter";
-import { OtaConfigError, OtaPayloadError } from "@/services/ota/ota-errors";
-import type { OtaSyncPayload } from "@/services/ota/ota-adapter.interface";
+import { adapterFor, connectionSecret } from "@/features/ota/services/adapters";
+import { FakeAdapter } from "@/features/ota/services/fake.adapter";
+import { OtaConfigError, OtaPayloadError } from "@/features/ota/services/ota-errors";
+import type { OtaSyncPayload } from "@/features/ota/services/ota-adapter.interface";
 import { runAdapterContract } from "./ota-adapter-contract";
 
 const event = {

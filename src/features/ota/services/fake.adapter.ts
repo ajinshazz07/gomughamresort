@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { hmacHex, safeEqualHex } from "@/services/payments/signatures";
 import type { ChannelManagerAdapter, OtaInvalidEvent, OtaPushResult, OtaSyncPayload } from "./ota-adapter.interface";
 import { OtaPayloadError } from "./ota-errors";
-import { otaReservationEventSchema, type OtaReservationEvent } from "./reservation-schema";
+import { otaReservationEventSchema, type OtaReservationEvent } from "../schemas/reservation-schema";
 
 function readJson(rawBody: string): unknown {
   try {
