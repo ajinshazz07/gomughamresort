@@ -137,6 +137,7 @@ Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the calle
 | `ota_connections` | 6 | `ota.view` (column `secret_reference` revoked from `authenticated`) | `ota.manage` | `ota.manage` | `ota.manage` |
 | `ota_mappings` | 6 | `ota.view` | `ota.manage` | `ota.manage` | `ota.manage` |
 | `ota_events`, `ota_sync_logs` | 6 | `ota.view` | svc | svc (retry via server action with `ota.sync`) | — |
+| `bookings` OTA columns (`ota_connection_id`, `external_reservation_id`, `ota_payment_model`, `ota_last_event_at`, `overbooked`) | 6 | as `bookings` | written by `ota_apply_reservation` only (service role); never by customers or staff | same | — |
 
 Public pricing and availability: `public.search_availability(check_in date, check_out date, adults int, children int, rooms int)` (Phase 3) is `security definer` and executable by `service_role` only: guests reach it through `GET /api/availability`, which rate-limits by the address the hosting proxy reports (`x-real-ip`, else the last `x-forwarded-for` hop), so the anon key cannot skip the limit. It returns only room type and rate plan IDs and names, the number of rooms left (capped) and calculated totals, never raw inventory or rate rows.
 
@@ -158,6 +159,12 @@ Phase 5 payment functions (all `security definer`, `search_path = ''`; `supabase
 - `public.record_payment_captured(order_id, payment_id, amount_minor, currency, method)`: service role only; locks the payment, then its booking; returns `confirmed`, `already_confirmed`, `late` (booking had expired: flagged `late_payment`) or `mismatch` (flagged `amount_mismatch`). The same payment again changes nothing.
 - `public.record_payment_failed(order_id, payment_id, reason)`: service role only; the booking keeps waiting and the guest can try again.
 - `public.request_refund(payment_id, amount_minor, reason)`: `refunds.create`; the payment row is locked before the refunded total is summed, so two refunds at once cannot exceed the payment.
+
+Phase 6 OTA functions (all `security definer`, `search_path = ''`):
+- `public.ota_apply_reservation(event_id)`: service role only; applies one stored `ota_events` row (new, modified, cancelled) exactly once. Never refuses an OTA reservation because we are sold out: it flags the booking `overbooked`.
+- `public.ota_claim_sync_batch(limit)`, `public.ota_finish_sync(id, ok, retryable, response)`, `public.ota_sync_payload(id)`: service role only; the outbound worker's queue (`for update skip locked`, backoff, payload built at send time).
+- `public.ota_retry(kind, id)`: `ota.sync`; puts a failed event back to `received` or a failed sync row back to `pending`.
+- `public.ota_request_full_sync(connection_id)`: `ota.sync`; queues availability and rates for every mapping across the sync horizon.
 - `public.record_refund_result(refund_id, provider_refund_id, status, failure)`: service role only; a processed or failed refund is final; returns true only when it moved to processed (the "refunded" email is sent then).
 - `public.mark_payment_reviewed(payment_id)`: `refunds.create`; takes a flagged payment off "Needs attention".
 - Changed: `public.confirm_booking(booking_id, note)` now needs a note of at least 3 characters saying how the booking was paid.
@@ -183,13 +190,14 @@ No guest documents (IDs, passports) are stored in v1. If they are added later, t
 | `POST /api/payments/webhook`, `/api/ota/webhook/[provider]` | provider signature only (no user session) |
 | Admin rooms, rates, inventory, guests, CMS | **Server actions, not API routes** (decided in Phase 2). Each action calls `requirePermission(...)`: rooms `rooms.manage` (room status `rooms.status`), rates `rates.manage`, inventory `inventory.manage`, guests `guests.manage`, CMS `cms.edit`/`cms.publish` |
 | `POST /api/admin/ota/sync` | `ota.sync` |
+| `POST /api/ota/worker` | shared secret header `x-ota-worker-secret` (no user session; called by `pg_cron` through `pg_net`) |
 | `GET /api/admin/reports` | `reports.view` |
 
 Admin pages: each `src/app/admin/(panel)/<section>/page.tsx` calls `requirePermission('<section>.view')`. The sidebar shows only the sections the user can view.
 
 ## 8. What gets audited
 
-Written to `admin_audit_logs` (by trigger or `logAdminAction`): staff created / role changed / deactivated, rate and inventory changes (one row per bulk edit: room type, rate plan, date range, weekdays, fields changed), room type and rate plan created/changed/deactivated, guest details edited by staff, booking create/confirm/cancel/check-in/check-out/room assignment by staff, refunds (`payment.refund_requested`: reference and amount), payment and refund checks (`payment.checked`, `payment.refunds_checked`) and payments marked handled (`payment.reviewed`), CMS publish/unpublish, media delete, site settings changes, OTA connection and mapping changes, manual OTA syncs.
+Written to `admin_audit_logs` (by trigger or `logAdminAction`): staff created / role changed / deactivated, rate and inventory changes (one row per bulk edit: room type, rate plan, date range, weekdays, fields changed), room type and rate plan created/changed/deactivated, guest details edited by staff, booking create/confirm/cancel/check-in/check-out/room assignment by staff, refunds (`payment.refund_requested`: reference and amount), payment and refund checks (`payment.checked`, `payment.refunds_checked`) and payments marked handled (`payment.reviewed`), CMS publish/unpublish, media delete, site settings changes, OTA connection and mapping changes, manual OTA syncs (actions `ota.connection_created`, `ota.connection_updated`, `ota.mapping_created`, `ota.mapping_deleted`, `ota.sync_requested`, `ota.retried` with metadata `{ kind, id }`).
 
 ## 9. Tests every phase must include
 
