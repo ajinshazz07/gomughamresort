@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // Media uploads are up to 5 MB; leave room for the form fields.
     serverActions: { bodySizeLimit: "6mb" },
+    // Hostinger's build sandbox blocks the loopback sockets Turbopack uses to run the Tailwind loader in
+    // child processes; worker threads avoid them. Node 24.13.1+ ignores this with a warning (safe fallback).
+    turbopackPluginRuntimeStrategy: "workerThreads",
   },
   turbopack: {
     rules: {
