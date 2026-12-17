@@ -766,6 +766,43 @@ isOneToOne: false
               "amount_minor": number,"provider_order_id": string
             }[]
                            },
+"ota_apply_reservation":
+{ Args: { "p_event_id": string }; Returns: {
+              "booking_id": string,"outcome": string,"status": string
+            }[]
+                           },
+"ota_claim_sync_batch":
+{ Args: { "p_limit": number }; Returns: {
+              "action": string,
+"connection_id": string,
+"created_at": string,
+"date_from": string,
+"date_to": string,
+"id": string,
+"next_attempt_at": string,
+"rate_plan_id": string | null,
+"request_summary": Json | null,
+"response_summary": string | null,
+"retry_count": number,
+"room_type_id": string,
+"status": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "ota_sync_logs"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"ota_finish_sync":
+{ Args: { "p_id": string,"p_ok": boolean,"p_response": string,"p_retryable": boolean }; Returns: undefined
+                           },
+"ota_request_full_sync":
+{ Args: { "p_connection_id": string }; Returns: number
+                           },
+"ota_sync_payload":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "record_payment_captured":
 { Args: { "p_amount_minor": number,"p_currency": string,"p_method": string,"p_order_id": string,"p_payment_id": string }; Returns: string
                            },
