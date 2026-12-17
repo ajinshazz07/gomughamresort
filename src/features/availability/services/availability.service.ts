@@ -1,8 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/server/supabase/admin";
 import { UserFacingError } from "@/shared/lib/action-error";
-import type { MealPlan } from "@/lib/rooms/meal-plans";
-import { availabilityQuerySchema, type AvailabilityQuery } from "@/lib/rooms/schemas";
+import type { MealPlan } from "@/features/rooms/lib/meal-plans";
+import { availabilityQuerySchema, type AvailabilityQuery } from "@/features/rooms/schemas/schemas";
 
 export type AvailabilityOffer = {
   roomTypeId: string;

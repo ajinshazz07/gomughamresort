@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   availabilityQuerySchema, bulkRatePriceMinor, bulkInventorySchema, bulkRateSchema, ratePlanSchema, roomSchema, roomTypeSchema,
-} from "@/lib/rooms/schemas";
+} from "@/features/rooms/schemas/schemas";
 
 const roomType = {
   name: "Deluxe Sea View", slug: "deluxe-sea-view", description: "", maxAdults: 2, maxChildren: 1, maxOccupancy: 3,

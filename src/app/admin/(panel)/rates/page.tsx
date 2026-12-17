@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BulkRateForm } from "@/components/admin/rates/bulk-rate-form";
-import { MonthGrid } from "@/components/admin/rates/month-grid";
-import { AddRatePlan, SelectedPlan } from "@/components/admin/rates/rate-plan-panel";
+import { BulkRateForm } from "@/features/rates/components/admin/bulk-rate-form";
+import { MonthGrid } from "@/features/rates/components/admin/month-grid";
+import { AddRatePlan, SelectedPlan } from "@/features/rates/components/admin/rate-plan-panel";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { todayInResort } from "@/shared/lib/date-range";
 import { formatInr } from "@/shared/lib/money";
 import { requirePagePermission } from "@/services/auth/session";
-import { getRateMonth, listRatePlans, monthRange } from "@/services/pricing/rates.service";
-import { listRoomTypes } from "@/services/rooms/room-types.service";
+import { getRateMonth, listRatePlans, monthRange } from "@/features/rates/services/rates.service";
+import { listRoomTypes } from "@/features/rooms/services/room-types.service";
 
 export const metadata: Metadata = { title: "Rates" };
 

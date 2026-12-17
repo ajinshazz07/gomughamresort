@@ -1,5 +1,5 @@
-import { RoomCardList } from "@/components/website/room-card-list";
-import { getPublicRoomTypes } from "@/services/rooms/public-rooms.service";
+import { RoomCardList } from "@/features/rooms/components/website/room-card-list";
+import { getPublicRoomTypes } from "@/features/rooms/services/public-rooms.service";
 import type { SectionProps } from "./types";
 
 export async function RoomCardsSection({ content, first }: SectionProps<"room_cards">) {

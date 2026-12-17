@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
 import { UserFacingError } from "@/shared/lib/action-error";
-import { availabilityQuerySchema } from "@/lib/rooms/schemas";
-import { searchAvailability } from "@/services/pricing/availability.service";
-import { TOO_MANY_SEARCHES, searchAllowed } from "@/services/pricing/search-limit";
+import { availabilityQuerySchema } from "@/features/rooms/schemas/schemas";
+import { searchAvailability } from "@/features/availability/services/availability.service";
+import { TOO_MANY_SEARCHES, searchAllowed } from "@/features/availability/services/search-limit";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 

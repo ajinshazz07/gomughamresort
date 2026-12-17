@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BulkInventoryForm } from "@/components/admin/inventory/bulk-inventory-form";
-import { MonthGrid } from "@/components/admin/rates/month-grid";
+import { BulkInventoryForm } from "@/features/inventory/components/admin/bulk-inventory-form";
+import { MonthGrid } from "@/features/rates/components/admin/month-grid";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { todayInResort } from "@/shared/lib/date-range";
 import { requirePagePermission } from "@/services/auth/session";
-import { getInventoryMonth } from "@/services/inventory/inventory.service";
-import { monthRange } from "@/services/pricing/rates.service";
-import { listRoomTypes } from "@/services/rooms/room-types.service";
+import { getInventoryMonth } from "@/features/inventory/services/inventory.service";
+import { monthRange } from "@/features/rates/services/rates.service";
+import { listRoomTypes } from "@/features/rooms/services/room-types.service";
 
 export const metadata: Metadata = { title: "Inventory" };
 

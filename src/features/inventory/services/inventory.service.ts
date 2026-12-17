@@ -1,10 +1,10 @@
 import "server-only";
 import { createClient } from "@/server/supabase/server";
 import { expandDates } from "@/shared/lib/date-range";
-import { bulkInventorySchema, type BulkInventoryInput } from "@/lib/rooms/schemas";
+import { bulkInventorySchema, type BulkInventoryInput } from "@/features/rooms/schemas/schemas";
 import { requirePermission } from "@/services/auth/session";
 import { logAdminAction } from "@/server/audit/audit.service";
-import { monthRange } from "@/services/pricing/rates.service";
+import { monthRange } from "@/features/rates/services/rates.service";
 
 export type InventoryDay = {
   date: string;

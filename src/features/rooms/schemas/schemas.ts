@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { slugSchema } from "@/lib/cms/page-meta";
-import { MEAL_PLANS } from "@/lib/rooms/meal-plans";
+import { MEAL_PLANS } from "@/features/rooms/lib/meal-plans";
 import { daysBetween, parseIsoDate } from "@/shared/lib/date-range";
 import { rupeesToMinor } from "@/shared/lib/money";
 

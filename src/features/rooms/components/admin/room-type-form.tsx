@@ -12,7 +12,7 @@ import { useActionForm } from "@/shared/hooks/use-action-form";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { MediaPicker, type MediaOption } from "@/components/admin/cms/media-picker";
 import { slugify } from "@/lib/cms/page-meta";
-import { roomTypeSchema, type RoomTypeInput } from "@/lib/rooms/schemas";
+import { roomTypeSchema, type RoomTypeInput } from "@/features/rooms/schemas/schemas";
 import type { ActionResult } from "@/lib/validation/auth";
 
 function AmenitiesInput({ id, value, onChange, error }: { id: string; value: string[]; onChange: (v: string[]) => void; error?: string }) {

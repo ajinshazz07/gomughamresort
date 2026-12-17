@@ -8,12 +8,12 @@ import { NewBookingForm } from "@/features/bookings/components/admin/new-booking
 import { SearchForm } from "@/features/bookings/components/website/search-form";
 import { UserFacingError } from "@/shared/lib/action-error";
 import { partyLine, plural, stayDateLabel } from "@/shared/lib/format";
-import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
+import { MEAL_PLAN_LABELS } from "@/features/rooms/lib/meal-plans";
 import { formatInr } from "@/shared/lib/money";
 import { addDays, todayInResort } from "@/shared/lib/date-range";
-import { availabilityQuerySchema } from "@/lib/rooms/schemas";
+import { availabilityQuerySchema } from "@/features/rooms/schemas/schemas";
 import { requirePagePermission } from "@/services/auth/session";
-import { searchAvailability, type AvailabilityOffer } from "@/services/pricing/availability.service";
+import { searchAvailability, type AvailabilityOffer } from "@/features/availability/services/availability.service";
 
 export const metadata: Metadata = { title: "New booking" };
 

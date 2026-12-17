@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Button } from "@/shared/ui/button";
-import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
+import { MEAL_PLAN_LABELS } from "@/features/rooms/lib/meal-plans";
 import { createRatePlanAction, updateRatePlanAction } from "@/app/admin/(panel)/rates/actions";
-import type { AdminRatePlan } from "@/services/pricing/rates.service";
+import type { AdminRatePlan } from "@/features/rates/services/rates.service";
 import { RatePlanForm } from "./rate-plan-form";
 
 type TypeOption = { id: string; name: string };

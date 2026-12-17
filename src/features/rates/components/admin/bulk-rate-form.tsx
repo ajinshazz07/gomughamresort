@@ -8,7 +8,7 @@ import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
 import { expandDates } from "@/shared/lib/date-range";
-import { bulkRateSchema } from "@/lib/rooms/schemas";
+import { bulkRateSchema } from "@/features/rooms/schemas/schemas";
 import { applyBulkRatesAction, clearRatesAction } from "@/app/admin/(panel)/rates/actions";
 import { dayCount, WeekdayPicker } from "./weekday-picker";
 

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { publicEnv } from "@/shared/lib/env";
 import { getPublishedSlugs } from "@/services/cms/public-cms.service";
-import { getPublicRoomTypes } from "@/services/rooms/public-rooms.service";
+import { getPublicRoomTypes } from "@/features/rooms/services/public-rooms.service";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = publicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");

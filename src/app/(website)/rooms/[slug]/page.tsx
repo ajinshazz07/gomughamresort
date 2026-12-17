@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@/shared/ui/button";
 import { CmsImage } from "@/components/website/cms-image";
-import { guestsLine } from "@/components/website/room-card-list";
-import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
-import { getPublicRoomType } from "@/services/rooms/public-rooms.service";
+import { guestsLine } from "@/features/rooms/components/website/room-card-list";
+import { MEAL_PLAN_LABELS } from "@/features/rooms/lib/meal-plans";
+import { getPublicRoomType } from "@/features/rooms/services/public-rooms.service";
 
 // The address decides between a room and a 404 (as /[slug]). Room data is cached (tag 'rooms').
 export const instant = false;

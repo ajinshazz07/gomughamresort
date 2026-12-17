@@ -6,10 +6,10 @@ import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
 import { Label } from "@/shared/ui/label";
-import { ROOM_STATUS_LABELS, ROOM_STATUSES, roomSchema, type RoomInput, type RoomStatus } from "@/lib/rooms/schemas";
+import { ROOM_STATUS_LABELS, ROOM_STATUSES, roomSchema, type RoomInput, type RoomStatus } from "@/features/rooms/schemas/schemas";
 import type { ActionResult } from "@/lib/validation/auth";
 import { createRoomAction, setRoomStatusAction, updateRoomAction } from "@/app/admin/(panel)/rooms/actions";
-import type { AdminRoom } from "@/services/rooms/rooms.service";
+import type { AdminRoom } from "@/features/rooms/services/rooms.service";
 
 type TypeOption = { id: string; name: string };
 

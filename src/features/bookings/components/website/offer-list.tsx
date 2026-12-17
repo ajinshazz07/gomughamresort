@@ -2,10 +2,10 @@ import Link from "next/link";
 import { BookButton } from "@/features/bookings/components/website/book-button";
 import { plural } from "@/shared/lib/format";
 import type { HoldRequest } from "@/features/bookings/schemas/schemas";
-import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
+import { MEAL_PLAN_LABELS } from "@/features/rooms/lib/meal-plans";
 import { formatInr } from "@/shared/lib/money";
-import type { AvailabilityQuery } from "@/lib/rooms/schemas";
-import type { AvailabilityOffer } from "@/services/pricing/availability.service";
+import type { AvailabilityQuery } from "@/features/rooms/schemas/schemas";
+import type { AvailabilityOffer } from "@/features/availability/services/availability.service";
 
 /** Offers grouped by room type, cheapest plan first; "N left" when only a few rooms remain. */
 export function OfferList({ offers, query, roomType }: { offers: AvailabilityOffer[]; query: AvailabilityQuery; roomType?: string }) {

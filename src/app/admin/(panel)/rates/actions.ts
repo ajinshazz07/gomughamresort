@@ -2,9 +2,9 @@
 
 import { refresh, updateTag } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
-import type { BulkRateInput, RatePlanInput } from "@/lib/rooms/schemas";
+import type { BulkRateInput, RatePlanInput } from "@/features/rooms/schemas/schemas";
 import type { ActionResult } from "@/lib/validation/auth";
-import { applyBulkRates, clearRates, createRatePlan, updateRatePlan } from "@/services/pricing/rates.service";
+import { applyBulkRates, clearRates, createRatePlan, updateRatePlan } from "@/features/rates/services/rates.service";
 
 // Prices and inventory reach guests only through the uncached availability API, so rate changes refresh
 // the admin view only. Plan names, meal plans and policies are on the cached public room pages: tag 'rooms'.

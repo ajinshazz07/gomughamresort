@@ -3,10 +3,10 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { toActionError } from "@/shared/lib/action-error";
-import type { RoomInput, RoomStatus, RoomTypeInput } from "@/lib/rooms/schemas";
+import type { RoomInput, RoomStatus, RoomTypeInput } from "@/features/rooms/schemas/schemas";
 import type { ActionResult } from "@/lib/validation/auth";
-import { createRoom, setRoomStatus, updateRoom } from "@/services/rooms/rooms.service";
-import { createRoomType, updateRoomType } from "@/services/rooms/room-types.service";
+import { createRoom, setRoomStatus, updateRoom } from "@/features/rooms/services/rooms.service";
+import { createRoomType, updateRoomType } from "@/features/rooms/services/room-types.service";
 
 const SLUG_TAKEN = "Another room type already uses that address.";
 const NUMBER_TAKEN = "Room number already exists.";

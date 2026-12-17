@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { availabilityQuerySchema } from "@/lib/rooms/schemas";
+import { availabilityQuerySchema } from "@/features/rooms/schemas/schemas";
 
 // Both schemas are idempotent: the client sends parsed output and the server parses it again (Phase 3 ruling).
 

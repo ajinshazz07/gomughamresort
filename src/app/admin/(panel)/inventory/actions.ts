@@ -2,9 +2,9 @@
 
 import { refresh } from "next/cache";
 import { toActionError } from "@/shared/lib/action-error";
-import type { BulkInventoryInput } from "@/lib/rooms/schemas";
+import type { BulkInventoryInput } from "@/features/rooms/schemas/schemas";
 import type { ActionResult } from "@/lib/validation/auth";
-import { applyBulkInventory } from "@/services/inventory/inventory.service";
+import { applyBulkInventory } from "@/features/inventory/services/inventory.service";
 
 export async function applyBulkInventoryAction(values: BulkInventoryInput): Promise<ActionResult> {
   try {

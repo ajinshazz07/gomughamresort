@@ -10,7 +10,7 @@ import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
 import { listMedia } from "@/services/cms/media.service";
 import { getPageForEditor } from "@/services/cms/pages.service";
-import { listRoomTypes } from "@/services/rooms/room-types.service";
+import { listRoomTypes } from "@/features/rooms/services/room-types.service";
 
 export const metadata: Metadata = { title: "Edit page" };
 

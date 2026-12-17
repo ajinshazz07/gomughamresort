@@ -1,5 +1,5 @@
 import { partyLine, plural, resortDateTimeLabel, stayDateLabel as dayLabel } from "@/shared/lib/format";
-import { MEAL_PLAN_LABELS } from "@/lib/rooms/meal-plans";
+import { MEAL_PLAN_LABELS } from "@/features/rooms/lib/meal-plans";
 import { formatInr } from "@/shared/lib/money";
 import type { BookingView } from "@/features/bookings/services/bookings.service";
 

@@ -8,9 +8,9 @@ import { Label } from "@/shared/ui/label";
 import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
-import { dayCount, WeekdayPicker } from "@/components/admin/rates/weekday-picker";
+import { dayCount, WeekdayPicker } from "@/features/rates/components/admin/weekday-picker";
 import { expandDates } from "@/shared/lib/date-range";
-import { bulkInventorySchema } from "@/lib/rooms/schemas";
+import { bulkInventorySchema } from "@/features/rooms/schemas/schemas";
 import { applyBulkInventoryAction } from "@/app/admin/(panel)/inventory/actions";
 
 const selectClass = "h-8 rounded-lg border border-input bg-transparent px-2 text-sm";

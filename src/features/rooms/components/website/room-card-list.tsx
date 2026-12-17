@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CmsImage } from "@/components/website/cms-image";
-import type { PublicRoomType } from "@/services/rooms/public-rooms.service";
+import type { PublicRoomType } from "@/features/rooms/services/public-rooms.service";
 
 export function guestsLine(t: Pick<PublicRoomType, "maxOccupancy">): string {
   return t.maxOccupancy === 1 ? "Up to 1 guest" : `Up to ${t.maxOccupancy} guests`;

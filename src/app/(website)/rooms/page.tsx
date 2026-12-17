@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { RoomCardList } from "@/components/website/room-card-list";
-import { getPublicRoomTypes } from "@/services/rooms/public-rooms.service";
+import { RoomCardList } from "@/features/rooms/components/website/room-card-list";
+import { getPublicRoomTypes } from "@/features/rooms/services/public-rooms.service";
 
 export const metadata: Metadata = {
   title: "Rooms",

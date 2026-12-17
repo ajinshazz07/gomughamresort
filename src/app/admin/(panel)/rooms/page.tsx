@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { buttonVariants } from "@/shared/ui/button";
-import { RoomTypeCards } from "@/components/admin/rooms/room-type-cards";
-import { RoomsTable } from "@/components/admin/rooms/rooms-table";
+import { RoomTypeCards } from "@/features/rooms/components/admin/room-type-cards";
+import { RoomsTable } from "@/features/rooms/components/admin/rooms-table";
 import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { requirePagePermission } from "@/services/auth/session";
-import { listRooms } from "@/services/rooms/rooms.service";
-import { listRoomTypes } from "@/services/rooms/room-types.service";
+import { listRooms } from "@/features/rooms/services/rooms.service";
+import { listRoomTypes } from "@/features/rooms/services/room-types.service";
 
 export const metadata: Metadata = { title: "Rooms" };
 

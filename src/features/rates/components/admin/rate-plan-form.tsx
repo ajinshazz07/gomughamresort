@@ -7,8 +7,8 @@ import { Textarea } from "@/shared/ui/textarea";
 import { FormField } from "@/shared/ui/form-field";
 import { FormMessage } from "@/shared/ui/form-message";
 import { useActionForm } from "@/shared/hooks/use-action-form";
-import { MEAL_PLAN_LABELS, MEAL_PLANS } from "@/lib/rooms/meal-plans";
-import { ratePlanSchema, type RatePlanInput } from "@/lib/rooms/schemas";
+import { MEAL_PLAN_LABELS, MEAL_PLANS } from "@/features/rooms/lib/meal-plans";
+import { ratePlanSchema, type RatePlanInput } from "@/features/rooms/schemas/schemas";
 import type { ActionResult } from "@/lib/validation/auth";
 
 const selectClass = "h-8 rounded-lg border border-input bg-transparent px-2 text-sm";

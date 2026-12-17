@@ -8,9 +8,9 @@ import { OfferList } from "@/features/bookings/components/website/offer-list";
 import { SearchForm, type SearchValues } from "@/features/bookings/components/website/search-form";
 import { UserFacingError } from "@/shared/lib/action-error";
 import { addDays, todayInResort } from "@/shared/lib/date-range";
-import { availabilityQuerySchema } from "@/lib/rooms/schemas";
-import { searchAvailability, type AvailabilityOffer } from "@/services/pricing/availability.service";
-import { TOO_MANY_SEARCHES, searchAllowed } from "@/services/pricing/search-limit";
+import { availabilityQuerySchema } from "@/features/rooms/schemas/schemas";
+import { searchAvailability, type AvailabilityOffer } from "@/features/availability/services/availability.service";
+import { TOO_MANY_SEARCHES, searchAllowed } from "@/features/availability/services/search-limit";
 
 export const metadata: Metadata = {
   title: "Book your stay",

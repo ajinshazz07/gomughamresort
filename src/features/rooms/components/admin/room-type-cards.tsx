@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { buttonVariants } from "@/shared/ui/button";
-import type { AdminRoomType } from "@/services/rooms/room-types.service";
+import type { AdminRoomType } from "@/features/rooms/services/room-types.service";
 
 export function RoomTypeCards({ roomTypes, canManage }: { roomTypes: AdminRoomType[]; canManage: boolean }) {
   if (!roomTypes.length) return <p className="text-sm text-muted-foreground">No room types yet.</p>;
