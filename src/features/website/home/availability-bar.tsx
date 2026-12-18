@@ -53,7 +53,7 @@ export function AvailabilityBar({ id, roomType, label = "Check availability", on
       <div className="border-b border-kr-charcoal/10 md:border-r lg:border-b-0"><Stepper label="Adults" hint="18+ yrs" name="adults" value={adults} min={1} max={6} onChange={setAdults} /></div>
       <div className="border-b border-kr-charcoal/10 lg:border-r lg:border-b-0"><Stepper label="Children" hint="0–17 yrs" name="children" value={children} min={0} max={6} onChange={setChildren} /></div>
       {roomType ? <input type="hidden" name="roomType" value={roomType} /> : null}
-      <button type="submit" className={`eyebrow px-10 py-6 text-kr-ivory transition-colors md:col-span-2 lg:col-span-1 lg:min-w-[15rem] ${onDark ? "bg-kr-charcoal hover:bg-kr-ink" : "bg-kr-forest hover:bg-kr-charcoal"}`}>{label}</button>
+      <button type="submit" className={`eyebrow px-10 py-6 text-kr-ivory transition-colors md:col-span-2 lg:col-span-1 lg:min-w-[15rem] ${onDark ? "bg-kr-charcoal hover:bg-kr-ink" : "bg-kr-navy hover:bg-kr-navy-deep"}`}>{label}</button>
     </form>
   );
 }

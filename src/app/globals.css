@@ -150,6 +150,8 @@
   --color-kr-sand: #ded6c8;
   --color-kr-forest: oklch(29.3% 0.043 165.5);
   --color-kr-ink: oklch(21.2% 0.011 150);
+  --color-kr-navy: #0b1f3a;
+  --color-kr-navy-deep: #06142a;
 }
 
 /* The cinematic hero and its transparent header (the Gomugham wordmark look). */
