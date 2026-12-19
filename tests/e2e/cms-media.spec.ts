@@ -38,8 +38,8 @@ test("an image used on a published page cannot be deleted", async ({ page }) => 
   await publishTestPage({ slug: uniqueSlug("e2e-gallery"), title, sections: [{ type: "gallery", content: { imageIds: [media.id] } }] });
 
   await page.goto("/admin/cms/media");
-  page.once("dialog", (d) => d.accept());
   await itemFor(page, alt).getByRole("button", { name: "Delete" }).click();
+  await itemFor(page, alt).getByRole("button", { name: "Yes, delete" }).click();
   await expect(itemFor(page, alt).getByRole("alert")).toContainText(title);
   expect(await getMediaRow(media.id)).not.toBeNull();
 });
@@ -72,8 +72,8 @@ test("an unused image can be deleted and its file is removed", async ({ page }) 
   const alt = `Unused ${Date.now()}`;
   const media = await createTestMedia(alt);
   await page.goto("/admin/cms/media");
-  page.once("dialog", (d) => d.accept());
   await itemFor(page, alt).getByRole("button", { name: "Delete" }).click();
+  await itemFor(page, alt).getByRole("button", { name: "Yes, delete" }).click();
   await expect(itemFor(page, alt)).toHaveCount(0);
   expect(await getMediaRow(media.id)).toBeNull();
   expect((await page.request.get(publicMediaUrl(media.storage_path))).ok()).toBe(false);
@@ -107,4 +107,16 @@ test("a replacement file over 5 MB is refused with a clear message", async ({ pa
   await page.getByLabel("Image file").setInputFiles(big);
   await page.getByRole("button", { name: "Upload" }).click();
   await expect(page.locator("form").filter({ has: page.getByLabel("Image file") }).getByRole("alert")).toHaveText("Images must be 5 MB or smaller.");
+});
+
+test("Delete asks first, and Keep it leaves the photo in the library", async ({ page }) => {
+  const alt = `Keep me ${Date.now()}`;
+  const media = await createTestMedia(alt);
+  await page.goto("/admin/cms/media");
+  const card = itemFor(page, alt);
+  await card.getByRole("button", { name: "Delete" }).click();
+  await expect(card.getByText("Delete this photo for good?")).toBeVisible();
+  await card.getByRole("button", { name: "Keep it" }).click();
+  await expect(card.getByRole("button", { name: "Delete" })).toBeVisible();
+  expect(await getMediaRow(media.id)).not.toBeNull();
 });

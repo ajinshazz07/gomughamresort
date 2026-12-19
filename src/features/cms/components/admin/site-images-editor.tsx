@@ -10,7 +10,7 @@ import { MediaPicker, type MediaOption } from "./media-picker";
 
 type Note = { error: string | null; message: string | null };
 
-function SlotCard({ slot, media, chosenId, onChosen }: { slot: ImageSlot; media: MediaOption[]; chosenId: string | null; onChosen: (id: string | null) => void }) {
+function SlotCard({ slot, media, chosenId, onChosen, onDeleted }: { slot: ImageSlot; media: MediaOption[]; chosenId: string | null; onChosen: (id: string | null) => void; onDeleted: (id: string) => void }) {
   const [pending, startTransition] = useTransition();
   const [note, setNote] = useState<Note>({ error: null, message: null });
   const chosen = chosenId ? media.find((m) => m.id === chosenId) : undefined;
@@ -40,7 +40,7 @@ function SlotCard({ slot, media, chosenId, onChosen }: { slot: ImageSlot; media:
         <h3 className="text-sm font-medium">{slot.label}</h3>
         <p className="text-xs text-muted-foreground">{slot.hint}</p>
       </div>
-      <MediaPicker label={`Replace ${slot.label}`} media={media} value={chosenId ? [chosenId] : []} onChange={(ids) => ids[0] && save(ids[0])} bare />
+      <MediaPicker label={`Replace ${slot.label}`} media={media} value={chosenId ? [chosenId] : []} onChange={(ids) => ids[0] && save(ids[0])} bare canDelete onDeleted={onDeleted} />
       {custom ? (
         <div>
           <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => save(null)}>
@@ -55,8 +55,9 @@ function SlotCard({ slot, media, chosenId, onChosen }: { slot: ImageSlot; media:
 }
 
 /** Replace the photos on the home page. Each change is saved and goes live at once. */
-export function SiteImagesEditor({ media, chosen: initial }: { media: MediaOption[]; chosen: Record<string, string> }) {
+export function SiteImagesEditor({ media: initialMedia, chosen: initial }: { media: MediaOption[]; chosen: Record<string, string> }) {
   const [chosen, setChosen] = useState(initial);
+  const [media, setMedia] = useState(initialMedia);
   return (
     <div className="grid gap-10">
       {IMAGE_GROUPS.map((group) => (
@@ -68,6 +69,7 @@ export function SiteImagesEditor({ media, chosen: initial }: { media: MediaOptio
                 key={slot.key}
                 slot={slot}
                 media={media}
+                onDeleted={(id) => setMedia((m) => m.filter((x) => x.id !== id))}
                 chosenId={chosen[slot.key] ?? null}
                 onChosen={(id) => setChosen((c) => { const next = { ...c }; if (id) next[slot.key] = id; else delete next[slot.key]; return next; })}
               />

@@ -5,6 +5,7 @@ import { toActionError } from "@/shared/lib/action-error";
 import type { ActionResult } from "@/features/auth/schemas/auth";
 import type { MediaOption } from "@/features/cms/components/admin/media-picker";
 import { deleteMedia, replaceMedia, updateAltText, uploadMedia } from "@/features/cms/services/media.service";
+import { IMAGE_SLOTS, slotSetting } from "@/features/website/lib/site-images";
 
 function dimension(form: FormData, key: string): number | null {
   const n = Number(form.get(key));
@@ -66,8 +67,14 @@ export async function deleteMediaAction(id: string): Promise<ActionResult> {
   try {
     const result = await deleteMedia(id);
     if (!result.ok) {
-      const names = result.usedBy.map((u) => `${u.kind === "facility" ? "facility" : u.kind === "setting" ? "setting" : "page"} “${u.label}”`);
-      return { ok: false, error: `This image is in use on ${[...new Set(names)].join(", ")}. Remove it there first.` };
+      const names = result.usedBy.map((u) => {
+        if (u.kind === "setting") {
+          const slot = IMAGE_SLOTS.find((s) => slotSetting(s.key) === u.label);
+          return slot ? `Site images, “${slot.label}”` : `the setting “${u.label}”`;
+        }
+        return `${u.kind === "facility" ? "the facility" : "the page"} “${u.label}”`;
+      });
+      return { ok: false, error: `This photo is still in use on ${[...new Set(names)].join("; ")}. Choose a different photo there (or “Use the original photo” on Site images), then delete it.` };
     }
     updateTag("cms");
     return { ok: true };

@@ -8,6 +8,7 @@ import { Label } from "@/shared/ui/label";
 import { FormMessage } from "@/shared/ui/form-message";
 import type { MediaItem } from "@/shared/lib/media-url";
 import { uploadAndChooseMediaAction } from "@/app/admin/(panel)/cms/media/actions";
+import { DeletePhoto } from "./delete-photo";
 import { imageFormData } from "./image-dimensions";
 import { MAX_IMAGE_BYTES, TOO_BIG_MESSAGE } from "./upload-limits";
 
@@ -21,6 +22,10 @@ type Props = {
   multiple?: boolean;
   /** Only the Choose button and library: the caller shows the current photo itself. */
   bare?: boolean;
+  /** Show a Delete button under each library photo. */
+  canDelete?: boolean;
+  /** Called after a photo is deleted, so the page can drop it from its own list. */
+  onDeleted?: (id: string) => void;
 };
 
 function Thumb({ item }: { item: MediaOption }) {
@@ -94,13 +99,14 @@ function UploadFromDevice({ onUploaded }: { onUploaded: (item: MediaOption) => v
 }
 
 /** Pick one or several images from the media library, or upload a new one. Values are media ids. */
-export function MediaPicker({ label, media, value, onChange, multiple = false, bare = false }: Props) {
+export function MediaPicker({ label, media, value, onChange, multiple = false, bare = false, canDelete = false, onDeleted }: Props) {
   const [open, setOpen] = useState(false);
   const [uploaded, setUploaded] = useState<MediaOption[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [gone, setGone] = useState<string[]>([]);
   const panelId = useId();
   // Images uploaded here show at once, before the page's library list refreshes.
-  const library = [...uploaded.filter((u) => !media.some((m) => m.id === u.id)), ...media];
+  const library = [...uploaded.filter((u) => !media.some((m) => m.id === u.id)), ...media].filter((m) => !gone.includes(m.id));
   const byId = new Map(library.map((m) => [m.id, m]));
   const selected = value.map((id) => byId.get(id)).filter((m): m is MediaOption => Boolean(m));
   const missing = value.length - selected.length;
@@ -152,12 +158,17 @@ export function MediaPicker({ label, media, value, onChange, multiple = false, b
       </div>
       {open ? (
         <div id={panelId} className="grid gap-3 rounded-lg border p-3">
+          <ol className="list-decimal pl-5 text-xs text-muted-foreground">
+            <li>Click a photo in the library to use it.</li>
+            <li>Can’t find the one you want? Upload it from this device at the bottom.</li>
+            {canDelete ? <li>To remove a photo from the library for good, press Delete under it.</li> : null}
+          </ol>
           {library.length ? (
             <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label="Media library choices">
               {library.map((item) => {
                 const isSelected = value.includes(item.id);
                 return (
-                  <li key={item.id}>
+                  <li key={item.id} className="grid gap-1">
                     <button
                       type="button"
                       aria-pressed={isSelected}
@@ -167,6 +178,7 @@ export function MediaPicker({ label, media, value, onChange, multiple = false, b
                     >
                       <Image src={item.url} alt="" fill sizes="120px" className="object-cover" />
                     </button>
+                    {canDelete && !isSelected ? <DeletePhoto id={item.id} size="xs" onDeleted={(id) => { setGone((g) => [...g, id]); onDeleted?.(id); }} /> : null}
                   </li>
                 );
               })}

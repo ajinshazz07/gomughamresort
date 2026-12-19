@@ -41,6 +41,14 @@ export function MediaUpload() {
 
   return (
     <form ref={formRef} onSubmit={onSubmit} className="grid gap-4 rounded-xl border p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <div className="sm:col-span-3">
+        <h2 className="text-base font-semibold">Upload a photo</h2>
+        <ol className="mt-1 list-decimal pl-5 text-xs text-muted-foreground">
+          <li>Choose a photo from this computer or phone.</li>
+          <li>Describe it in a few words (optional, but it helps visitors and search engines).</li>
+          <li>Press Upload. It then appears in the library below, ready to use on Site images, Rooms and pages.</li>
+        </ol>
+      </div>
       <div className="grid gap-2">
         <Label htmlFor="media-file">Image file</Label>
         <Input id="media-file" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" required />
@@ -52,7 +60,7 @@ export function MediaUpload() {
       <Button type="submit" disabled={pending}>
         {pending ? "Uploading…" : "Upload"}
       </Button>
-      <p className="text-xs text-muted-foreground sm:col-span-3">JPEG, PNG, WebP or AVIF, up to 5 MB.</p>
+      <p className="text-xs text-muted-foreground sm:col-span-3">JPEG, PNG, WebP or AVIF, up to 5 MB. Photos from an iPhone in HEIC format are not accepted: pick “Most Compatible” in the camera settings, or export as JPEG first.</p>
       <div className="sm:col-span-3">
         <FormMessage error={error} message={message} />
       </div>
