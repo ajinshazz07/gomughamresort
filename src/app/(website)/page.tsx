@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getPublicSettings } from "@/features/cms/services/public-cms.service";
 import { GallerySection } from "@/features/website/home/gallery-section";
 import { HeroSlideshow } from "@/features/website/home/hero-slideshow";
+import { MobileAvailabilityDock } from "@/features/website/home/mobile-availability-dock";
 import { AboutSection, ContactSection, DiningSection, PolicySection, PrinciplesSection, WellnessSection } from "@/features/website/home/home-sections";
 import { ExperiencesSection } from "@/features/website/home/experiences-section";
 import { SuitesSection } from "@/features/website/home/suites-section";
@@ -17,6 +18,7 @@ export default async function HomePage() {
   return (
     <>
       <HeroSlideshow />
+      <MobileAvailabilityDock />
       <AboutSection />
       <SuitesSection />
       <ExperiencesSection />
