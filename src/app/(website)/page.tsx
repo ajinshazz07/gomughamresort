@@ -24,7 +24,7 @@ export default async function HomePage() {
       <GallerySection />
       <PrinciplesSection />
       <PolicySection />
-      <ContactSection phone={s.phone} email={s.email} address={s.address} />
+      <ContactSection resortName={s.resort_name || "Gomugham"} phone={s.phone} whatsapp={s.whatsapp} email={s.email} address={s.address} checkIn={s.check_in_time} checkOut={s.check_out_time} mapsUrl={s.google_maps_url} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { EnquiryForm } from "@/features/contact/components/enquiry-form";
 import Link from "next/link";
 import { ABOUT, DINING, EXPERIENCES, POLICY, PRINCIPLES, WELLNESS } from "./content";
 import { AvailabilityBar } from "./availability-bar";
@@ -141,22 +142,43 @@ export function PolicySection() {
   );
 }
 
-export function ContactSection({ phone, email, address }: { phone: string; email: string; address: string }) {
+export type ContactDetails = {
+  resortName: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  checkIn: string;
+  checkOut: string;
+  mapsUrl: string;
+};
+
+export function ContactSection({ resortName, phone, whatsapp, email, address, checkIn, checkOut, mapsUrl }: ContactDetails) {
+  const waDigits = whatsapp.replace(/\D/g, "");
+  const link = "underline-offset-4 hover:underline";
   return (
     <>
       <section id="contact" aria-labelledby="contact-heading" className="bg-kr-sand/40 py-24 text-kr-charcoal">
-        <div className={`${wrap} grid gap-12 lg:grid-cols-2`}>
+        <div className={`${wrap} grid gap-12 lg:grid-cols-[5fr_7fr]`}>
           <div>
             <p className={eyebrow}>Destination & arrivals</p>
             <h2 id="contact-heading" className="ed-h2 mt-4">Kovalam, Kerala</h2>
             <p className="mt-6 max-w-xl font-kr-label text-[15px] leading-relaxed font-light text-kr-charcoal/80">
               Gomugham sits on the Kovalam coast, about 16 km from Thiruvananthapuram airport and a short walk from the lighthouse beach.
             </p>
+            <div className="mt-8 space-y-3 font-kr-label text-sm text-kr-charcoal/80">
+              {address ? <p className="whitespace-pre-line">{address}</p> : null}
+              {phone ? <p>Phone: <a className={link} href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></p> : null}
+              {waDigits ? <p>WhatsApp: <a className={link} href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer">{whatsapp}</a></p> : null}
+              {email ? <p>Email: <a className={link} href={`mailto:${email}`}>{email}</a></p> : null}
+              {checkIn || checkOut ? <p>{checkIn ? `Check-in from ${checkIn}` : null}{checkIn && checkOut ? " · " : null}{checkOut ? `Check-out by ${checkOut}` : null}</p> : null}
+              {mapsUrl ? <p><a className={`${link} font-medium`} href={mapsUrl} target="_blank" rel="noopener noreferrer">Open directions</a></p> : null}
+            </div>
           </div>
-          <div className="space-y-3 font-kr-label text-sm text-kr-charcoal/80">
-            {address ? <p className="whitespace-pre-line">{address}</p> : null}
-            {phone ? <p><a className="underline-offset-4 hover:underline" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></p> : null}
-            {email ? <p><a className="underline-offset-4 hover:underline" href={`mailto:${email}`}>{email}</a></p> : null}
+          <div>
+            <p className={eyebrow}>Write to us</p>
+            <h3 className="ed-h3 mt-4 mb-6">Send an enquiry</h3>
+            <EnquiryForm resortName={resortName} whatsapp={whatsapp} />
           </div>
         </div>
       </section>

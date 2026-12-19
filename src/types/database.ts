@@ -295,6 +295,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"enquiries": {
+                  Row: {
+                    "check_in": string | null,"check_out": string | null,"created_at": string,"email": string | null,"guests": number | null,"handled_at": string | null,"handled_by": string | null,"id": string,"message": string,"name": string,"phone": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "check_in"?: string | null,"check_out"?: string | null,"created_at"?: string,"email"?: string | null,"guests"?: number | null,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"message": string,"name": string,"phone": string,"status"?: string
+                  }
+                  Update: {
+                    "check_in"?: string | null,"check_out"?: string | null,"created_at"?: string,"email"?: string | null,"guests"?: number | null,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"message"?: string,"name"?: string,"phone"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "enquiries_handled_by_fkey"
+      columns: ["handled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"facilities": {
                   Row: {
                     "created_at": string,"description": string,"icon": string,"id": string,"image_id": string | null,"is_published": boolean,"name": string,"sort_order": number,"updated_at": string

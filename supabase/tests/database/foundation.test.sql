@@ -35,11 +35,11 @@ select ok((select relrowsecurity from pg_class where oid = 'public.resorts'::reg
 select ok((select relrowsecurity from pg_class where oid = 'public.admin_audit_logs'::regclass), 'RLS on admin_audit_logs');
 
 -- ---------------------------------------------------------------- matrix seeded (§3)
-select is((select count(*) from public.permissions)::int, 28, '28 permission codes');
-select is((select count(*) from public.role_permissions where role = 'admin')::int, 28, 'admin has every permission');
+select is((select count(*) from public.permissions)::int, 30, '30 permission codes');
+select is((select count(*) from public.role_permissions where role = 'admin')::int, 30, 'admin has every permission');
 select is((select count(*) from public.role_permissions where role = 'customer')::int, 0, 'customer has no catalogue permissions');
-select is((select count(*) from public.role_permissions where role = 'manager')::int, 25, 'manager has 25');
-select is((select count(*) from public.role_permissions where role = 'front_desk')::int, 11, 'front_desk has 11');
+select is((select count(*) from public.role_permissions where role = 'manager')::int, 27, 'manager has 27');
+select is((select count(*) from public.role_permissions where role = 'front_desk')::int, 13, 'front_desk has 13');
 select is((select count(*) from public.role_permissions where role = 'editor')::int, 6, 'editor has 6');
 select ok(exists(select 1 from public.role_permissions where role = 'front_desk' and permission = 'bookings.update'), 'front_desk can update bookings');
 select ok(not exists(select 1 from public.role_permissions where role = 'front_desk' and permission = 'bookings.cancel'), 'front_desk cannot cancel bookings');
