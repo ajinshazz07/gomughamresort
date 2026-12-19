@@ -63,8 +63,8 @@ function MediaCard({ item, canManage }: { item: MediaListItem; canManage: boolea
             </Button>
           </form>
           <p className="text-xs text-muted-foreground">“Replace file” swaps the picture everywhere it is used. “Delete” removes it from the library.</p>
-          <div className="flex items-start gap-2">
-            <label htmlFor={`replace-${item.id}`} className={buttonVariants({ variant: "outline", size: "sm", className: "flex-1 cursor-pointer" })}>
+          <div className="grid gap-2">
+            <label htmlFor={`replace-${item.id}`} className={buttonVariants({ variant: "outline", size: "sm", className: "w-full cursor-pointer" })}>
               Replace file
             </label>
             <input
@@ -85,7 +85,7 @@ function MediaCard({ item, canManage }: { item: MediaListItem; canManage: boolea
                 }
               }}
             />
-            <div className="flex-1"><DeletePhoto id={item.id} onDeleted={() => setStatus("Deleted.")} /></div>
+            <DeletePhoto id={item.id} onDeleted={() => setStatus("Deleted.")} />
           </div>
         </>
       ) : null}
