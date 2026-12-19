@@ -5,8 +5,9 @@ import { useState, useTransition } from "react";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { deleteMediaAction, replaceMediaAction, updateAltTextAction } from "@/app/admin/(panel)/cms/media/actions";
+import { replaceMediaAction, updateAltTextAction } from "@/app/admin/(panel)/cms/media/actions";
 import type { MediaListItem } from "@/features/cms/services/media.service";
+import { DeletePhoto } from "./delete-photo";
 import { imageFormData } from "./image-dimensions";
 import { MAX_IMAGE_BYTES, TOO_BIG_MESSAGE } from "./upload-limits";
 
@@ -55,12 +56,14 @@ function MediaCard({ item, canManage }: { item: MediaListItem; canManage: boolea
             }}
           >
             <Label htmlFor={`alt-${item.id}`}>Alt text</Label>
+            <p className="text-xs text-muted-foreground">A short description of the photo. Visitors who cannot see it, and search engines, rely on it.</p>
             <Input id={`alt-${item.id}`} value={alt} maxLength={250} onChange={(e) => setAlt(e.target.value)} />
             <Button type="submit" variant="outline" size="sm" disabled={pending || alt === item.alt}>
               Save alt text
             </Button>
           </form>
-          <div className="flex gap-2">
+          <p className="text-xs text-muted-foreground">“Replace file” swaps the picture everywhere it is used. “Delete” removes it from the library.</p>
+          <div className="flex items-start gap-2">
             <label htmlFor={`replace-${item.id}`} className={buttonVariants({ variant: "outline", size: "sm", className: "flex-1 cursor-pointer" })}>
               Replace file
             </label>
@@ -82,18 +85,7 @@ function MediaCard({ item, canManage }: { item: MediaListItem; canManage: boolea
                 }
               }}
             />
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              className="flex-1"
-              disabled={pending}
-              onClick={() => {
-                if (confirm("Delete this image? This cannot be undone.")) run(() => deleteMediaAction(item.id));
-              }}
-            >
-              Delete
-            </Button>
+            <div className="flex-1"><DeletePhoto id={item.id} onDeleted={() => setStatus("Deleted.")} /></div>
           </div>
         </>
       ) : null}
@@ -112,7 +104,7 @@ function MediaCard({ item, canManage }: { item: MediaListItem; canManage: boolea
 }
 
 export function MediaGrid({ items, canManage }: { items: MediaListItem[]; canManage: boolean }) {
-  if (!items.length) return <p className="text-sm text-muted-foreground">No images yet. Upload the first one above.</p>;
+  if (!items.length) return <p className="text-sm text-muted-foreground">No photos in the library yet. Use “Upload a photo” above to add the first one.</p>;
   return (
     <ul aria-label="Media library" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {items.map((item) => (

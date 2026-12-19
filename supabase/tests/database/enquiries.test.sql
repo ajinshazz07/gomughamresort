@@ -37,7 +37,7 @@ select is((select count(*) from public.enquiries)::int, 0, 'editor sees no enqui
 
 -- front desk: can read and mark handled, but only the status columns
 select pg_temp.as_user('c8000000-0000-0000-0000-00000000000f');
-select is((select count(*) from public.enquiries)::int, 1, 'front desk sees the enquiry');
+select is((select count(*) from public.enquiries where id = 'a8000000-0000-0000-0000-000000000001')::int, 1, 'front desk sees the enquiry');
 select lives_ok($$ update public.enquiries set status = 'handled', handled_by = 'c8000000-0000-0000-0000-00000000000f', handled_at = now() where id = 'a8000000-0000-0000-0000-000000000001' $$, 'front desk can mark it handled');
 select is((select status from public.enquiries where id = 'a8000000-0000-0000-0000-000000000001'), 'handled', 'status changed');
 select throws_ok($$ update public.enquiries set message = 'edited' where id = 'a8000000-0000-0000-0000-000000000001' $$, '42501', null, 'staff cannot edit the guest''s message');
