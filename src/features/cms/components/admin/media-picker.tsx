@@ -19,6 +19,8 @@ type Props = {
   value: string[];
   onChange: (ids: string[]) => void;
   multiple?: boolean;
+  /** Only the Choose button and library: the caller shows the current photo itself. */
+  bare?: boolean;
 };
 
 function Thumb({ item }: { item: MediaOption }) {
@@ -92,7 +94,7 @@ function UploadFromDevice({ onUploaded }: { onUploaded: (item: MediaOption) => v
 }
 
 /** Pick one or several images from the media library, or upload a new one. Values are media ids. */
-export function MediaPicker({ label, media, value, onChange, multiple = false }: Props) {
+export function MediaPicker({ label, media, value, onChange, multiple = false, bare = false }: Props) {
   const [open, setOpen] = useState(false);
   const [uploaded, setUploaded] = useState<MediaOption[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
@@ -126,8 +128,8 @@ export function MediaPicker({ label, media, value, onChange, multiple = false }:
 
   return (
     <fieldset className="grid gap-2">
-      <legend className="text-sm font-medium">{label}</legend>
-      {selected.length ? (
+      <legend className={bare ? "sr-only" : "text-sm font-medium"}>{label}</legend>
+      {bare ? null : selected.length ? (
         <ul className="flex flex-wrap gap-3" aria-label={`${label}: chosen`}>
           {selected.map((item) => (
             <li key={item.id} className="grid justify-items-start gap-1">
@@ -142,7 +144,7 @@ export function MediaPicker({ label, media, value, onChange, multiple = false }:
         <p className="text-sm text-muted-foreground">No image chosen.</p>
       )}
       {notice ? <FormMessage error={null} message={notice} /> : null}
-      {missing > 0 ? <p className="text-sm text-destructive">{missing} chosen image(s) were deleted from the library.</p> : null}
+      {!bare && missing > 0 ? <p className="text-sm text-destructive">{missing} chosen image(s) were deleted from the library.</p> : null}
       <div>
         <Button type="button" variant="outline" size="sm" aria-expanded={open} aria-controls={panelId} onClick={() => { setNotice(null); setOpen((o) => !o); }}>
           {open ? "Close library" : multiple ? "Choose images" : "Choose image"}

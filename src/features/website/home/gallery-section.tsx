@@ -3,7 +3,8 @@
 import { X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { GALLERY } from "./content";
+import { GALLERY as GALLERY_DEFAULTS } from "./content";
+import { pickImage, type SiteImages } from "../lib/site-images";
 
 /** Column spans and shapes for the photo grid: wide + narrow, narrow + wide, then two halves. */
 const SPANS = [
@@ -16,15 +17,16 @@ const SPANS = [
 ];
 
 /** A photo grid. Choosing a photo opens it full-screen; Escape or the close button returns focus to the photo. */
-export function GallerySection() {
+export function GallerySection({ images }: { images?: SiteImages }) {
+  const GALLERY = GALLERY_DEFAULTS.map((g, i) => ({ ...g, ...pickImage(images, `gallery.${i + 1}`, g) }));
   const [open, setOpen] = useState<number | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(null);
-      if (e.key === "ArrowRight") setOpen((i) => (i === null ? i : (i + 1) % GALLERY.length));
-      if (e.key === "ArrowLeft") setOpen((i) => (i === null ? i : (i - 1 + GALLERY.length) % GALLERY.length));
+      if (e.key === "ArrowRight") setOpen((i) => (i === null ? i : (i + 1) % GALLERY_DEFAULTS.length));
+      if (e.key === "ArrowLeft") setOpen((i) => (i === null ? i : (i - 1 + GALLERY_DEFAULTS.length) % GALLERY_DEFAULTS.length));
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -42,7 +44,7 @@ export function GallerySection() {
         </div>
         <ul className="grid grid-cols-1 gap-5 md:grid-cols-12 lg:gap-6">
           {GALLERY.map((g, i) => (
-            <li key={g.src} className={`group relative overflow-hidden bg-kr-sand/30 ${SPANS[i % SPANS.length]}`}>
+            <li key={i} className={`group relative overflow-hidden bg-kr-sand/30 ${SPANS[i % SPANS.length]}`}>
               <button type="button" aria-label={`Open full-screen view: ${g.title}`} onClick={(e) => { opener.current = e.currentTarget; setOpen(i); }} className="relative block h-full w-full cursor-pointer text-left">
                 <Image src={g.src} alt={g.alt} fill sizes="(min-width: 768px) 700px, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
                 <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-kr-charcoal/70 via-kr-charcoal/10 to-transparent opacity-80 transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100" />

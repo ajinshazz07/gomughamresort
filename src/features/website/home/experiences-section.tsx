@@ -3,12 +3,13 @@
 import Image from "next/image";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { EXPERIENCES } from "./content";
+import { pickImage, type SiteImages } from "../lib/site-images";
 
 /** Experiences as a tab list beside one large photo: choosing an experience opens its note and swaps the photo. */
-export function ExperiencesSection() {
+export function ExperiencesSection({ images }: { images?: SiteImages }) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const items = EXPERIENCES.items;
+  const items = EXPERIENCES.items.map((item, i) => ({ ...item, ...pickImage(images, `experience.${i + 1}`, item) }));
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;

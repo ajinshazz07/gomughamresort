@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getPublicSettings } from "@/features/cms/services/public-cms.service";
+import { getSiteImages } from "@/features/cms/services/site-images.service";
 import { GallerySection } from "@/features/website/home/gallery-section";
 import { HeroSlideshow } from "@/features/website/home/hero-slideshow";
 import { MobileAvailabilityDock } from "@/features/website/home/mobile-availability-dock";
@@ -14,17 +15,17 @@ export const metadata: Metadata = {
 
 /** The one-page home design: hero, about, rooms, experiences, dining, wellness, gallery, policy and contact. The text is fixed in code; rooms are live from the booking system. */
 export default async function HomePage() {
-  const s = await getPublicSettings();
+  const [s, images] = await Promise.all([getPublicSettings(), getSiteImages()]);
   return (
     <>
-      <HeroSlideshow />
+      <HeroSlideshow images={images} />
       <MobileAvailabilityDock />
       <AboutSection />
       <SuitesSection />
-      <ExperiencesSection />
-      <DiningSection />
-      <WellnessSection />
-      <GallerySection />
+      <ExperiencesSection images={images} />
+      <DiningSection images={images} />
+      <WellnessSection images={images} />
+      <GallerySection images={images} />
       <PrinciplesSection />
       <PolicySection />
       <ContactSection resortName={s.resort_name || "Gomugham"} phone={s.phone} whatsapp={s.whatsapp} email={s.email} address={s.address} checkIn={s.check_in_time} checkOut={s.check_out_time} mapsUrl={s.google_maps_url} />

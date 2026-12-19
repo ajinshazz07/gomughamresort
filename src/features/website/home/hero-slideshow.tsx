@@ -4,12 +4,14 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { HERO_SLIDES } from "./content";
+import { pickImage, type SiteImages } from "../lib/site-images";
 import { AvailabilityBar } from "./availability-bar";
 
 const SLIDE_MS = 7000;
 
 /** The full-screen hero: three photos that cross-fade with a slow zoom, and the availability bar at the bottom. */
-export function HeroSlideshow() {
+export function HeroSlideshow({ images }: { images?: SiteImages }) {
+  const slides = HERO_SLIDES.map((s, i) => ({ ...s, ...pickImage(images, `hero.${i + 1}`, s) }));
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const go = (n: number) => setIndex((n + HERO_SLIDES.length) % HERO_SLIDES.length);
@@ -20,13 +22,13 @@ export function HeroSlideshow() {
     return () => clearTimeout(t);
   }, [index, playing]);
 
-  const slide = HERO_SLIDES[index];
+  const slide = slides[index];
   const arrow = "grid size-9 place-items-center text-kr-ivory/75 transition-colors hover:text-kr-ivory";
   return (
     <section id="home" data-cinematic-hero aria-roledescription="carousel" aria-label="Gomugham photographs" className="relative isolate flex min-h-[88svh] flex-col bg-kr-charcoal font-kr-label text-kr-ivory">
       <div className="absolute inset-0 -z-20 overflow-hidden">
-        {HERO_SLIDES.map((s, i) => (
-          <div key={s.src} aria-hidden={i !== index} className={`absolute inset-0 transition-opacity duration-[1400ms] ${i === index ? "opacity-100" : "opacity-0"}`}>
+        {slides.map((s, i) => (
+          <div key={i} aria-hidden={i !== index} className={`absolute inset-0 transition-opacity duration-[1400ms] ${i === index ? "opacity-100" : "opacity-0"}`}>
             <div key={i === index ? `on-${index}` : `off-${i}`} className={i === index ? "gm-zoom absolute inset-0" : "absolute inset-0"}>
               <Image src={s.src} alt={s.alt} fill sizes="100vw" priority={i === 0} className="object-cover object-center" />
             </div>
@@ -47,8 +49,8 @@ export function HeroSlideshow() {
       <div className="flex items-center justify-center gap-3 px-4 pb-6">
         <button type="button" aria-label="Previous hero photograph" onClick={() => go(index - 1)} className={arrow}><ChevronLeft className="size-4" /></button>
         <div className="flex items-center gap-1.5" role="group" aria-label="Slides">
-          {HERO_SLIDES.map((s, i) => (
-            <button key={s.src} type="button" aria-label={`View slide ${i + 1}: ${s.title}`} aria-current={i === index} onClick={() => setIndex(i)} className="grid size-5 place-items-center">
+          {slides.map((s, i) => (
+            <button key={i} type="button" aria-label={`View slide ${i + 1}: ${s.title}`} aria-current={i === index} onClick={() => setIndex(i)} className="grid size-5 place-items-center">
               <span className={`block size-2.5 rounded-full border transition-all duration-300 ${i === index ? "scale-110 border-kr-ivory bg-kr-ivory" : "border-kr-ivory/75 bg-transparent"}`} />
             </button>
           ))}

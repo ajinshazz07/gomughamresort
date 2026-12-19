@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ABOUT, DINING, POLICY, PRINCIPLES, WELLNESS } from "./content";
 import { AvailabilityBar } from "./availability-bar";
+import { pickImage, type SiteImages } from "../lib/site-images";
 
 const wrap = "mx-auto max-w-[1200px] px-4 md:px-6";
 const eyebrow = "eyebrow text-kr-secondary";
@@ -33,7 +34,8 @@ export function AboutSection() {
   );
 }
 
-export function DiningSection() {
+export function DiningSection({ images }: { images?: SiteImages }) {
+  const photo = pickImage(images, "dining", DINING.image);
   return (
     <section id="dining" aria-labelledby="dining-heading" className="bg-kr-forest py-20 text-kr-ivory md:py-28">
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-4 md:px-6 lg:grid-cols-12 lg:gap-16">
@@ -55,7 +57,7 @@ export function DiningSection() {
         </div>
         <div className="lg:col-span-7">
           <div className="relative aspect-[4/3] w-full overflow-hidden border border-kr-ivory/15">
-            <Image src={DINING.image.src} alt={DINING.image.alt} fill sizes="(min-width: 1024px) 700px, 100vw" className="object-cover" />
+            <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 700px, 100vw" className="object-cover" />
           </div>
         </div>
       </div>
@@ -63,13 +65,14 @@ export function DiningSection() {
   );
 }
 
-export function WellnessSection() {
+export function WellnessSection({ images }: { images?: SiteImages }) {
+  const photo = pickImage(images, "wellness", WELLNESS.image);
   return (
     <section id="wellness" aria-labelledby="wellness-heading" className="bg-kr-ivory py-20 text-kr-charcoal md:py-28">
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-4 md:px-6 lg:grid-cols-12 lg:gap-16">
         <figure className="order-2 lg:order-1 lg:col-span-6">
           <div className="relative aspect-[4/3] w-full overflow-hidden bg-kr-sand/30">
-            <Image src={WELLNESS.image.src} alt={WELLNESS.image.alt} fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
+            <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
           </div>
           <figcaption className="mt-3 text-[11px] tracking-[0.14em] text-kr-charcoal/60 uppercase">{WELLNESS.image.caption}</figcaption>
         </figure>

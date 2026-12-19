@@ -36,7 +36,7 @@ select ok((select relrowsecurity from pg_class where oid = 'public.facilities'::
 select ok((select relrowsecurity from pg_class where oid = 'public.site_settings'::regclass), 'RLS on site_settings');
 select is((select public from storage.buckets where id = 'media'), true, 'media bucket is public');
 select is((select file_size_limit from storage.buckets where id = 'media')::bigint, 5242880::bigint, 'media bucket limit is 5 MB');
-select is((select count(*) from public.site_settings)::int, 11, '11 site settings keys seeded');
+select is((select count(*) from public.site_settings where setting_key not like 'image.%')::int, 11, '11 site settings keys seeded');
 select throws_ok(
   $$ insert into public.cms_pages (title, slug, status) values ('Bad', 'pgtap-bad', 'published') $$,
   '23514', null, 'published page must have content and published_at');

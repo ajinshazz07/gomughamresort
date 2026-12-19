@@ -5,6 +5,7 @@ import { hasPermission, type Permission } from "@/shared/lib/permissions/permiss
 const SECTIONS: { label: string; permission: Permission; href?: string }[] = [
   { label: "Dashboard", permission: "dashboard.view", href: "/admin/dashboard" },
   { label: "CMS", permission: "cms.view", href: "/admin/cms" },
+  { label: "Site images", permission: "media.manage", href: "/admin/site-images" },
   { label: "Rooms", permission: "rooms.view", href: "/admin/rooms" },
   { label: "Rates", permission: "rates.view", href: "/admin/rates" },
   { label: "Inventory", permission: "inventory.view", href: "/admin/inventory" },
