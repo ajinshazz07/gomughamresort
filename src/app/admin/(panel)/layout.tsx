@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { requireAdminPanel } from "@/features/auth/services/session";
-import { AdminSidebar } from "@/features/admin/components/admin-sidebar";
+import { AdminShell } from "@/features/admin/components/admin-shell";
+import { NAV_SECTIONS } from "@/features/admin/lib/nav";
+import { getAlerts } from "@/features/admin/services/alerts.service";
+import { hasPermission } from "@/shared/lib/permissions/permissions";
 import { signOut } from "@/app/actions/sign-out";
 import { Button } from "@/shared/ui/button";
 
@@ -18,25 +21,24 @@ const ROLE_LABELS: Record<string, string> = {
 /** Children render only after the admin-panel check passes. */
 async function AdminFrame({ children }: { children: ReactNode }) {
   const user = await requireAdminPanel();
+  const items = NAV_SECTIONS.filter((s) => hasPermission(user.permissions, s.permission)).map(({ label, href, icon }) => ({ label, href, icon }));
+  const alerts = await getAlerts(user.permissions);
   return (
-    <div className="grid min-h-screen md:grid-cols-[220px_1fr]">
-      <aside className="border-b p-4 md:border-r md:border-b-0">
-        <p className="mb-4 px-3 font-semibold">Gomugham</p>
-        <AdminSidebar permissions={user.permissions} />
-      </aside>
-      <div className="flex flex-col">
-        <header className="flex items-center justify-end gap-3 border-b px-6 py-3 text-sm">
-          <span className="font-medium">{user.fullName ?? user.email}</span>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{ROLE_LABELS[user.role] ?? user.role}</span>
-          <form action={signOut.bind(null, "/admin/login")}>
-            <Button type="submit" variant="outline" size="sm">
-              Sign out
-            </Button>
-          </form>
-        </header>
-        <main className="flex-1 p-6">{children}</main>
-      </div>
-    </div>
+    <AdminShell
+      items={items}
+      user={{ name: user.fullName ?? user.email, email: user.email, role: ROLE_LABELS[user.role] ?? user.role }}
+      canSearch={hasPermission(user.permissions, "bookings.view")}
+      alerts={alerts}
+      signOut={
+        <form action={signOut.bind(null, "/admin/login")}>
+          <Button type="submit" variant="outline" size="sm">
+            Sign out
+          </Button>
+        </form>
+      }
+    >
+      {children}
+    </AdminShell>
   );
 }
 
