@@ -26,6 +26,8 @@ export const PERMISSIONS = [
   "ota.view",
   "ota.sync",
   "ota.manage",
+  "enquiries.view",
+  "enquiries.manage",
   "reports.view",
   "settings.view",
   "settings.manage",

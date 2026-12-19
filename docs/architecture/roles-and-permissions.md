@@ -56,6 +56,8 @@ Every migration in every phase must follow this file. If a table is not listed h
 | `ota.view` | See OTA connections, mappings, events, sync logs | | | ✓ | ✓ |
 | `ota.sync` | Retry or trigger a sync manually | | | ✓ | ✓ |
 | `ota.manage` | Create/edit connections, credentials references, mappings | | | | ✓ |
+| `enquiries.view` | See contact-form enquiries | ✓ | | ✓ | ✓ |
+| `enquiries.manage` | Mark enquiries as handled | ✓ | | ✓ | ✓ |
 | `reports.view` | See revenue/occupancy reports | | | ✓ | ✓ |
 | `settings.view` | See site settings | | | ✓ | ✓ |
 | `settings.manage` | Change site settings (including sensitive ones) | | | | ✓ |
@@ -118,6 +120,7 @@ Legend: **public** = `anon` + `authenticated`; **own** = rows owned by the calle
 | `cms_sections` (draft content) | 2 | `cms.view` (never public: the site reads `cms_pages.published_content`) | `cms.edit` | `cms.edit` | `cms.edit` |
 | `facilities` | 2 | public where `is_published`; all with `cms.view` | `cms.edit` | `cms.edit`; changing `is_published` needs `cms.publish` (trigger) | `cms.edit` |
 | `media_library` | 2 | public | `media.manage` | `media.manage` | `media.manage`, refused by the app while the item is used by a page, section, facility or setting |
+| `enquiries` | Contact form | `enquiries.view` | service role only (the website's `sendEnquiry` action, rate-limited; guests have no insert policy) | `enquiries.manage`: `status`, `handled_by`, `handled_at` only | — |
 | `site_settings` | 2 | anon: rows where `is_public`; authenticated: all with `settings.view` | `settings.manage` | `settings.manage` | — (fixed set of keys, seeded by migration) |
 | `banners`, `offers`, `blogs`, `faqs`, `testimonials` | later | Not separate tables in v1. Banners are `hero` sections and FAQs are `faq` sections inside pages. Offers, blogs and testimonials come after launch, with the same pattern as `facilities` |  |  |  |
 | `room_types` | 3 | public where `active`; all with `rooms.view` | `rooms.manage` | `rooms.manage` | — (set `active=false`) |

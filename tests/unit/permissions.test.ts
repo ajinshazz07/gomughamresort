@@ -16,8 +16,8 @@ describe("permission helpers", () => {
     expect(hasPermission(["cms.edit", "cms.publish"], "cms.publish")).toBe(true);
   });
 
-  it("lists the 28 permission codes from the roles-and-permissions catalogue", () => {
-    expect(PERMISSIONS).toHaveLength(28);
-    expect(new Set(PERMISSIONS).size).toBe(28);
+  it("lists the 30 permission codes from the roles-and-permissions catalogue", () => {
+    expect(PERMISSIONS).toHaveLength(30);
+    expect(new Set(PERMISSIONS).size).toBe(30);
   });
 });
