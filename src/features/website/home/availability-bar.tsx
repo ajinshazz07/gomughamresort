@@ -38,7 +38,7 @@ export function AvailabilityBar({ id, roomType, label = "Check availability", on
   const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
 
   return (
-    <form action="/book" method="get" aria-label="Suite availability search" className="mx-auto grid w-full max-w-[1200px] bg-kr-ivory text-kr-charcoal md:grid-cols-2 lg:grid-cols-[1.6fr_0.7fr_0.7fr_auto]">
+    <form action="/book" method="get" aria-label="Suite availability search" className="mx-auto grid w-full max-w-[1160px] border border-kr-sand bg-kr-ivory text-kr-charcoal shadow-[0_24px_60px_-24px_rgba(0,0,0,0.45)] md:grid-cols-2 lg:grid-cols-[1.6fr_0.7fr_0.7fr_auto]">
       <div className="border-b border-kr-charcoal/10 px-5 py-4 md:col-span-2 lg:col-span-1 lg:border-r lg:border-b-0">
         <p className="eyebrow mb-2 text-[0.625rem] text-kr-secondary">Check-in / Check-out</p>
         <div className="flex flex-wrap items-center gap-3 font-kr-label text-sm">

@@ -5,6 +5,16 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { GALLERY } from "./content";
 
+/** Column spans and shapes for the photo grid: wide + narrow, narrow + wide, then two halves. */
+const SPANS = [
+  "aspect-[4/3] md:aspect-auto md:h-[340px] lg:h-[420px] md:col-span-7",
+  "aspect-[4/3] md:aspect-auto md:h-[340px] lg:h-[420px] md:col-span-5",
+  "aspect-[4/3] md:aspect-auto md:h-[340px] lg:h-[420px] md:col-span-5",
+  "aspect-[4/3] md:aspect-auto md:h-[340px] lg:h-[420px] md:col-span-7",
+  "aspect-[4/3] md:aspect-auto md:h-[340px] lg:h-[420px] md:col-span-6",
+  "aspect-[4/3] md:aspect-auto md:h-[340px] lg:h-[420px] md:col-span-6",
+];
+
 /** A photo grid. Choosing a photo opens it full-screen; Escape or the close button returns focus to the photo. */
 export function GallerySection() {
   const [open, setOpen] = useState<number | null>(null);
@@ -23,19 +33,22 @@ export function GallerySection() {
   const shown = open === null ? null : GALLERY[open];
 
   return (
-    <section id="gallery" aria-labelledby="gallery-heading" className="bg-kr-charcoal py-24 text-kr-ivory">
+    <section id="gallery" aria-labelledby="gallery-heading" className="bg-kr-ivory py-20 text-kr-charcoal md:py-28">
       <div className="mx-auto max-w-[1200px] px-4 md:px-6">
-        <p className="eyebrow text-kr-ivory/70">Visual chronicle</p>
-        <h2 id="gallery-heading" className="ed-h2 mt-4">Light, Sea & Shade</h2>
-        <p className="mt-4 font-kr-label text-sm font-light text-kr-ivory/75">Select any photograph to view it full-screen.</p>
-        <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-6">
+        <div className="mb-12 max-w-[620px] lg:mb-16">
+          <p className="eyebrow mb-3 text-kr-secondary">Visual chronicle</p>
+          <h2 id="gallery-heading" className="ed-h2">Light, Sea & Shade</h2>
+          <p className="mt-4 font-kr-label text-sm leading-relaxed font-light text-kr-charcoal/75 sm:text-[15px]">Select any photograph to view it full-screen.</p>
+        </div>
+        <ul className="grid grid-cols-1 gap-5 md:grid-cols-12 lg:gap-6">
           {GALLERY.map((g, i) => (
-            <li key={g.src} className={i === 0 ? "col-span-2 md:col-span-4 md:row-span-2" : i < 3 ? "md:col-span-2" : "md:col-span-3"}>
-              <button type="button" aria-label={`Open full-screen view: ${g.title}`} onClick={(e) => { opener.current = e.currentTarget; setOpen(i); }} className="group relative block aspect-[4/3] w-full overflow-hidden md:h-full">
-                <Image src={g.src} alt="" fill sizes="(min-width: 768px) 400px, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-kr-charcoal/80 to-transparent p-4 text-left">
-                  <span className="ed-h3 block text-lg">{g.title}</span>
-                  <span className="eyebrow text-[0.625rem] text-kr-ivory/70">{g.caption}</span>
+            <li key={g.src} className={`group relative overflow-hidden bg-kr-sand/30 ${SPANS[i % SPANS.length]}`}>
+              <button type="button" aria-label={`Open full-screen view: ${g.title}`} onClick={(e) => { opener.current = e.currentTarget; setOpen(i); }} className="relative block h-full w-full cursor-pointer text-left">
+                <Image src={g.src} alt={g.alt} fill sizes="(min-width: 768px) 700px, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-kr-charcoal/70 via-kr-charcoal/10 to-transparent opacity-80 transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100" />
+                <span className="absolute inset-x-0 bottom-0 p-5 text-kr-ivory transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                  <span className="block font-kr-wordmark text-xl">{g.title}</span>
+                  <span className="eyebrow mt-0.5 block text-[0.625rem] text-kr-ivory/75">{g.caption}</span>
                 </span>
               </button>
             </li>
@@ -46,7 +59,7 @@ export function GallerySection() {
         <div role="dialog" aria-modal="true" aria-label={shown.title} className="fixed inset-0 z-50 grid place-items-center bg-kr-charcoal/95 p-4" onClick={close}>
           <button type="button" aria-label="Close full-screen view" onClick={close} autoFocus className="absolute top-5 right-5 grid size-11 place-items-center border border-white/50"><X className="size-5" /></button>
           <div className="relative h-[80svh] w-full max-w-6xl" onClick={(e) => e.stopPropagation()}>
-            <Image src={shown.src} alt={shown.title} fill sizes="100vw" className="object-contain" />
+            <Image src={shown.src} alt={shown.alt} fill sizes="100vw" className="object-contain" />
           </div>
         </div>
       ) : null}

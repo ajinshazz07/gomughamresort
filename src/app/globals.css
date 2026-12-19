@@ -228,8 +228,25 @@ body:has([data-cinematic-hero]) [data-site-header] {
 }
 body:has([data-cinematic-hero]) [data-site-header][data-scrolled] {
   border-color: var(--color-kr-outline-variant);
-  background: color-mix(in srgb, var(--color-kr-forest) 96%, transparent);
+  background: var(--color-kr-forest);
   color: var(--color-kr-ivory);
 }
 body:has([data-cinematic-hero]) [data-site-header] a,
 body:has([data-cinematic-hero]) [data-site-header] button { color: inherit; }
+
+/* Over the hero, the Book a stay button is a solid white block (reference look); it returns to an outline once the header turns solid. */
+@media (min-width: 80rem) {
+  body:has([data-cinematic-hero]) [data-site-header]:not([data-scrolled]) [data-book-cta] {
+    background: white;
+    color: var(--color-kr-ink);
+    border-color: white;
+  }
+}
+
+/* Section links on the home page land just below the fixed header, and scroll smoothly. */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+section[id] { scroll-margin-top: 4.5rem; }
+@media (min-width: 80rem) {
+  section[id] { scroll-margin-top: 7.1rem; }
+}

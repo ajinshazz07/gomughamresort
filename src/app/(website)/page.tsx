@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getPublicSettings } from "@/features/cms/services/public-cms.service";
 import { GallerySection } from "@/features/website/home/gallery-section";
 import { HeroSlideshow } from "@/features/website/home/hero-slideshow";
-import { AboutSection, ContactSection, DiningSection, ExperiencesSection, PolicySection, PrinciplesSection, WellnessSection } from "@/features/website/home/home-sections";
+import { AboutSection, ContactSection, DiningSection, PolicySection, PrinciplesSection, WellnessSection } from "@/features/website/home/home-sections";
+import { ExperiencesSection } from "@/features/website/home/experiences-section";
 import { SuitesSection } from "@/features/website/home/suites-section";
 
 export const metadata: Metadata = {
