@@ -253,6 +253,9 @@ body:has([data-cinematic-hero]) [data-site-header] button { color: inherit; }
 
 /* Section links on the home page land just below the fixed header, and scroll smoothly. */
 html { scroll-behavior: smooth; }
+/* Always reserve the scrollbar's width. Without it, a page that starts short (search results still loading) and then grows past
+   the screen gets a scrollbar late, the page narrows by ~15px and the centred header jumps sideways. */
+html { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 section[id] { scroll-margin-top: 4.5rem; }
 @media (min-width: 80rem) {

@@ -118,7 +118,7 @@ export default function BookPage(props: PageProps<"/book">) {
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6 px-6 py-10 md:py-12">
       <h1 className="wordmark text-2xl leading-tight md:text-4xl">Book your stay</h1>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Finding rooms…</p>}>
+      <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true"><p className="text-sm text-muted-foreground" role="status">Finding rooms…</p></div>}>
         <Search searchParams={props.searchParams} />
       </Suspense>
     </div>
