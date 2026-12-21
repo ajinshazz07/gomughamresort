@@ -251,11 +251,12 @@ body:has([data-cinematic-hero]) [data-site-header] button { color: inherit; }
   }
 }
 
-/* The desktop section menu (a row of links to home-page sections) is for the home page only, where those sections are. On every
-   other page, desktop gets the same Menu button as phones. The home page is the one with the cinematic hero. */
+/* The desktop section menu (a row of links to home-page sections) is for the home page only, where those sections are, and only
+   once the page has scrolled: at the top the hero stays clear and the Menu button is shown instead. On every other page desktop
+   keeps the Menu button. The home page is the one with the cinematic hero; its header is fixed, so showing the row moves no content. */
 @media (min-width: 80rem) {
-  body:has([data-cinematic-hero]) [data-site-header] [data-menu-drawer] { display: none; }
-  body:has([data-cinematic-hero]) [data-site-header] [data-desktop-nav] { display: flex; }
+  body:has([data-cinematic-hero]) [data-site-header][data-scrolled] [data-menu-drawer] { display: none; }
+  body:has([data-cinematic-hero]) [data-site-header][data-scrolled] [data-desktop-nav] { display: flex; }
 }
 
 /* Section links on the home page land just below the fixed header, and scroll smoothly. */
