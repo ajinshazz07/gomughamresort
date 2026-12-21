@@ -51,8 +51,8 @@ export async function SiteHeader() {
       ) : null}
       <div className="mx-auto max-w-[1200px] px-4 md:px-6 xl:max-w-[1600px] xl:px-12">
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 py-4 sm:grid-cols-[1fr_auto_1fr] sm:gap-4 xl:py-3">
-          <div className="justify-self-start">
-            <div className="xl:hidden">{drawer}</div>
+          <div className="flex items-center gap-8 justify-self-start">
+            <div data-menu-drawer>{drawer}</div>
             <div className="eyebrow hidden items-center gap-8 xl:flex">
               {settings.phone ? (
                 <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-3"><PhoneIcon className="size-4" aria-hidden="true" />{settings.phone}</a>
@@ -76,7 +76,7 @@ export async function SiteHeader() {
             </Link>
           </div>
         </div>
-        <nav aria-label="Main" className="hidden items-center justify-center gap-8 border-t border-current/20 xl:flex 2xl:gap-12">
+        <nav aria-label="Main" data-desktop-nav className="hidden items-center justify-center gap-8 border-t border-current/20 2xl:gap-12">
           {SECTIONS.map(([label, href]) => (
             <Link key={href} href={href} className="eyebrow whitespace-nowrap py-3 tracking-[0.2em]! opacity-90 transition-opacity hover:opacity-100">{label}</Link>
           ))}
