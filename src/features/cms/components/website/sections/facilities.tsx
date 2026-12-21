@@ -12,7 +12,7 @@ export async function FacilitiesSection({ content }: SectionProps<"facilities">)
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Facilities">
         {facilities.map((f) => {
           return (
-            <li key={f.id} className="overflow-hidden rounded-xl border">
+            <li key={f.id} className="overflow-hidden rounded-card border">
               {f.image ? (
                 <div className="relative aspect-[4/3] bg-muted">
                   <CmsImage media={f.image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />

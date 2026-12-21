@@ -205,7 +205,7 @@ function TestPaymentDialog({
         e.preventDefault();
         onClose();
       }}
-      className="m-auto grid w-[min(24rem,calc(100vw-2rem))] gap-4 rounded-lg border bg-background p-6 text-foreground shadow-lg backdrop:bg-black/50"
+      className="m-auto grid w-[min(24rem,calc(100vw-2rem))] gap-4 rounded-card border bg-background p-6 text-foreground shadow-lg backdrop:bg-black/50"
     >
       <h2 id={titleId} className="text-lg font-semibold">Test payment (no money moves)</h2>
       <p className="text-sm text-muted-foreground">Pretend to pay {amountLabel}, or pretend the payment fails.</p>

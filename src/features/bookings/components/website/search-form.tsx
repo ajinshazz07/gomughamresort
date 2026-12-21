@@ -8,7 +8,7 @@ export type SearchValues = { checkIn: string; checkOut: string; adults: string; 
 export function SearchForm({ values, minDate, action = "/book", extra }: { values: SearchValues; minDate: string; action?: "/book" | "/admin/bookings/new"; extra?: Record<string, string> }) {
   const field = "grid gap-1.5";
   return (
-    <form action={action} method="get" className="grid grid-cols-2 items-end gap-3 rounded-xl border p-4 sm:grid-cols-3 lg:grid-cols-6">
+    <form action={action} method="get" className="grid grid-cols-2 items-end gap-3 rounded-card border p-4 sm:grid-cols-3 lg:grid-cols-6">
       <div className={field}>
         <Label htmlFor="book-check-in">Check-in</Label>
         <Input id="book-check-in" name="checkIn" type="date" min={minDate} defaultValue={values.checkIn} required />

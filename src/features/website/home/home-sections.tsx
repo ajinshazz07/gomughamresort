@@ -1,5 +1,5 @@
 import { EnquiryForm } from "@/features/contact/components/enquiry-form";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { EnvelopeSimpleIcon, MapPinIcon, PhoneIcon, WhatsappLogoIcon } from "@/shared/ui/icons";
 import Image from "next/image";
 import Link from "next/link";
 import { ABOUT, DINING, POLICY, PRINCIPLES, WELLNESS } from "./content";
@@ -56,7 +56,7 @@ export function DiningSection({ images }: { images?: SiteImages }) {
           </dl>
         </div>
         <div className="lg:col-span-7">
-          <div className="relative aspect-[4/3] w-full overflow-hidden border border-kr-ivory/15">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-media border border-kr-ivory/15">
             <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 700px, 100vw" className="object-cover" />
           </div>
         </div>
@@ -71,7 +71,7 @@ export function WellnessSection({ images }: { images?: SiteImages }) {
     <section id="wellness" aria-labelledby="wellness-heading" className="bg-kr-ivory py-20 text-kr-charcoal md:py-28">
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-4 md:px-6 lg:grid-cols-12 lg:gap-16">
         <figure className="order-2 lg:order-1 lg:col-span-6">
-          <div className="relative aspect-[4/3] w-full overflow-hidden bg-kr-sand/30">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-media bg-kr-sand/30">
             <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
           </div>
           <figcaption className="mt-3 text-[11px] tracking-[0.14em] text-kr-charcoal/60 uppercase">{WELLNESS.image.caption}</figcaption>
@@ -99,7 +99,7 @@ export function WellnessSection({ images }: { images?: SiteImages }) {
 
 export function PrinciplesSection() {
   return (
-    <section aria-labelledby="principles-heading" className="bg-kr-sand/40 py-24 text-kr-charcoal">
+    <section aria-labelledby="principles-heading" className="bg-kr-mint/60 py-24 text-kr-charcoal">
       <div className={wrap}>
         <p className={eyebrow}>{PRINCIPLES.eyebrow}</p>
         <h2 id="principles-heading" className="ed-h2 mt-4 max-w-2xl">{PRINCIPLES.title}</h2>
@@ -123,7 +123,7 @@ function sentences(text: string): string[] {
 
 export function PolicySection() {
   return (
-    <section id="resort-policy" aria-labelledby="policy-heading" className="bg-kr-sand/30 py-20 text-kr-charcoal md:py-28">
+    <section id="resort-policy" aria-labelledby="policy-heading" className="bg-kr-sky/50 py-20 text-kr-charcoal md:py-28">
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-start gap-12 px-4 md:px-6 lg:grid-cols-12 lg:gap-16">
         <div className="lg:sticky lg:top-32 lg:col-span-4">
           <p className="eyebrow mb-3 text-kr-secondary">{POLICY.eyebrow}</p>
@@ -140,7 +140,7 @@ export function PolicySection() {
         </div>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:col-span-8 lg:gap-8">
           {POLICY.rules.map((r) => (
-            <article key={r.n} className="border border-kr-sand bg-kr-ivory p-6 sm:p-8">
+            <article key={r.n} className="rounded-card border border-kr-sand bg-kr-ivory p-6 sm:p-8">
               <div className="flex items-baseline justify-between gap-4 border-b border-kr-sand pb-4">
                 <span className="text-[10px] font-medium tracking-[0.22em] text-kr-secondary uppercase">{r.group}</span>
                 <span className="text-[11px] tracking-[0.2em] text-kr-charcoal/60">{r.n}</span>
@@ -190,26 +190,26 @@ export function ContactSection({ resortName, phone, whatsapp, email, address, ch
               ) : null}
             </dl>
           </div>
-          <div className="border border-kr-sand bg-white p-7 sm:p-10 lg:col-span-6">
+          <div className="rounded-card border border-kr-sand bg-white p-7 sm:p-10 lg:col-span-6">
             <p className="eyebrow text-kr-secondary">Find us</p>
             <p className="mt-1 border-b border-kr-sand pb-5 font-kr-wordmark text-2xl">{resortName}</p>
             <ul className="mt-6 space-y-5 font-kr-label text-sm">
-              {address ? <li className="flex items-start gap-3"><MapPin className="mt-0.5 size-4 shrink-0 text-kr-secondary" aria-hidden="true" /><p className="font-light whitespace-pre-line text-kr-charcoal/80">{address}</p></li> : null}
-              {phone ? <li className="flex items-center gap-3"><Phone className="size-4 shrink-0 text-kr-secondary" aria-hidden="true" /><a className="transition-colors hover:text-kr-forest" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></li> : null}
-              {waDigits ? <li className="flex items-center gap-3"><MessageCircle className="size-4 shrink-0 text-kr-secondary" aria-hidden="true" /><a className="transition-colors hover:text-kr-forest" href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp {whatsapp}</a></li> : null}
-              {email ? <li className="flex items-center gap-3"><Mail className="size-4 shrink-0 text-kr-secondary" aria-hidden="true" /><a className="transition-colors hover:text-kr-forest" href={`mailto:${email}`}>{email}</a></li> : null}
+              {address ? <li className="flex items-start gap-3"><MapPinIcon className="mt-0.5 size-4 shrink-0 text-kr-secondary" aria-hidden="true" /><p className="font-light whitespace-pre-line text-kr-charcoal/80">{address}</p></li> : null}
+              {phone ? <li className="flex items-center gap-3"><PhoneIcon className="size-4 shrink-0 text-kr-secondary" aria-hidden="true" /><a className="transition-colors hover:text-kr-forest" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></li> : null}
+              {waDigits ? <li className="flex items-center gap-3"><WhatsappLogoIcon className="size-4 shrink-0 text-kr-secondary" aria-hidden="true" /><a className="transition-colors hover:text-kr-forest" href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp {whatsapp}</a></li> : null}
+              {email ? <li className="flex items-center gap-3"><EnvelopeSimpleIcon className="size-4 shrink-0 text-kr-secondary" aria-hidden="true" /><a className="transition-colors hover:text-kr-forest" href={`mailto:${email}`}>{email}</a></li> : null}
             </ul>
             {!address && !phone && !waDigits && !email ? (
               <p className="mt-6 font-kr-label text-sm leading-relaxed font-light text-kr-charcoal/75">Send us a message below and we will get back to you.</p>
             ) : null}
             {mapsUrl || email ? (
               <div className="mt-8 flex flex-wrap gap-3">
-                {mapsUrl ? <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-kr-forest px-6 py-3.5 text-[11px] font-medium tracking-[0.2em] text-kr-ivory uppercase transition-colors hover:bg-kr-charcoal">Open directions</a> : null}
-                {email ? <a href={`mailto:${email}?subject=${encodeURIComponent("Airport transfer enquiry")}`} className="border border-kr-charcoal/35 px-6 py-3.5 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors hover:border-kr-charcoal">Arrange a transfer</a> : null}
+                {mapsUrl ? <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-kr-forest px-6 py-3.5 text-[11px] font-medium tracking-[0.2em] text-kr-ivory uppercase transition-colors hover:bg-kr-charcoal">Open directions</a> : null}
+                {email ? <a href={`mailto:${email}?subject=${encodeURIComponent("Airport transfer enquiry")}`} className="rounded-full border border-kr-charcoal/35 px-6 py-3.5 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors hover:border-kr-charcoal">Arrange a transfer</a> : null}
               </div>
             ) : null}
           </div>
-          <div className="border border-kr-sand bg-kr-sand/20 p-7 sm:p-10 lg:col-span-12">
+          <div className="rounded-card border border-kr-sand bg-kr-peach/50 p-7 sm:p-10 lg:col-span-12">
             <div className="grid gap-8 lg:grid-cols-[4fr_8fr] lg:gap-14">
               <div>
                 <p className={eyebrow}>Write to us</p>
@@ -226,7 +226,7 @@ export function ContactSection({ resortName, phone, whatsapp, email, address, ch
           <p className="eyebrow text-kr-ivory/70">Direct reservations</p>
           <h2 id="reserve-heading" className="ed-h2 mt-4 max-w-2xl">Begin Your Quiet Escape</h2>
           <p className="mt-4 max-w-xl font-kr-label text-[15px] leading-relaxed font-light text-kr-ivory/80">Choose your dates and we will show the rooms that are free, with the full price before you pay.</p>
-          <div className="mt-10"><AvailabilityBar id="reserve" label="Check suite availability" onDark /></div>
+          <div className="mt-10"><AvailabilityBar id="reserve" onDark/></div>
           <p className="mt-6 font-kr-label text-sm text-kr-ivory/70">Questions first? <Link href="/book" className="underline underline-offset-4">Open the booking page</Link>.</p>
         </div>
       </section>

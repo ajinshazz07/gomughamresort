@@ -131,27 +131,34 @@
 
 /* Home page design (Fraunces, Geologica, DM Mono and a green and gold palette). Names start with kr- so they never clash with the shadcn tokens. */
 @theme inline {
-  --color-kr-surface: #f9faf7;
-  --color-kr-surface-low: #f3f4f1;
+  --color-kr-surface: #fffafc;
+  --color-kr-surface-low: #ffe8f1;
   --color-kr-surface-lowest: #ffffff;
   --color-kr-on-surface: #191c1b;
   --color-kr-on-surface-variant: #414844;
   --color-kr-outline-variant: #c1c8c2;
-  --color-kr-primary: #012d1d;
-  --color-kr-primary-container: #1b4332;
-  --color-kr-secondary: #7a5910;
+  --color-kr-primary: #5b2d91;
+  --color-kr-primary-container: #7a3bd1;
+  --color-kr-secondary: #c2255c;
   --font-kr-display: var(--font-fraunces), serif;
   --font-kr-body: var(--font-geologica), sans-serif;
   --font-kr-mono: var(--font-dm-mono), monospace;
   --font-kr-wordmark: var(--font-cormorant), Georgia, serif;
   --font-kr-label: var(--font-manrope), sans-serif;
-  --color-kr-ivory: #f7f5ef;
-  --color-kr-charcoal: #181a18;
-  --color-kr-sand: #ded6c8;
-  --color-kr-forest: oklch(29.3% 0.043 165.5);
-  --color-kr-ink: oklch(21.2% 0.011 150);
-  --color-kr-navy: #0b1f3a;
-  --color-kr-navy-deep: #06142a;
+  --color-kr-ivory: #fff6fa;
+  --color-kr-charcoal: #2b1f3d;
+  --color-kr-sand: #ffcfe0;
+  --color-kr-forest: #5b2d91;
+  --color-kr-ink: #2b1650;
+  --color-kr-navy: #7a3bd1;
+  --color-kr-navy-deep: #6228b8;
+  --radius-card: 1.25rem;
+  --radius-media: 1.25rem;
+  --color-kr-peach: #ffd9c2;
+  --color-kr-mint: #c8f5df;
+  --color-kr-lilac: #dccbff;
+  --color-kr-sky: #bfe3ff;
+  --color-kr-lemon: #fff2b3;
 }
 
 /* The cinematic hero and its transparent header (the Gomugham wordmark look). */
@@ -184,37 +191,38 @@
 @media (prefers-reduced-motion: reduce) {
   .gm-zoom, .gm-rise { animation: none; }
 }
-/* The public website re-skins the shared form, button and card components: square corners, ivory paper, forest green and the Manrope text face. */
+/* The public website re-skins the shared form, button and card components: rounded corners, a pastel candy palette, soft plum and the Manrope text face. */
 .gm-theme {
-  --background: #f7f5ef;
-  --foreground: #181a18;
-  --card: #fbfaf6;
-  --card-foreground: #181a18;
-  --popover: #fbfaf6;
-  --popover-foreground: #181a18;
-  --primary: oklch(29.3% 0.043 165.5);
-  --primary-foreground: #f7f5ef;
-  --secondary: #ede8dc;
-  --secondary-foreground: #181a18;
-  --muted: #ede8dc;
-  --muted-foreground: #5b5f5a;
-  --accent: #ede8dc;
-  --accent-foreground: #181a18;
-  --border: #ded6c8;
-  --input: #cfc6b4;
-  --ring: oklch(29.3% 0.043 165.5);
-  --radius: 0rem;
+  --background: #fff6fa;
+  --foreground: #2b1f3d;
+  --card: #fffafc;
+  --card-foreground: #2b1f3d;
+  --popover: #fffafc;
+  --popover-foreground: #2b1f3d;
+  --primary: #7a3bd1;
+  --primary-foreground: #fff6fa;
+  --secondary: #ffd9c2;
+  --secondary-foreground: #2b1f3d;
+  --muted: #ffe8f1;
+  --muted-foreground: #6b5a7e;
+  --accent: #dccbff;
+  --accent-foreground: #2b1f3d;
+  --border: #ffc4d9;
+  --input: #ffb3cf;
+  --ring: #a78bfa;
+  --radius: 1.25rem;
   font-family: var(--font-manrope), sans-serif;
-  background: #f7f5ef;
-  color: #181a18;
+  background: #fff6fa;
+  color: #2b1f3d;
 }
 .gm-theme [data-slot="button"] {
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.7rem;
-  font-weight: 500;
-  border-radius: 0;
+  letter-spacing: 0.06em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 999px;
 }
+.gm-theme [data-slot="input"] { border-radius: 999px; }
+.gm-theme [data-slot="textarea"], .gm-theme [data-slot="card"], .gm-theme [data-slot="alert"] { border-radius: var(--radius-card); }
 .gm-theme h2, .gm-theme h3 { font-family: var(--font-cormorant), Georgia, serif; font-weight: 400; letter-spacing: 0.02em; }
 /* On a page that opens with the cinematic hero, the header floats over the photo and turns solid once the page scrolls. */
 body:has([data-cinematic-hero]) [data-site-header] {

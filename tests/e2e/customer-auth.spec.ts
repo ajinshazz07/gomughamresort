@@ -112,13 +112,14 @@ test("My bookings has the site header and footer and uses the site font", async 
   await expect(page.getByText("You have no bookings yet.")).toBeVisible();
 
   await expect(page.getByRole("banner").getByRole("link", { name: "Book a stay", exact: true })).toBeVisible();
-  await expect(page.getByRole("banner").getByRole("button", { name: "Menu" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("navigation", { name: "Main" })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expect(page.getByRole("main")).toHaveCount(1);
   expect(await page.evaluate(() => getComputedStyle(document.querySelector("main")!).fontFamily)).toMatch(/manrope/i);
 });
 
 test("the menu shows Login when signed out and My bookings + Sign out when signed in", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
   const openMenu = async () => {
     await page.waitForLoadState("networkidle");
     await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();

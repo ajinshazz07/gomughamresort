@@ -1,4 +1,5 @@
-import { ArrowDownRight, ArrowUpRight, Bed, CalendarCheck, IndianRupee, Users, type LucideIcon } from "lucide-react";
+import { ArrowDownRightIcon, ArrowUpRightIcon, BedIcon, CalendarCheckIcon, CurrencyInrIcon, UsersIcon } from "@/shared/ui/icons";
+import type { Icon } from "@/shared/ui/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatInr } from "@/shared/lib/money";
@@ -25,20 +26,20 @@ function Delta({ trend }: { trend: Trend }) {
   if (!trend.previous) return <span className="text-xs text-muted-foreground">{trend.value ? "New this month" : "No activity yet"}</span>;
   const pct = Math.round(((trend.value - trend.previous) / trend.previous) * 100);
   const up = pct >= 0;
-  const Icon = up ? ArrowUpRight : ArrowDownRight;
+  const Icon = up ? ArrowUpRightIcon : ArrowDownRightIcon;
   return (
     <span className={`inline-flex items-center gap-0.5 text-xs font-medium ${up ? "text-emerald-600" : "text-rose-600"}`}>
-      <Icon className="size-3.5" aria-hidden="true" />
+      <Icon className="size-4" aria-hidden="true" />
       {Math.abs(pct)}% <span className="font-normal text-muted-foreground">vs last 30 days</span>
     </span>
   );
 }
 
-const ICON: Record<string, { Icon: LucideIcon; bg: string; spark: string }> = {
-  bookings: { Icon: CalendarCheck, bg: COLORS.indigo, spark: COLORS.indigo },
-  rooms: { Icon: Bed, bg: COLORS.amber, spark: COLORS.amber },
-  guests: { Icon: Users, bg: COLORS.green, spark: COLORS.green },
-  revenue: { Icon: IndianRupee, bg: COLORS.blue, spark: COLORS.blue },
+const ICON: Record<string, { Icon: Icon; bg: string; spark: string }> = {
+  bookings: { Icon: CalendarCheckIcon, bg: COLORS.indigo, spark: COLORS.indigo },
+  rooms: { Icon: BedIcon, bg: COLORS.amber, spark: COLORS.amber },
+  guests: { Icon: UsersIcon, bg: COLORS.green, spark: COLORS.green },
+  revenue: { Icon: CurrencyInrIcon, bg: COLORS.blue, spark: COLORS.blue },
 };
 
 export function StatCard({ kind, label, value, trend, note, href }: { kind: keyof typeof ICON; label: string; value: string; trend?: Trend; note?: ReactNode; href: string }) {

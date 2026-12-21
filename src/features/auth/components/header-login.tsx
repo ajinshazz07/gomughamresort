@@ -1,4 +1,4 @@
-import { User } from "lucide-react";
+import { UserIcon } from "@/shared/ui/icons";
 import Link from "next/link";
 import { getCurrentUser } from "@/features/auth/services/session";
 
@@ -10,7 +10,7 @@ export async function HeaderLogin() {
   if (!user) {
     return (
       <Link href="/login" className={CLASS} aria-label="Log in">
-        <User className="size-4" aria-hidden="true" />
+        <UserIcon className="size-4" aria-hidden="true" />
         <span className="hidden sm:inline">Log in</span>
       </Link>
     );
@@ -18,7 +18,7 @@ export async function HeaderLogin() {
   const name = (user.fullName ?? user.email).split(/[\s@]/)[0] || "Account";
   return (
     <Link href="/account" className={CLASS} aria-label={`${name}: my profile`}>
-      <User className="size-4" aria-hidden="true" />
+      <UserIcon className="size-4" aria-hidden="true" />
       <span className="hidden max-w-24 truncate sm:inline">{name}</span>
     </Link>
   );
@@ -27,7 +27,7 @@ export async function HeaderLogin() {
 export function HeaderLoginFallback() {
   return (
     <Link href="/login" className={CLASS} aria-label="Log in">
-      <User className="size-4" aria-hidden="true" />
+      <UserIcon className="size-4" aria-hidden="true" />
       <span className="hidden sm:inline">Log in</span>
     </Link>
   );

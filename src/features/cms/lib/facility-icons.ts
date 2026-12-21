@@ -1,29 +1,27 @@
 import { z } from "zod";
-import {
-  Baby, Car, Coffee, Dog, Dumbbell, Flower2, ShieldCheck, Sparkles, Sun, Utensils, Waves, Wifi,
-  type LucideIcon,
-} from "lucide-react";
+import { BabyIcon, BarbellIcon, CarIcon, CoffeeIcon, DogIcon, FlowerLotusIcon, ForkKnifeIcon, ShieldCheckIcon, SparkleIcon, SunIcon, WavesIcon, WifiHighIcon } from "@/shared/ui/icons";
+import type { Icon } from "@/shared/ui/icons";
 
 export const FACILITY_ICONS = {
-  waves: Waves,
-  utensils: Utensils,
-  wifi: Wifi,
-  car: Car,
-  dumbbell: Dumbbell,
-  "flower-2": Flower2,
-  sun: Sun,
-  coffee: Coffee,
-  baby: Baby,
-  dog: Dog,
-  sparkles: Sparkles,
-  "shield-check": ShieldCheck,
-} satisfies Record<string, LucideIcon>;
+  waves: WavesIcon,
+  utensils: ForkKnifeIcon,
+  wifi: WifiHighIcon,
+  car: CarIcon,
+  dumbbell: BarbellIcon,
+  "flower-2": FlowerLotusIcon,
+  sun: SunIcon,
+  coffee: CoffeeIcon,
+  baby: BabyIcon,
+  dog: DogIcon,
+  sparkles: SparkleIcon,
+  "shield-check": ShieldCheckIcon,
+} satisfies Record<string, Icon>;
 
 export type FacilityIcon = keyof typeof FACILITY_ICONS;
 export const FACILITY_ICON_NAMES = Object.keys(FACILITY_ICONS) as FacilityIcon[];
 
-export function facilityIcon(name: string): LucideIcon {
-  return FACILITY_ICONS[name as FacilityIcon] ?? Sparkles;
+export function facilityIcon(name: string): Icon {
+  return FACILITY_ICONS[name as FacilityIcon] ?? SparkleIcon;
 }
 
 export const FACILITY_ICON_LABELS: Record<FacilityIcon, string> = {

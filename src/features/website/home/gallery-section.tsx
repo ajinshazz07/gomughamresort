@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { XIcon } from "@/shared/ui/icons";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { GALLERY as GALLERY_DEFAULTS } from "./content";
@@ -44,7 +44,7 @@ export function GallerySection({ images }: { images?: SiteImages }) {
         </div>
         <ul className="grid grid-cols-1 gap-5 md:grid-cols-12 lg:gap-6">
           {GALLERY.map((g, i) => (
-            <li key={i} className={`group relative overflow-hidden bg-kr-sand/30 ${SPANS[i % SPANS.length]}`}>
+            <li key={i} className={`group relative overflow-hidden rounded-media bg-kr-sand/30 ${SPANS[i % SPANS.length]}`}>
               <button type="button" aria-label={`Open full-screen view: ${g.title}`} onClick={(e) => { opener.current = e.currentTarget; setOpen(i); }} className="relative block h-full w-full cursor-pointer text-left">
                 <Image src={g.src} alt={g.alt} fill sizes="(min-width: 768px) 700px, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
                 <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-kr-charcoal/70 via-kr-charcoal/10 to-transparent opacity-80 transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100" />
@@ -59,7 +59,7 @@ export function GallerySection({ images }: { images?: SiteImages }) {
       </div>
       {shown ? (
         <div role="dialog" aria-modal="true" aria-label={shown.title} className="fixed inset-0 z-50 grid place-items-center bg-kr-charcoal/95 p-4" onClick={close}>
-          <button type="button" aria-label="Close full-screen view" onClick={close} autoFocus className="absolute top-5 right-5 grid size-11 place-items-center border border-white/50"><X className="size-5" /></button>
+          <button type="button" aria-label="Close full-screen view" onClick={close} autoFocus className="absolute top-5 right-5 grid size-11 place-items-center rounded-full border border-white/50"><XIcon className="size-5" /></button>
           <div className="relative h-[80svh] w-full max-w-6xl" onClick={(e) => e.stopPropagation()}>
             <Image src={shown.src} alt={shown.alt} fill sizes="100vw" className="object-contain" />
           </div>

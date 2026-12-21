@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { CaretLeftIcon, CaretRightIcon, PauseIcon, PlayIcon } from "@/shared/ui/icons";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { HERO_SLIDES } from "./content";
@@ -47,7 +47,7 @@ export function HeroSlideshow({ images }: { images?: SiteImages }) {
       </div>
 
       <div className="flex items-center justify-center gap-3 px-4 pb-6">
-        <button type="button" aria-label="Previous hero photograph" onClick={() => go(index - 1)} className={arrow}><ChevronLeft className="size-4" /></button>
+        <button type="button" aria-label="Previous hero photograph" onClick={() => go(index - 1)} className={arrow}><CaretLeftIcon className="size-4" /></button>
         <div className="flex items-center gap-1.5" role="group" aria-label="Slides">
           {slides.map((s, i) => (
             <button key={i} type="button" aria-label={`View slide ${i + 1}: ${s.title}`} aria-current={i === index} onClick={() => setIndex(i)} className="grid size-5 place-items-center">
@@ -55,8 +55,8 @@ export function HeroSlideshow({ images }: { images?: SiteImages }) {
             </button>
           ))}
         </div>
-        <button type="button" aria-label="Next hero photograph" onClick={() => go(index + 1)} className={arrow}><ChevronRight className="size-4" /></button>
-        <button type="button" aria-label={playing ? "Pause slideshow" : "Play slideshow"} onClick={() => setPlaying((p) => !p)} className="ml-1 grid size-8 place-items-center border border-kr-ivory/30 text-kr-ivory/75 transition-colors hover:text-kr-ivory">{playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}</button>
+        <button type="button" aria-label="Next hero photograph" onClick={() => go(index + 1)} className={arrow}><CaretRightIcon className="size-4" /></button>
+        <button type="button" aria-label={playing ? "Pause slideshow" : "Play slideshow"} onClick={() => setPlaying((p) => !p)} className="ml-1 grid size-8 place-items-center rounded-full border border-kr-ivory/30 text-kr-ivory/75 transition-colors hover:text-kr-ivory">{playing ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}</button>
       </div>
 
       <div className="relative z-20 -mb-16 px-4 md:px-6"><AvailabilityBar id="hero" /></div>

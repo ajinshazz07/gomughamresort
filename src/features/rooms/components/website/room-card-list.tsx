@@ -16,9 +16,9 @@ export function RoomCardList({ roomTypes, headingLevel = 2, label = "Rooms" }: {
         <li key={t.id} className="flex">
           <Link
             href={`/rooms/${t.slug}`}
-            className="group flex h-full w-full flex-col overflow-hidden rounded-lg border border-kr-outline-variant bg-kr-surface-lowest transition-colors duration-100 hover:border-kr-primary"
+            className="group flex h-full w-full flex-col overflow-hidden rounded-card border border-kr-outline-variant bg-kr-surface-lowest transition-colors duration-100 hover:border-kr-primary"
           >
-            <div className="relative aspect-[4/3] overflow-hidden bg-kr-surface-low">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-media bg-kr-surface-low">
               <CmsImage media={t.images[0] ?? roomFallbackImage(t.slug, t.name)} sizes="(min-width: 768px) 33vw, 100vw" />
             </div>
             <div className="flex flex-1 flex-col justify-between gap-4 p-6">
@@ -34,7 +34,7 @@ export function RoomCardList({ roomTypes, headingLevel = 2, label = "Rooms" }: {
                     const Icon = amenityIcon(a);
                     return (
                       <li key={a} className="flex items-center gap-1 font-kr-body text-sm text-kr-on-surface-variant">
-                        <Icon className="size-4 shrink-0 text-kr-primary" aria-hidden="true" />
+                        <Icon weight="duotone" className="size-5 shrink-0 text-kr-primary" aria-hidden="true" />
                         <span>{a}</span>
                       </li>
                     );

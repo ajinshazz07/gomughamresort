@@ -41,7 +41,7 @@ export function HeroSection({ content, media, first }: SectionProps<"hero">) {
         <div>
           <CmsLink
             href={content.ctaHref}
-            className={`inline-flex min-h-10 items-center justify-center rounded-md px-6 py-2 font-kr-body text-sm font-medium transition-colors duration-100 ${
+            className={`inline-flex min-h-10 items-center justify-center rounded-full px-6 py-2 font-kr-body text-sm font-medium transition-colors duration-100 ${
               dark ? "bg-white text-kr-primary hover:bg-kr-surface-low" : "bg-kr-primary text-white hover:bg-kr-primary-container"
             }`}
           >

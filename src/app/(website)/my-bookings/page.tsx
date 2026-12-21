@@ -39,7 +39,7 @@ async function Bookings() {
       {bookings.length ? (
         <ul aria-label="Your bookings" className="mt-8 grid gap-3">
           {bookings.map((b) => (
-            <li key={b.id} className="grid gap-1 rounded-lg border p-4 sm:grid-cols-[1fr_auto] sm:items-center">
+            <li key={b.id} className="grid gap-1 rounded-card border p-4 sm:grid-cols-[1fr_auto] sm:items-center">
               <div className="grid gap-0.5">
                 <Link href={`/my-bookings/${b.reference}`} className="font-medium underline underline-offset-4">
                   {b.reference}
@@ -57,7 +57,7 @@ async function Bookings() {
           ))}
         </ul>
       ) : (
-        <p className="mt-10 rounded-lg border p-6 text-center text-muted-foreground">You have no bookings yet.</p>
+        <p className="mt-10 rounded-card border p-6 text-center text-muted-foreground">You have no bookings yet.</p>
       )}
       <Link href="/book" className="mt-6 inline-block text-sm underline underline-offset-4">
         Book a stay

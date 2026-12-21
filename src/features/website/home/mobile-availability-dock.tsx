@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChevronUp, X } from "lucide-react";
+import { CalendarBlankIcon, CaretUpIcon, XIcon } from "@/shared/ui/icons";
 import { useEffect, useState } from "react";
 import { AvailabilityBar } from "./availability-bar";
 
@@ -44,7 +44,7 @@ export function MobileAvailabilityDock() {
       {open ? (
         <div className="relative max-h-[75svh] overflow-y-auto border-t border-kr-sand bg-kr-ivory">
           <button type="button" aria-label="Close availability form" onClick={() => setOpen(false)} className="absolute top-2 right-2 z-10 grid size-8 place-items-center text-kr-charcoal">
-            <X className="size-4" aria-hidden="true" />
+            <XIcon className="size-4" aria-hidden="true" />
           </button>
           <AvailabilityBar id="dock" />
         </div>
@@ -55,9 +55,9 @@ export function MobileAvailabilityDock() {
         onClick={() => setOpen((o) => !o)}
         className="eyebrow flex w-full items-center justify-center gap-3 bg-kr-navy px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-kr-ivory shadow-[0_-12px_30px_-12px_rgba(0,0,0,0.45)]"
       >
-        <CalendarDays className="size-4" aria-hidden="true" />
+        <CalendarBlankIcon className="size-4" aria-hidden="true" />
         {open ? "Hide dates & guests" : "Check availability"}
-        <ChevronUp className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        <CaretUpIcon className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
     </div>
   );

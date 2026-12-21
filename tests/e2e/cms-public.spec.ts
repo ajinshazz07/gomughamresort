@@ -36,6 +36,11 @@ test("a page marked show-in-nav appears in the header", async ({ page }) => {
   await publishTestPage({ slug, title: `Nav ${slug}`, showInNav: true, sections: [{ type: "text", content: { body: "Hi" } }] });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
+  // Wide screens show the pages in the header's nav row; there is no Menu button there.
+  await expect(page.getByRole("banner").getByRole("navigation", { name: "Main" }).getByRole("link", { name: `Nav ${slug}` })).toHaveAttribute("href", `/${slug}`);
+  await expect(page.getByRole("banner").getByRole("button", { name: "Menu" })).toHaveCount(0);
+  // Narrower screens keep them in the Menu panel.
+  await page.setViewportSize({ width: 1024, height: 800 });
   await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: `Nav ${slug}` })).toHaveAttribute("href", `/${slug}`);
 });

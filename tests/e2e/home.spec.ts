@@ -19,13 +19,27 @@ test("the home page shows the room cards, each linking to its room page", async 
 test("the hero availability bar opens the booking page with the chosen dates", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  await page.locator("#hero-in").fill("2027-02-10");
-  await page.locator("#hero-out").fill("2027-02-12");
-  await page.getByRole("form", { name: "Suite availability search" }).first().getByRole("button", { name: "Check availability" }).click();
-  await expect(page).toHaveURL(/\/book\?.*checkIn=2027-02-10.*checkOut=2027-02-12.*adults=2/);
+  const form = page.getByRole("form", { name: "Suite availability search" }).first();
+  await form.getByRole("button", { name: /Check-in/ }).click();
+  const calendar = form.getByRole("button", { name: "Next month" });
+  for (let i = 0; i < 24 && !(await form.getByRole("button", { name: "10 February 2027" }).isVisible()); i++) await calendar.click();
+  await form.getByRole("button", { name: "10 February 2027" }).click();
+  await form.getByRole("button", { name: "12 February 2027" }).click();
+  await form.getByRole("button", { name: "SEARCH" }).click();
+  await expect(page).toHaveURL(/\/book\?.*checkIn=2027-02-10.*checkOut=2027-02-12.*adults=2.*rooms=1/);
+});
+
+test("searching without dates stays on the home page and opens the calendar", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const form = page.getByRole("form", { name: "Suite availability search" }).first();
+  await form.getByRole("button", { name: "SEARCH" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(form.getByRole("button", { name: "Next month" })).toBeVisible();
 });
 
 test("the MENU panel lists the sections, the rooms and the booking pages", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
   await page.goto("/");
   await page.getByRole("button", { name: "Menu" }).click();
   const menu = page.getByRole("dialog", { name: "Menu" });

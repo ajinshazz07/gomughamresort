@@ -58,15 +58,15 @@ export default async function MyBookingPage({ params }: PageProps<"/my-bookings/
         <p className="font-medium">{statusLine}</p>
       </div>
       {payable ? (
-        <p className="rounded-lg bg-muted p-4">
+        <p className="rounded-card bg-muted p-4">
           Waiting for payment until {resortTimeLabel(windowEnd!)} (<HoldCountdown expiresAt={windowEnd!} /> left).
           Pay {formatInr(booking.totalMinor)} to confirm your booking.
         </p>
       ) : waiting && windowEnd === null ? (
-        <p className="rounded-lg bg-muted p-4">Waiting for payment. The resort will contact you to confirm.</p>
+        <p className="rounded-card bg-muted p-4">Waiting for payment. The resort will contact you to confirm.</p>
       ) : null}
       {expired ? (
-        <p role="alert" className="rounded-lg border border-destructive/40 p-4">This booking has expired. Its rooms are released.</p>
+        <p role="alert" className="rounded-card border border-destructive/40 p-4">This booking has expired. Its rooms are released.</p>
       ) : null}
       {snapshot && booking.status !== "hold" ? <BookingProgress key={`${snapshot.status}-${snapshot.payment}-${snapshot.refund}`} bookingId={booking.id} initial={snapshot} /> : null}
       <PayButton bookingId={booking.id} amountLabel={formatInr(booking.totalMinor)} payable={payable} />

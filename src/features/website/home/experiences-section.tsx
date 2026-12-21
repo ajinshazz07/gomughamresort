@@ -21,7 +21,7 @@ export function ExperiencesSection({ images }: { images?: SiteImages }) {
   };
 
   return (
-    <section id="experiences" aria-labelledby="experiences-heading" className="bg-kr-sand/40 py-20 text-kr-charcoal md:py-28">
+    <section id="experiences" aria-labelledby="experiences-heading" className="bg-kr-lilac/60 py-20 text-kr-charcoal md:py-28">
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-start gap-12 px-4 md:px-6 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <p className="eyebrow mb-3 text-kr-secondary">{EXPERIENCES.eyebrow}</p>
@@ -55,7 +55,7 @@ export function ExperiencesSection({ images }: { images?: SiteImages }) {
         </div>
 
         <div id="experience-panel" role="tabpanel" aria-labelledby={`experience-tab-${active}`} className="lg:col-span-7">
-          <div className="relative aspect-[4/3] overflow-hidden bg-kr-charcoal lg:ml-auto lg:w-[90%]">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-media bg-kr-charcoal lg:ml-auto lg:w-[90%]">
             {items.map((item, i) => (
               <Image
                 key={item.title}
@@ -68,7 +68,7 @@ export function ExperiencesSection({ images }: { images?: SiteImages }) {
               />
             ))}
           </div>
-          <div className="relative -mt-10 ml-4 w-[calc(100%-2rem)] max-w-md border border-kr-sand bg-kr-ivory p-6 shadow-sm lg:-mt-12 lg:ml-0">
+          <div className="relative -mt-10 ml-4 w-[calc(100%-2rem)] max-w-md rounded-card border border-kr-sand bg-kr-ivory p-6 shadow-sm lg:-mt-12 lg:ml-0">
             <p className="eyebrow text-[0.625rem] text-kr-secondary">Arranged at the front desk · 0{active + 1}</p>
             <p className="mt-3 font-kr-wordmark text-xl">{items[active].title}</p>
             <p className="mt-2 font-kr-label text-xs leading-relaxed font-light text-kr-charcoal/70">Ask when you arrive and we will plan it around the tide, the weather and your pace.</p>

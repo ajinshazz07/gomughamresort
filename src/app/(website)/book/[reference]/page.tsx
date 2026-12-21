@@ -34,7 +34,7 @@ export default async function HeldBookingPage({ params }: PageProps<"/book/[refe
     return (
       <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
         <h1 className="wordmark text-2xl leading-tight md:text-4xl">Booking {booking.reference}</h1>
-        <p role="alert" className="rounded-lg border border-destructive/40 p-4">This booking has expired. Please search again.</p>
+        <p role="alert" className="rounded-card border border-destructive/40 p-4">This booking has expired. Please search again.</p>
         <Link href={`/book?${again}`} className="justify-self-start underline underline-offset-4">Search again</Link>
       </div>
     );
@@ -44,7 +44,7 @@ export default async function HeldBookingPage({ params }: PageProps<"/book/[refe
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
       <h1 className="wordmark text-2xl leading-tight md:text-4xl">Booking {booking.reference}</h1>
-      <p className="rounded-lg bg-muted p-4">
+      <p className="rounded-card bg-muted p-4">
         Held for you until {resortTimeLabel(booking.holdExpiresAt!)} (<HoldCountdown expiresAt={booking.holdExpiresAt!} /> left). Enter your details to keep it.
       </p>
       <BookingSummary booking={booking} />

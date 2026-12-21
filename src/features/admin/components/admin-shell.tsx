@@ -1,18 +1,16 @@
 "use client";
 
-import {
-  BarChart3, Bed, Bell, CalendarCheck, CreditCard, FileText, Globe, ImageIcon, LayoutDashboard,
-  Menu, MessageSquare, Search, Settings, Tag, Users, Warehouse, X, ExternalLink, type LucideIcon,
-} from "lucide-react";
+import { ArrowSquareOutIcon, BedIcon, BellSimpleIcon, CalendarCheckIcon, ChartBarIcon, ChatCircleIcon, CreditCardIcon, FileTextIcon, GearIcon, GlobeIcon, ImageIcon, ListIcon, MagnifyingGlassIcon, SquaresFourIcon, TagIcon, UsersIcon, WarehouseIcon, XIcon } from "@/shared/ui/icons";
+import type { Icon } from "@/shared/ui/icons";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import type { NavIcon } from "../lib/nav";
 
-const ICONS: Record<NavIcon, LucideIcon> = {
-  dashboard: LayoutDashboard, cms: FileText, siteImages: ImageIcon, rooms: Bed, rates: Tag, inventory: Warehouse,
-  bookings: CalendarCheck, guests: Users, enquiries: MessageSquare, payments: CreditCard, ota: Globe, reports: BarChart3, settings: Settings,
+const ICONS: Record<NavIcon, Icon> = {
+  dashboard: SquaresFourIcon, cms: FileTextIcon, siteImages: ImageIcon, rooms: BedIcon, rates: TagIcon, inventory: WarehouseIcon,
+  bookings: CalendarCheckIcon, guests: UsersIcon, enquiries: ChatCircleIcon, payments: CreditCardIcon, ota: GlobeIcon, reports: ChartBarIcon, settings: GearIcon,
 };
 
 export type ShellNavItem = { label: string; href?: string; icon: NavIcon };
@@ -56,7 +54,7 @@ export function AdminShell({
             </span>
           </Link>
           <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid size-8 place-items-center rounded-md text-white/70 hover:bg-white/10 md:hidden">
-            <X className="size-5" aria-hidden="true" />
+            <XIcon className="size-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -66,7 +64,7 @@ export function AdminShell({
             if (!s.href) {
               return (
                 <div key={s.label} title="Coming in a later phase" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-white/40">
-                  <Icon className="size-[18px]" aria-hidden="true" />
+                  <Icon weight="light" className="size-5" aria-hidden="true" />
                   <span className="flex-1">{s.label}</span>
                   <span className="text-[10px] tracking-wider uppercase">soon</span>
                 </div>
@@ -81,7 +79,7 @@ export function AdminShell({
                 onClick={() => setOpen(false)}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition-colors ${active ? "bg-[#5b4fe0] text-white shadow-lg shadow-[#5b4fe0]/30" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
               >
-                <Icon className="size-[18px]" aria-hidden="true" />
+                <Icon weight={active ? "fill" : "regular"} className="size-5" aria-hidden="true" />
                 {s.label}
               </Link>
             );
@@ -95,7 +93,7 @@ export function AdminShell({
               <p className="font-semibold">Your website</p>
               <p className="text-white/70">See what guests see, then book a stay to test it.</p>
               <a href="/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#5b4fe0] px-3 py-2 font-medium hover:bg-[#6b60ea]">
-                View website <ExternalLink className="size-3.5" aria-hidden="true" />
+                View website <ArrowSquareOutIcon className="size-4" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -106,13 +104,13 @@ export function AdminShell({
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex items-center gap-3 border-b bg-background/90 px-4 py-3 backdrop-blur md:px-8">
           <button type="button" aria-label="Open menu" onClick={() => setOpen(true)} className="grid size-9 place-items-center rounded-lg border bg-card md:hidden">
-            <Menu className="size-5" aria-hidden="true" />
+            <ListIcon className="size-5" aria-hidden="true" />
           </button>
 
           {canSearch ? (
             <form action="/admin/bookings" role="search" className="relative max-w-md flex-1">
               <label htmlFor="admin-search" className="sr-only">Find a booking</label>
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <input
                 id="admin-search"
                 name="q"
@@ -128,7 +126,7 @@ export function AdminShell({
 
           <details className="relative">
             <summary aria-label={`Alerts${totalAlerts ? `, ${totalAlerts} need attention` : ""}`} className="relative grid size-10 cursor-pointer list-none place-items-center rounded-xl border bg-card [&::-webkit-details-marker]:hidden">
-              <Bell className="size-5" aria-hidden="true" />
+              <BellSimpleIcon className="size-5" aria-hidden="true" />
               {totalAlerts ? <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[11px] font-semibold text-white">{totalAlerts}</span> : null}
             </summary>
             <div className="absolute right-0 mt-2 w-72 rounded-xl border bg-card p-2 text-sm shadow-xl">

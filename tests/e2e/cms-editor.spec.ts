@@ -204,6 +204,7 @@ test("menu changes on a published page wait for Publish", async ({ page, browser
   const id = await publishTestPage({ slug, title, sections: [{ type: "text", content: { body: "x" } }] });
   const header = async () => {
     const v = await browser.newPage();
+    await v.setViewportSize({ width: 1024, height: 800 });
     await v.goto("/");
     await v.waitForLoadState("networkidle");
     await v.getByRole("banner").getByRole("button", { name: "Menu" }).click();

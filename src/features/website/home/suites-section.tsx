@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRightIcon } from "@/shared/ui/icons";
 import Image from "next/image";
 import Link from "next/link";
 import { roomFallbackImage } from "@/features/rooms/lib/room-visuals";
@@ -20,7 +20,7 @@ export async function SuitesSection() {
             const flip = i % 2 === 1;
             return (
               <article key={r.id} className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-14">
-                <div className={`relative aspect-[4/3] overflow-hidden rounded-sm bg-kr-sand lg:col-span-7 ${flip ? "lg:order-2" : "lg:order-1"}`}>
+                <div className={`relative aspect-[4/3] overflow-hidden rounded-media bg-kr-sand lg:col-span-7 ${flip ? "lg:order-2" : "lg:order-1"}`}>
                   {img ? <Image src={img.url} alt={img.alt} fill sizes="(min-width: 1024px) 700px, 100vw" className="object-cover" /> : null}
                 </div>
                 <div className={`lg:col-span-5 ${flip ? "lg:order-1 lg:pr-4" : "lg:order-2 lg:pl-4"}`}>
@@ -39,8 +39,8 @@ export async function SuitesSection() {
                     </ul>
                   ) : null}
                   <div className="mt-8 flex flex-wrap items-center gap-5">
-                    <Link href={`/rooms/${r.slug}`} className="inline-flex items-center gap-2.5 bg-kr-forest px-6 py-3.5 text-[11px] font-medium tracking-[0.2em] text-kr-ivory uppercase transition-colors hover:bg-kr-charcoal">
-                      Explore suite <ArrowRight className="size-3.5" aria-hidden="true" />
+                    <Link href={`/rooms/${r.slug}`} className="inline-flex items-center gap-2.5 rounded-full bg-kr-forest px-6 py-3.5 text-[11px] font-medium tracking-[0.2em] text-kr-ivory uppercase transition-colors hover:bg-kr-charcoal">
+                      Explore suite <ArrowRightIcon className="size-4" aria-hidden="true" />
                     </Link>
                     <Link href={`/book?roomType=${r.slug}`} className="border-b border-kr-charcoal/40 pb-1 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors hover:border-kr-charcoal">Check dates</Link>
                   </div>

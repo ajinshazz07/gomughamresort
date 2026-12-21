@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Sparkles, Waves } from "lucide-react";
+import { SparkleIcon, WavesIcon } from "@/shared/ui/icons";
 import { FACILITY_ICON_NAMES, facilityIcon, facilityInputSchema } from "@/features/cms/lib/facility-icons";
 
 describe("facility icons", () => {
@@ -9,8 +9,8 @@ describe("facility icons", () => {
   });
 
   it("falls back to sparkles for an unknown icon", () => {
-    expect(facilityIcon("waves")).toBe(Waves);
-    expect(facilityIcon("skull")).toBe(Sparkles);
+    expect(facilityIcon("waves")).toBe(WavesIcon);
+    expect(facilityIcon("skull")).toBe(SparkleIcon);
   });
 
   it("validates facility input", () => {
