@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BookingSummary } from "@/features/bookings/components/website/booking-summary";
-import { GuestDetailsForm } from "@/features/bookings/components/website/guest-details-form";
-import { HoldCountdown } from "@/features/bookings/components/website/hold-countdown";
-import { resortTimeLabel } from "@/shared/lib/format";
+import { CheckoutView } from "@/features/bookings/components/website/checkout-view";
+import { getPublicRoomTypes } from "@/features/rooms/services/public-rooms.service";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
 import { requireCustomer } from "@/features/auth/services/session";
-import { getBooking } from "@/features/bookings/services/bookings.service";
+import { getBooking, quoteHoldPlans } from "@/features/bookings/services/bookings.service";
 
 // Who is asking decides between the booking and a 404, so there is no shell worth showing first.
 export const instant = false;
@@ -41,22 +39,19 @@ export default async function HeldBookingPage({ params }: PageProps<"/book/[refe
   }
 
   const { data: profile } = await db.from("profiles").select("full_name, phone").eq("id", user.id).single();
+  const [rooms, quotes] = await Promise.all([getPublicRoomTypes(), quoteHoldPlans(db, booking.id)]);
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
-      <h1 className="wordmark text-2xl leading-tight md:text-4xl">Booking {booking.reference}</h1>
-      <p className="rounded-card bg-muted p-4">
-        Held for you until {resortTimeLabel(booking.holdExpiresAt!)} (<HoldCountdown expiresAt={booking.holdExpiresAt!} /> left). Enter your details to keep it.
-      </p>
-      <BookingSummary booking={booking} />
-      <GuestDetailsForm
-        defaults={{
-          bookingId: booking.id,
-          guestName: profile?.full_name ?? user.fullName ?? "",
-          guestEmail: user.email,
-          guestPhone: profile?.phone ?? "",
-          specialRequests: "",
-        }}
-      />
-    </div>
+    <CheckoutView
+      booking={booking}
+      room={rooms.find((r) => r.id === booking.roomTypeId)}
+      quotes={quotes}
+      defaults={{
+        bookingId: booking.id,
+        guestName: profile?.full_name ?? user.fullName ?? "",
+        guestEmail: user.email,
+        guestPhone: profile?.phone ?? "",
+        specialRequests: "",
+      }}
+    />
   );
 }

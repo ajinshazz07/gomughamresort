@@ -2,6 +2,7 @@ import { ArrowRightIcon } from "@/shared/ui/icons";
 import Image from "next/image";
 import Link from "next/link";
 import { roomFallbackImage } from "@/features/rooms/lib/room-visuals";
+import { RoomOffer, StaySummary } from "@/features/website/home/room-offer";
 import { getPublicRoomTypes } from "@/features/rooms/services/public-rooms.service";
 
 /** The accommodation cards, one per live room type. Occupancy, amenities and photos come from the rooms set up in the admin. */
@@ -14,6 +15,7 @@ export async function SuitesSection() {
         <p className="eyebrow text-kr-secondary">Accommodation</p>
         <h2 id="accommodation-heading" className="ed-h2 mt-4 max-w-2xl">Rooms, Cottages & Suites</h2>
         <p className="mt-4 max-w-xl font-kr-label text-[15px] leading-[1.8] font-light text-kr-charcoal/80">Each room faces the sea or the garden and has its own quiet sit-out.</p>
+        <StaySummary />
         <div className="mt-14 space-y-16 md:mt-16 lg:space-y-24">
           {rooms.map((r, i) => {
             const img = r.images[0] ?? roomFallbackImage(r.slug, r.name);
@@ -38,11 +40,12 @@ export async function SuitesSection() {
                       ))}
                     </ul>
                   ) : null}
+                  <RoomOffer slug={r.slug} />
                   <div className="mt-8 flex flex-wrap items-center gap-5">
                     <Link href={`/rooms/${r.slug}`} className="inline-flex items-center gap-2.5 rounded-full bg-kr-forest px-6 py-3.5 text-[11px] font-medium tracking-[0.2em] text-kr-ivory uppercase transition-colors hover:bg-kr-charcoal">
                       Explore suite <ArrowRightIcon className="size-4" aria-hidden="true" />
                     </Link>
-                    <Link href={`/book?roomType=${r.slug}`} className="border-b border-kr-charcoal/40 pb-1 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors hover:border-kr-charcoal">Check dates</Link>
+                    <Link href={`/rooms/${r.slug}`} className="border-b border-kr-charcoal/40 pb-1 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors hover:border-kr-charcoal">Photos & details</Link>
                   </div>
                 </div>
               </article>

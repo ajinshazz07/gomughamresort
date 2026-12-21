@@ -10,14 +10,14 @@ import { useActionForm } from "@/shared/hooks/use-action-form";
 import { guestDetailsSchema, type GuestDetails } from "@/features/bookings/schemas/schemas";
 import { completeBookingAction } from "@/app/(website)/book/actions";
 
-export function GuestDetailsForm({ defaults }: { defaults: GuestDetails }) {
+export function GuestDetailsForm({ defaults, className = "max-w-lg" }: { defaults: GuestDetails; className?: string }) {
   const { form, onSubmit, pending, error } = useActionForm(guestDetailsSchema, defaults, (v) =>
     completeBookingAction({ ...v, bookingId: defaults.bookingId }),
   );
   const { errors } = form.formState;
   const id = useId();
   return (
-    <form onSubmit={onSubmit} noValidate className="grid max-w-lg gap-4">
+    <form onSubmit={onSubmit} noValidate className={`grid gap-4 ${className}`}>
       <h2 className="text-lg font-semibold">Your details</h2>
       <FormField id={`${id}-name`} label="Full name" autoComplete="name" maxLength={100} {...form.register("guestName")} error={errors.guestName?.message} />
       <FormField id={`${id}-email`} label="Email" type="email" autoComplete="email" maxLength={254} {...form.register("guestEmail")} error={errors.guestEmail?.message} />

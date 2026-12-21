@@ -31,7 +31,7 @@ export default async function RoomPage({ params }: PageProps<"/rooms/[slug]">) {
   if (!room) notFound();
   const photos = room.images.length ? room.images : roomFallbackGallery(room.slug, room.name);
   const others = all.filter((r) => r.slug !== room.slug);
-  const bookHref = `/book?roomType=${room.slug}`;
+  const bookHref = "/#accommodation";
 
   return (
     <article className="mx-auto grid max-w-6xl gap-8 px-6 py-8 pb-28 md:py-12 lg:pb-12">

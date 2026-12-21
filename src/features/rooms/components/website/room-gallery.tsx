@@ -5,8 +5,11 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import type { MediaItem } from "@/shared/lib/media-url";
 
-/** Photo mosaic (desktop) / swipe strip (mobile) with a full-screen viewer. */
-export function RoomGallery({ images, name }: { images: MediaItem[]; name: string }) {
+/**
+ * Photo mosaic (desktop) / swipe strip (mobile) with a full-screen viewer. `layout="stagger"` is the checkout page's
+ * version: every photo in one scrolling column, wide and half-width rows alternating with the right-hand photo set lower.
+ */
+export function RoomGallery({ images, name, layout = "mosaic" }: { images: MediaItem[]; name: string; layout?: "mosaic" | "stagger" }) {
   const [open, setOpen] = useState<number | null>(null);
   const count = images.length;
   const step = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + count) % count)), [count]);
@@ -29,18 +32,33 @@ export function RoomGallery({ images, name }: { images: MediaItem[]; name: strin
   const thumb = "relative block overflow-hidden bg-muted";
   const img = (m: MediaItem, sizes: string, priority = false) => <Image src={m.url} alt={m.alt} fill sizes={sizes} preload={priority} className="object-cover transition-transform duration-300 hover:scale-105" />;
 
+  const stagger = layout === "stagger";
   return (
     <>
+      {stagger ? (
+        <ul aria-label={`${name} photos`} className="grid grid-cols-2 gap-3 pb-6 md:gap-4">
+          {images.map((m, i) => {
+            const wide = i % 3 === 0;
+            return (
+              <li key={m.id} className={`${wide ? "col-span-2" : i % 3 === 2 ? "mt-8 md:mt-12" : ""}`}>
+                <button type="button" onClick={() => setOpen(i)} aria-label={`Open photo ${i + 1} of ${count}`} className={`${thumb} w-full rounded-card ${wide ? "aspect-[16/10]" : "aspect-[4/5]"}`}>
+                  {img(m, wide ? "(min-width: 1024px) 45rem, 100vw" : "(min-width: 1024px) 22rem, 50vw", i === 0)}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
       {/* Mobile: swipe strip */}
-      <ul aria-label={`${name} photos`} className="-mx-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 sm:hidden">
+      {stagger ? null : <ul aria-label={`${name} photos`} className="-mx-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 sm:hidden">
         {images.map((m, i) => (
           <li key={m.id} className="w-[85%] shrink-0 snap-center">
             <button type="button" onClick={() => setOpen(i)} aria-label={`Open photo ${i + 1} of ${count}`} className={`${thumb} aspect-[4/3] w-full rounded-card`}>{img(m, "85vw", i === 0)}</button>
           </li>
         ))}
-      </ul>
+      </ul>}
       {/* Desktop: one large photo and up to four small ones */}
-      <div className="relative hidden gap-3 sm:grid sm:grid-cols-4 sm:grid-rows-2">
+      {stagger ? null : <div className="relative hidden gap-3 sm:grid sm:grid-cols-4 sm:grid-rows-2">
         <button type="button" onClick={() => setOpen(0)} aria-label={`Open photo 1 of ${count}`} className={`${thumb} col-span-2 row-span-2 aspect-[4/3] rounded-card`}>{img(images[0], "(min-width: 1024px) 40rem, 50vw", true)}</button>
         {smalls.map((m, i) => (
           <button key={m.id} type="button" onClick={() => setOpen(i + 1)} aria-label={`Open photo ${i + 2} of ${count}`} className={`${thumb} rounded-card ${span(i)}`}>{img(m, "(min-width: 1024px) 20rem, 25vw")}</button>
@@ -50,7 +68,7 @@ export function RoomGallery({ images, name }: { images: MediaItem[]; name: strin
             <ImagesIcon className="size-4" aria-hidden="true" /> Show all {count} photos
           </button>
         ) : null}
-      </div>
+      </div>}
       {open !== null ? (
         <div role="dialog" aria-modal="true" aria-label={`${name} photos`} className="fixed inset-0 z-50 flex items-center justify-center bg-kr-ink/90 p-4" onClick={() => setOpen(null)}>
           <button type="button" onClick={() => setOpen(null)} aria-label="Close photos" className="absolute top-4 right-4 inline-flex size-11 items-center justify-center rounded-full bg-white/15 text-white"><XIcon className="size-5" aria-hidden="true" /></button>

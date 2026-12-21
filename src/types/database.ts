@@ -731,6 +731,9 @@ isOneToOne: false
 "cancel_booking":
 { Args: { "p_booking_id": string,"p_reason": string }; Returns: undefined
                            },
+"change_hold_rate_plan":
+{ Args: { "p_booking_id": string,"p_rate_plan_id": string }; Returns: undefined
+                           },
 "check_in_booking":
 { Args: { "p_booking_id": string }; Returns: undefined
                            },
@@ -840,6 +843,11 @@ isOneToOne: false
                            },
 "request_refund":
 { Args: { "p_amount_minor": number,"p_payment_id": string,"p_reason": string }; Returns: string
+                           },
+"quote_hold_rate_plans":
+{ Args: { "p_booking_id": string }; Returns: {
+              "meal_plan": Database["public"]['Enums']["meal_plan"],"rate_plan_id": string,"rate_plan_name": string,"subtotal_minor": number,"tax_minor": number,"total_minor": number
+            }[]
                            },
 "search_availability":
 { Args: { "p_adults": number,"p_check_in": string,"p_check_out": string,"p_children": number,"p_rooms": number }; Returns: {

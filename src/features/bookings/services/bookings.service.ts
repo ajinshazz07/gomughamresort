@@ -154,6 +154,34 @@ export async function completeBooking(db: Db, input: GuestDetails): Promise<Book
   return booking;
 }
 
+/** A plan a held booking could switch to, with what the whole stay would cost on it (all rooms, GST included in `totalMinor`). */
+export type PlanQuote = { ratePlanId: string; ratePlanName: string; mealPlan: MealPlan; subtotalMinor: number; taxMinor: number; totalMinor: number };
+
+/**
+ * The rate plans of a held booking's room type, priced for its dates (the database does the pricing). Empty when the
+ * booking is not the caller's or the quote function is not installed yet, so the page then simply offers no breakfast option.
+ */
+export async function quoteHoldPlans(db: Db, bookingId: string): Promise<PlanQuote[]> {
+  const { data, error } = await db.rpc("quote_hold_rate_plans", { p_booking_id: bookingId });
+  if (error) {
+    if (error.code === "PGRST202" || error.code === "42501") return [];
+    throwBookingError(error);
+  }
+  return (data ?? []).map((r) => ({
+    ratePlanId: r.rate_plan_id, ratePlanName: r.rate_plan_name, mealPlan: r.meal_plan,
+    subtotalMinor: Number(r.subtotal_minor), taxMinor: Number(r.tax_minor), totalMinor: Number(r.total_minor),
+  }));
+}
+
+/** Switches a held booking between Room only and Bed and breakfast. The reference, rooms and hold timer stay the same. */
+export async function changeHoldMealPlan(db: Db, bookingId: string, mealPlan: "room_only" | "breakfast"): Promise<BookingView> {
+  const target = (await quoteHoldPlans(db, bookingId)).find((q) => q.mealPlan === mealPlan);
+  if (!target) throw new BookingError("That option isn't available for these dates.", 400);
+  const { error } = await db.rpc("change_hold_rate_plan", { p_booking_id: bookingId, p_rate_plan_id: target.ratePlanId });
+  if (error) throwBookingError(error);
+  return mustGet(db, bookingId);
+}
+
 export async function cancelOwnBooking(db: Db, id: string, reason: string): Promise<BookingView> {
   const { error } = await db.rpc("cancel_booking", { p_booking_id: id, p_reason: reason.slice(0, 500) });
   if (error) throwBookingError(error);

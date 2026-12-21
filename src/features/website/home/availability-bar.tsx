@@ -45,7 +45,7 @@ export function AvailabilityBar({ id, roomType, label = "Search", onDark = false
     <form
       ref={formRef}
       id={`${id}-availability`}
-      action="/book"
+      action="/#accommodation"
       method="get"
       aria-label="Suite availability search"
       onSubmit={(e) => { if (!range.checkIn || !range.checkOut) { e.preventDefault(); setOpen("dates"); } }}

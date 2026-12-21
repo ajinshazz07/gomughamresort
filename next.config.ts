@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
     // child processes; worker threads avoid them. Node 24.13.1+ ignores this with a warning (safe fallback).
     turbopackPluginRuntimeStrategy: "workerThreads",
   },
+  async redirects() {
+    // The room search now lives on the home page. Query strings (dates, guests) are carried over by Next.
+    return [{ source: "/book", destination: "/#accommodation", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {
