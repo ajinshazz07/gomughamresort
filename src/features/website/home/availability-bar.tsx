@@ -19,6 +19,15 @@ export function AvailabilityBar({ id, roomType, label = "Search", onDark = false
   const [guests, setGuests] = useState<Guests>({ adults: 2, children: 0, rooms: 1 });
   const [open, setOpen] = useState<"dates" | "guests" | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
+
+  // The calendar and guests panel open below the bar, which in the hero sits near the bottom of the screen: bring the
+  // whole panel into view (also inside the phone dock's own scroll area) instead of leaving it under the fold.
+  useEffect(() => {
+    if (!open) return;
+    const id = requestAnimationFrame(() => popRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+    return () => cancelAnimationFrame(id);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -30,7 +39,7 @@ export function AvailabilityBar({ id, roomType, label = "Search", onDark = false
   }, [open]);
 
   const pill = "rounded-[1.75rem] bg-kr-charcoal/[0.06] px-6 py-4 text-left text-kr-charcoal";
-  const popover = "absolute top-full left-0 z-30 mt-3 rounded-[1.75rem] border border-kr-sand bg-kr-ivory p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.45)]";
+  const popover = "scroll-mb-6 absolute top-full left-0 max-lg:static z-30 mt-3 rounded-[1.75rem] border border-kr-sand bg-kr-ivory p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.45)]";
 
   return (
     <form
@@ -48,14 +57,14 @@ export function AvailabilityBar({ id, roomType, label = "Search", onDark = false
           <ArrowRightIcon className="size-5" aria-hidden="true" />
           <span><span className="block font-kr-label text-sm text-kr-charcoal/70">Check-out</span><span className={`block font-kr-label text-lg ${range.checkOut ? "" : "text-kr-charcoal/45"}`}>{range.checkOut ? short(range.checkOut) : "Select Date"}</span></span>
         </button>
-        {open === "dates" ? <div className={popover}><RangeCalendar checkIn={range.checkIn} checkOut={range.checkOut} min={today ?? ""} onChange={(r) => { setRange(r); if (r.checkOut) setOpen(null); }} /></div> : null}
+        {open === "dates" ? <div ref={popRef} className={popover}><RangeCalendar checkIn={range.checkIn} checkOut={range.checkOut} min={today ?? ""} onChange={(r) => { setRange(r); if (r.checkOut) setOpen(null); }} /></div> : null}
       </div>
       <div className="relative flex-1">
         <button type="button" aria-expanded={open === "guests"} onClick={() => setOpen(open === "guests" ? null : "guests")} className={`${pill} block w-full`}>
           <span className="block font-kr-label text-sm text-kr-charcoal/70">Guests</span>
           <span className="block font-kr-label text-lg">{guestsLabel(guests.adults, guests.children, guests.rooms)}</span>
         </button>
-        {open === "guests" ? <div className={`${popover} w-full min-w-72`}><GuestsPopover {...guests} onChange={setGuests} /></div> : null}
+        {open === "guests" ? <div ref={popRef} className={`${popover} w-full min-w-72`}><GuestsPopover {...guests} onChange={setGuests} /></div> : null}
       </div>
       <input type="hidden" name="checkIn" value={range.checkIn} />
       <input type="hidden" name="checkOut" value={range.checkOut} />
