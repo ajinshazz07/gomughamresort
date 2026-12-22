@@ -43,7 +43,7 @@ export function CheckoutView({ booking, room, quotes, defaults }: { booking: Boo
       <Link href={back} className="inline-flex items-center gap-2 justify-self-start text-sm text-muted-foreground transition-colors hover:text-foreground">
         <ArrowLeftIcon className="size-4" aria-hidden="true" />Back to room selection
       </Link>
-      <CheckoutSteps current={2} />
+      <CheckoutSteps current={2} selectRoomHref={back} />
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h1 className="wordmark text-2xl leading-tight md:text-4xl">Complete your booking</h1>
         <p className="text-sm text-muted-foreground">Booking {booking.reference}</p>
