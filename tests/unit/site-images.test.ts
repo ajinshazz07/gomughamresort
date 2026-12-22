@@ -22,6 +22,6 @@ describe("site image slots", () => {
     expect(pickImage({}, "dining", fallback)).toBe(fallback);
     const mine = { src: "https://x/y.jpg", alt: "Mine" };
     expect(pickImage({ dining: mine }, "dining", fallback)).toBe(mine);
-    expect(pickImage({ wellness: mine }, "dining", fallback)).toBe(fallback);
+    expect(pickImage({ gallery1: mine }, "dining", fallback)).toBe(fallback);
   });
 });

@@ -50,16 +50,10 @@ export const DINING = {
   ],
 };
 
-export const WELLNESS = {
-  eyebrow: "Stillness",
-  title: "Rest, Restored",
-  text: "Simple, unhurried care in a quiet corner of the garden. Treatments can be arranged at the front desk during your stay.",
-  image: { src: "/assets/images/lotus-courtyard-detail.avif", alt: "A quiet stone courtyard with a lotus pond framed by dark teak pillars", caption: "The courtyard · A quiet place to begin or end the day" },
-  items: [
-    { title: "Warm Oil Massage", length: "60 minutes", text: "Long, steady strokes with warm herbal oil to ease a long journey." },
-    { title: "Head & Shoulder Care", length: "45 minutes", text: "A focused treatment for tired necks and shoulders after travel." },
-    { title: "Morning Yoga", length: "45 minutes", text: "A gentle practice on the lawn as the sea breeze comes in." },
-  ],
+export const OCCASIONS = {
+  eyebrow: "Occasions",
+  title: "Gather by the Sea",
+  text: "Planning something with your team, family or friends? Choose the occasion and tell us what you have in mind.",
 };
 
 export const PRINCIPLES = {

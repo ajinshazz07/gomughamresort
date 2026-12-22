@@ -48,12 +48,12 @@ test("a photo can be deleted from the Site images picker, but not while it is sh
   const spareAlt = `Spare ${Date.now()}`;
   const used = await createTestMedia(usedAlt, "tests/e2e/fixtures/sample.jpg");
   const spare = await createTestMedia(spareAlt, "tests/e2e/fixtures/sample-2.jpg");
-  await serviceClient().from("site_settings").update({ setting_value: used.id }).eq("setting_key", "image.wellness");
+  await serviceClient().from("site_settings").update({ setting_value: used.id }).eq("setting_key", "image.dining");
   await refreshPublicCms();
   await loginAsStaff(page, "editor");
   try {
     await page.goto("/admin/site-images");
-    const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Wellness photo" }) });
+    const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Dining photo" }) });
     await card.getByRole("button", { name: "Choose image" }).click();
     // The photo in use has no Delete button; the spare one does.
     const tiles = card.getByRole("list", { name: "Media library choices" }).getByRole("listitem");
@@ -68,9 +68,9 @@ test("a photo can be deleted from the Site images picker, but not while it is sh
     const item = page.getByRole("list", { name: "Media library" }).getByRole("listitem").filter({ has: page.getByAltText(usedAlt, { exact: true }) });
     await item.getByRole("button", { name: "Delete" }).click();
     await item.getByRole("button", { name: "Yes, delete" }).click();
-    await expect(item.getByRole("alert")).toContainText("Wellness photo");
+    await expect(item.getByRole("alert")).toContainText("Dining photo");
     expect(await getMediaRow(used.id)).not.toBeNull();
   } finally {
-    await resetSlot("wellness");
+    await resetSlot("dining");
   }
 });

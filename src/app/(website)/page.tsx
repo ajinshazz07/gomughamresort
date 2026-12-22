@@ -5,7 +5,7 @@ import { GallerySection } from "@/features/website/home/gallery-section";
 import { HeroSlideshow } from "@/features/website/home/hero-slideshow";
 import { SearchUrlSync } from "@/features/website/home/search-url-sync";
 import { MobileAvailabilityDock } from "@/features/website/home/mobile-availability-dock";
-import { AboutSection, ContactSection, DiningSection, PolicySection, PrinciplesSection, WellnessSection } from "@/features/website/home/home-sections";
+import { AboutSection, ContactSection, DiningSection, PolicySection, OccasionsSection, PrinciplesSection } from "@/features/website/home/home-sections";
 import { ExperiencesSection } from "@/features/website/home/experiences-section";
 import { SuitesSection } from "@/features/website/home/suites-section";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Twelve rooms, cottages and suites by the sea at Kovalam, Kerala. Book direct with the full price shown before you pay.",
 };
 
-/** The one-page home design: hero, about, rooms, experiences, dining, wellness, gallery, policy and contact. The text is fixed in code; rooms are live from the booking system. */
+/** The one-page home design: hero, about, rooms, experiences, dining, occasions, gallery, policy and contact. The text is fixed in code; rooms are live from the booking system. */
 export default async function HomePage() {
   const [s, images] = await Promise.all([getPublicSettings(), getSiteImages()]);
   return (
@@ -26,7 +26,7 @@ export default async function HomePage() {
       <SuitesSection />
       <ExperiencesSection images={images} />
       <DiningSection images={images} />
-      <WellnessSection images={images} />
+      <OccasionsSection />
       <GallerySection images={images} />
       <PrinciplesSection />
       <PolicySection />

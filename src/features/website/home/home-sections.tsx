@@ -2,7 +2,8 @@ import { EnquiryForm } from "@/features/contact/components/enquiry-form";
 import { EnvelopeSimpleIcon, MapPinIcon, PhoneIcon, WhatsappLogoIcon } from "@/shared/ui/icons";
 import Image from "next/image";
 import Link from "next/link";
-import { ABOUT, DINING, POLICY, PRINCIPLES, WELLNESS } from "./content";
+import { OCCASION_PAGES } from "@/features/website/occasions/content";
+import { ABOUT, DINING, POLICY, OCCASIONS, PRINCIPLES } from "./content";
 import { AvailabilityBar } from "./availability-bar";
 import { pickImage, type SiteImages } from "../lib/site-images";
 
@@ -65,33 +66,25 @@ export function DiningSection({ images }: { images?: SiteImages }) {
   );
 }
 
-export function WellnessSection({ images }: { images?: SiteImages }) {
-  const photo = pickImage(images, "wellness", WELLNESS.image);
+export function OccasionsSection() {
   return (
-    <section id="wellness" aria-labelledby="wellness-heading" className="bg-kr-ivory py-20 text-kr-charcoal md:py-28">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-4 md:px-6 lg:grid-cols-12 lg:gap-16">
-        <figure className="order-2 lg:order-1 lg:col-span-6">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-media bg-kr-sand/30">
-            <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
-          </div>
-          <figcaption className="mt-3 text-[11px] tracking-[0.14em] text-kr-charcoal/60 uppercase">{WELLNESS.image.caption}</figcaption>
-        </figure>
-        <div className="order-1 lg:order-2 lg:col-span-6">
-          <p className="eyebrow mb-3 text-kr-secondary">{WELLNESS.eyebrow}</p>
-          <h2 id="wellness-heading" className="ed-h2">{WELLNESS.title}</h2>
-          <p className="mt-4 font-kr-label text-sm leading-[1.85] font-light text-kr-charcoal/75 sm:text-[15px]">{WELLNESS.text}</p>
-          <ul className="mt-8 divide-y divide-kr-sand border-t border-kr-sand">
-            {WELLNESS.items.map((w) => (
-              <li key={w.title} className="py-5">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="font-kr-wordmark text-xl sm:text-2xl">{w.title}</h3>
-                  <span className="eyebrow shrink-0 text-[10px] tracking-[0.2em] text-kr-secondary">{w.length}</span>
-                </div>
-                <p className="mt-2 font-kr-label text-sm leading-relaxed font-light text-kr-charcoal/75">{w.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section id="occasions" aria-labelledby="occasions-heading" className="bg-kr-ivory py-20 text-kr-charcoal md:py-28">
+      <div className="mx-auto max-w-[1200px] px-4 md:px-6">
+        <p className="eyebrow mb-3 text-kr-secondary">{OCCASIONS.eyebrow}</p>
+        <h2 id="occasions-heading" className="ed-h2">{OCCASIONS.title}</h2>
+        <p className="mt-4 max-w-xl font-kr-label text-sm leading-[1.85] font-light text-kr-charcoal/75 sm:text-[15px]">{OCCASIONS.text}</p>
+        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {OCCASION_PAGES.map((o) => (
+            <li key={o.slug}>
+              <Link href={`/occasions/${o.slug}`} className="group grid gap-4">
+                <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-media bg-kr-sand/30">
+                  <Image src={o.image.src} alt="" fill sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
+                </span>
+                <h3 className="font-kr-wordmark text-xl sm:text-2xl">{o.title}</h3>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -10,7 +10,7 @@ import { BedIcon, CalendarCheckIcon, ReceiptIcon } from "@/shared/ui/icons";
 import { HeaderScroll } from "./header-scroll";
 import { MenuDrawer } from "./menu-drawer";
 
-const SECTIONS: [string, string][] = [["Home", "/#home"], ["About", "/#about"], ["Accommodation", "/#accommodation"], ["Experiences", "/#experiences"], ["Dining", "/#dining"], ["Wellness", "/#wellness"], ["Gallery", "/#gallery"], ["Resort policy", "/#resort-policy"], ["Contact", "/#contact"]];
+const SECTIONS: [string, string][] = [["Home", "/#home"], ["About", "/#about"], ["Accommodation", "/#accommodation"], ["Experiences", "/#experiences"], ["Dining", "/#dining"], ["Occasions", "/#occasions"], ["Gallery", "/#gallery"], ["Resort policy", "/#resort-policy"], ["Contact", "/#contact"]];
 
 export async function SiteHeader() {
   const [settings, nav] = await Promise.all([getPublicSettings(), getNavPages()]);

@@ -7,10 +7,15 @@ import { serviceClient } from "./helpers/supabase-admin";
 test("on a wide screen the header shows every section link in one row", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await page.mouse.move(720, 450);
+  await page.mouse.wheel(0, 700); // the row of links appears once the page scrolls
   const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
-  for (const name of ["Home", "About", "Accommodation", "Experiences", "Dining", "Wellness", "Gallery", "Resort policy", "Contact"]) {
+  for (const name of ["Home", "About", "Accommodation", "Experiences", "Dining", "Occasions", "Gallery", "Resort policy", "Contact"]) {
     await expect(nav.getByRole("link", { name })).toBeVisible();
   }
+  await expect(nav.getByRole("link", { name: "Wellness" })).toHaveCount(0);
+  const occasions = page.locator("#occasions");
+  await expect(occasions.getByRole("heading", { level: 3 })).toHaveText(["Corporate Offsite", "Weddings & Celebrations", "Events and Experiences", "Gift Card"]);
   await nav.getByRole("link", { name: "Contact" }).click();
   await expect(page).toHaveURL(/#contact$/);
 });
