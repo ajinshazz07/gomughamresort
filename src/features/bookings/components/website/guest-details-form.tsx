@@ -55,6 +55,8 @@ export function GuestDetailsForm({ defaults, party, amountLabel }: { defaults: G
 
   const problem = (text: string | undefined, key: string) =>
     text ? <p id={`${id}-${key}-error`} role="alert" className="text-sm text-destructive">{text}</p> : null;
+  // Only the required fields: the optional ones have their own message beside them.
+  const missingRequired = Boolean(errors.guestName || errors.guestEmail || errors.phoneNumber);
   const card = "grid gap-4 rounded-card border bg-card p-5 shadow-sm sm:p-6";
 
   return (
@@ -62,8 +64,11 @@ export function GuestDetailsForm({ defaults, party, amountLabel }: { defaults: G
       <section aria-labelledby={`${id}-details`} className={card}>
         <h2 id={`${id}-details`} className="text-lg font-semibold">Guest details</h2>
         <p className="text-sm text-muted-foreground">Guests: {party}</p>
-        <FormField id={`${id}-name`} label="Full name" autoComplete="name" maxLength={100} {...form.register("guestName")} error={errors.guestName?.message} />
-        <FormField id={`${id}-email`} label="Email" type="email" autoComplete="email" maxLength={254} {...form.register("guestEmail")} error={errors.guestEmail?.message} />
+        {missingRequired ? (
+          <p role="alert" className="text-sm font-medium text-destructive">Please fill in the fields marked * to continue.</p>
+        ) : null}
+        <FormField id={`${id}-name`} label="Full name" required autoComplete="name" maxLength={100} {...form.register("guestName")} error={errors.guestName?.message} />
+        <FormField id={`${id}-email`} label="Email" required type="email" autoComplete="email" maxLength={254} {...form.register("guestEmail")} error={errors.guestEmail?.message} />
         <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-start gap-3">
           <div className="grid gap-2">
             <Label htmlFor={`${id}-code`}>Country code</Label>
@@ -72,7 +77,7 @@ export function GuestDetailsForm({ defaults, party, amountLabel }: { defaults: G
               {COUNTRY_CODES.map(([code, name]) => <option key={code} value={code}>{code} {name}</option>)}
             </select>
           </div>
-          <FormField id={`${id}-phone`} label="Mobile number" type="tel" autoComplete="tel-national" maxLength={20} {...form.register("phoneNumber")} error={errors.phoneNumber?.message} />
+          <FormField id={`${id}-phone`} label="Mobile number" required type="tel" autoComplete="tel-national" maxLength={20} {...form.register("phoneNumber")} error={errors.phoneNumber?.message} />
         </div>
       </section>
 

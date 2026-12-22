@@ -46,11 +46,22 @@ for (const [device, viewport] of [["desktop", { width: 1280, height: 800 }], ["p
       await expect(page.getByRole("complementary", { name: "Your booking" })).toContainText("₹13,650");
       await noSidewaysScroll();
 
+      // required fields carry a red *, the optional ones don't
+      const form = page.locator("#guest-details");
+      for (const label of ["Full name", "Email", "Mobile number"]) {
+        await expect(form.locator("label", { hasText: label })).toHaveText(`${label}*`);
+      }
+      await expect(form.locator("label", { hasText: "Dietary requirements" })).toHaveText("Dietary requirements");
+
       const confirm = page.getByRole("button", { name: "Confirm & Pay" });
+      const missing = page.getByText("Please fill in the fields marked * to continue.");
+      await expect(missing).toHaveCount(0);
       await confirm.click();
       await expect(page.getByText("Enter a valid phone number.")).toBeVisible();
+      await expect(missing).toBeVisible();
 
       await page.getByRole("textbox", { name: "Mobile number" }).fill("98470 33333");
+      await expect(missing).toHaveCount(0);
       await page.getByLabel("Special occasion").selectOption("Anniversary");
       await page.reload(); // what was typed is kept
       await expect(page.getByRole("textbox", { name: "Mobile number" })).toHaveValue("98470 33333");
