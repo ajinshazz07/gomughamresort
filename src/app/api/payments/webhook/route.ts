@@ -13,6 +13,8 @@ export async function POST(request: Request) {
       request.headers.get("x-razorpay-signature"),
       request.headers.get("x-razorpay-event-id"),
     );
+    // Rejected deliveries are not stored in payment_events, so this line is their only trace.
+    if (status !== 200) console.warn(`payment webhook rejected: ${status} ${outcome}`);
     return Response.json({ outcome }, { status, headers: NO_STORE });
   } catch (e) {
     console.error("payment webhook failed", e instanceof Error ? e.message : "unknown error");
