@@ -1,5 +1,6 @@
 import { EnvelopeSimpleIcon, PhoneIcon, WavesIcon } from "@/shared/ui/icons";
 import Link from "next/link";
+import { BookStayLink } from "@/features/website/components/book-stay-link";
 import { Suspense } from "react";
 import { HeaderAccount } from "@/features/auth/components/header-account";
 import { HeaderLogin, HeaderLoginFallback } from "@/features/auth/components/header-login";
@@ -32,7 +33,7 @@ export async function SiteHeader() {
       </nav>
       <div className="eyebrow flex flex-col gap-4 border-t border-white/20 pt-6">
         <Link href="/rooms" className="flex items-center gap-3"><BedIcon weight="duotone" className="size-5 shrink-0" aria-hidden="true" />All rooms & rates</Link>
-        <Link href="/book" className="flex items-center gap-3"><CalendarCheckIcon weight="duotone" className="size-5 shrink-0" aria-hidden="true" />Book a stay</Link>
+        <Link href="/#accommodation" className="flex items-center gap-3"><CalendarCheckIcon weight="duotone" className="size-5 shrink-0" aria-hidden="true" />Book a stay</Link>
         <Link href="/my-bookings" className="flex items-center gap-3"><ReceiptIcon weight="duotone" className="size-5 shrink-0" aria-hidden="true" />My bookings & payment status</Link>
         <Suspense fallback={<Link href="/login">Login</Link>}>
           <HeaderAccount />
@@ -71,9 +72,9 @@ export async function SiteHeader() {
             <Suspense fallback={<HeaderLoginFallback />}>
               <HeaderLogin />
             </Suspense>
-            <Link href="/book" data-book-cta className="eyebrow inline-flex min-h-10 items-center rounded-full border border-current px-3 max-[339px]:px-2 max-[339px]:tracking-[0.08em]! text-[0.625rem] whitespace-nowrap transition-colors hover:bg-white/15 sm:min-h-11 sm:px-4 sm:text-[0.6875rem] md:px-6 xl:min-h-11 xl:px-8">
+            <BookStayLink data-book-cta className="eyebrow inline-flex min-h-10 items-center rounded-full border border-current px-3 max-[339px]:px-2 max-[339px]:tracking-[0.08em]! text-[0.625rem] whitespace-nowrap transition-colors hover:bg-white/15 sm:min-h-11 sm:px-4 sm:text-[0.6875rem] md:px-6 xl:min-h-11 xl:px-8">
               Book a stay
-            </Link>
+            </BookStayLink>
           </div>
         </div>
         <nav aria-label="Main" data-desktop-nav className="hidden items-center justify-center gap-8 border-t border-current/20 2xl:gap-12">

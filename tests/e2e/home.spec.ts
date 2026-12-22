@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("the home page shows the room cards, each linking to its room page", async ({ page }) => {
+test("the home page shows the room cards, each linking to its room page and on to checkout", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const accommodation = page.locator("#accommodation");
@@ -14,9 +14,12 @@ test("the home page shows the room cards, each linking to its room page", async 
     .click();
   await expect(page).toHaveURL(/\/rooms\/garden-cottage$/);
   await expect(page.getByRole("heading", { level: 1, name: "Garden Cottage" })).toBeVisible();
+  await page.locator("a:visible", { hasText: "Check dates" }).first().click();
+  await expect(page).toHaveURL(/\/book\/room\/garden-cottage$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Garden Cottage" })).toBeVisible();
 });
 
-test("the hero availability bar opens the booking page with the chosen dates", async ({ page }) => {
+test("the hero availability bar prices the rooms for the chosen dates, ready to book", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const form = page.getByRole("form", { name: "Suite availability search" }).first();
@@ -26,7 +29,24 @@ test("the hero availability bar opens the booking page with the chosen dates", a
   await form.getByRole("button", { name: "10 February 2027" }).click();
   await form.getByRole("button", { name: "12 February 2027" }).click();
   await form.getByRole("button", { name: "SEARCH" }).click();
-  await expect(page).toHaveURL(/\/book\?.*checkIn=2027-02-10.*checkOut=2027-02-12.*adults=2.*rooms=1/);
+  await expect(page).toHaveURL(/\/\?.*checkIn=2027-02-10.*checkOut=2027-02-12.*adults=2.*rooms=1.*#accommodation$/);
+  const cottage = page.locator("#accommodation article").filter({ has: page.getByRole("heading", { name: "Garden Cottage" }) });
+  await expect(cottage).toContainText("10 Feb → 12 Feb · 2 nights");
+  // the dates go with the guest to the room page, its checkout and back
+  const dates = "checkIn=2027-02-10&checkOut=2027-02-12&adults=2&children=0&rooms=1";
+  await cottage.getByRole("link", { name: "Explore suite" }).click();
+  await expect(page).toHaveURL(new RegExp(`/rooms/garden-cottage\\?${dates}$`));
+  await page.locator("a:visible", { hasText: "Check dates" }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/book/room/garden-cottage\\?${dates}$`));
+  await expect(page.locator("#book-check-in:visible")).toHaveValue("2027-02-10");
+  await expect(page.getByRole("region", { name: "Your stay" })).toContainText("2 nights");
+  await page.getByRole("link", { name: "Back to the room" }).click();
+  await expect(page).toHaveURL(new RegExp(`/rooms/garden-cottage\\?${dates}$`));
+  await page.goBack();
+  await page.goto(`/?${dates}#accommodation`);
+  // booking needs an account: signed out, Book leads to log in (no room is held)
+  await cottage.getByRole("button", { name: "Book", exact: true }).click();
+  await expect(page).toHaveURL(/\/login\?next=.*checkIn%3D2027-02-10/);
 });
 
 test("searching without dates stays on the home page and opens the calendar", async ({ page }) => {

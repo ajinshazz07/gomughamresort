@@ -3,7 +3,8 @@
 import { ArrowRightIcon } from "@/shared/ui/icons";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { guestsLabel } from "@/features/website/lib/date-range-pick";
-import { GuestsPopover, type Guests } from "./guests-popover";
+import { useSearchStore } from "@/features/website/lib/search.store";
+import { GuestsPopover } from "./guests-popover";
 import { RangeCalendar } from "./range-calendar";
 
 const subscribeNever = () => () => {};
@@ -15,8 +16,11 @@ const short = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-G
 /** Dates and guests, sent to /book (which checks live availability). Used in the hero and again near the end of the page. */
 export function AvailabilityBar({ id, roomType, label = "Search", onDark = false }: { id: string; roomType?: string; label?: string; onDark?: boolean }) {
   const today = useSyncExternalStore(subscribeNever, browserToday, serverToday);
-  const [range, setRange] = useState({ checkIn: "", checkOut: "" });
-  const [guests, setGuests] = useState<Guests>({ adults: 2, children: 0, rooms: 1 });
+  // Dates and guests are shared by every search bar on the page (hero, bottom bar, phone dock).
+  const range = useSearchStore((s) => s.range);
+  const setRange = useSearchStore((s) => s.setRange);
+  const guests = useSearchStore((s) => s.guests);
+  const setGuests = useSearchStore((s) => s.setGuests);
   const [open, setOpen] = useState<"dates" | "guests" | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const popRef = useRef<HTMLDivElement>(null);

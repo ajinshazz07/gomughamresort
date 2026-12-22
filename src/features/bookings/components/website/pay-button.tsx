@@ -92,7 +92,7 @@ function noteFor(r: VerifyPaymentResult): Note {
  * so a message (a late payment, say) survives the page refreshing underneath it; the button shows only while
  * `payable`.
  */
-export function PayButton({ bookingId, amountLabel, payable }: { bookingId: string; amountLabel: string; payable: boolean }) {
+export function PayButton({ bookingId, amountLabel, payable, autoStart = false }: { bookingId: string; amountLabel: string; payable: boolean; autoStart?: boolean }) {
   const [pending, startTransition] = useTransition();
   const [note, setNote] = useState<Note>({});
   const [fakeOrderId, setFakeOrderId] = useState<string | null>(null);
@@ -157,6 +157,15 @@ export function PayButton({ bookingId, amountLabel, payable }: { bookingId: stri
       checkout.open();
     });
   }
+
+  // Arrived from "Confirm & Pay": open the payment once. The address is cleaned first, so a reload does not reopen it.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoStart || !payable || autoStarted.current) return;
+    autoStarted.current = true;
+    window.history.replaceState(null, "", window.location.pathname);
+    pay();
+  });
 
   return (
     <div className="grid justify-items-start gap-3">

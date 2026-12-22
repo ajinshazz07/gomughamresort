@@ -5,7 +5,7 @@ import { Button } from "@/shared/ui/button";
 import type { HoldRequest } from "@/features/bookings/schemas/schemas";
 import { startBookingAction } from "@/app/(website)/book/actions";
 
-export function BookButton({ request, roomType }: { request: HoldRequest; roomType?: string }) {
+export function BookButton({ request, roomType, fromRoomPage, label = "Book" }: { request: HoldRequest; roomType?: string; fromRoomPage?: boolean; label?: string }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
@@ -16,12 +16,12 @@ export function BookButton({ request, roomType }: { request: HoldRequest; roomTy
         onClick={() =>
           startTransition(async () => {
             setError(null);
-            const result = await startBookingAction(request, roomType);
+            const result = await startBookingAction(request, roomType, fromRoomPage);
             if (!result.ok) setError(result.error);
           })
         }
       >
-        {pending ? "Holding your room…" : "Book"}
+        {pending ? "Holding your room…" : label}
       </Button>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </div>

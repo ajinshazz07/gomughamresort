@@ -14,18 +14,21 @@ import { underRateLimit } from "@/server/security/rate-limit";
 const SLUG = /^[a-z0-9-]{1,80}$/;
 
 /** The /book address for a search, rebuilt from validated values (it becomes the login `next`). */
-function searchPath(v: HoldRequest, roomType?: string): string {
+function searchPath(v: HoldRequest, roomType?: string, fromRoomPage?: boolean): string {
   const q = new URLSearchParams({ checkIn: v.checkIn, checkOut: v.checkOut, adults: String(v.adults), children: String(v.children), rooms: String(v.rooms) });
-  if (roomType && SLUG.test(roomType)) q.set("roomType", roomType);
+  if (roomType && SLUG.test(roomType)) {
+    if (fromRoomPage) return `/book/room/${roomType}?${q}`;
+    q.set("roomType", roomType);
+  }
   return `/book?${q}`;
 }
 
 /** Holds the rooms and opens the details page; signed-out guests log in first and come back to the same search. */
-export async function startBookingAction(input: HoldRequest, roomType?: string): Promise<ActionResult> {
+export async function startBookingAction(input: HoldRequest, roomType?: string, fromRoomPage?: boolean): Promise<ActionResult> {
   const parsed = holdRequestSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the search details." };
   const user = await getCurrentUser();
-  if (!user) redirect(`/login?next=${encodeURIComponent(searchPath(parsed.data, roomType))}`);
+  if (!user) redirect(`/login?next=${encodeURIComponent(searchPath(parsed.data, roomType, fromRoomPage))}`);
   if (!(await underRateLimit(`hold:${user.id}`, 10))) return { ok: false, error: "Too many booking attempts. Try again in a minute." };
 
   let reference: string;
@@ -51,7 +54,8 @@ export async function completeBookingAction(input: GuestDetails): Promise<Action
   } catch (e) {
     return toActionError(e);
   }
-  redirect(`/my-bookings/${reference}`);
+  // ?pay=1 opens the payment window straight away: the guest pressed "Confirm & Pay".
+  redirect(`/my-bookings/${reference}?pay=1`);
 }
 
 const mealPlanChangeSchema = z.object({ bookingId: z.guid("Booking not found."), breakfast: z.boolean() });

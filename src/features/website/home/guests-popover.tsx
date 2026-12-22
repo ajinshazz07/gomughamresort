@@ -1,8 +1,9 @@
 "use client";
 
 import { MinusIcon, PlusIcon } from "@/shared/ui/icons";
+import type { Guests } from "@/features/website/lib/search.store";
 
-export type Guests = { adults: number; children: number; rooms: number };
+export type { Guests };
 
 function Row({ label, hint, value, min, max, onChange }: { label: string; hint?: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
   return (

@@ -1,6 +1,6 @@
 import { ArrowRightIcon } from "@/shared/ui/icons";
 import Image from "next/image";
-import Link from "next/link";
+import { SearchLink } from "@/features/website/components/search-link";
 import { roomFallbackImage } from "@/features/rooms/lib/room-visuals";
 import { RoomOffer, StaySummary } from "@/features/website/home/room-offer";
 import { getPublicRoomTypes } from "@/features/rooms/services/public-rooms.service";
@@ -42,11 +42,9 @@ export async function SuitesSection() {
                   ) : null}
                   <RoomOffer slug={r.slug} />
                   <div className="mt-8 flex flex-wrap items-center gap-5">
-                    <Link href={`/rooms/${r.slug}`} className="inline-flex items-center gap-2.5 rounded-full bg-kr-forest px-6 py-3.5 text-[11px] font-medium tracking-[0.2em] text-kr-ivory uppercase transition-colors hover:bg-kr-charcoal">
+                    <SearchLink href={`/rooms/${r.slug}`} className="inline-flex items-center gap-2.5 rounded-full bg-kr-forest px-6 py-3.5 text-[11px] font-medium tracking-[0.2em] text-kr-ivory uppercase transition-colors hover:bg-kr-charcoal">
                       Explore suite <ArrowRightIcon className="size-4" aria-hidden="true" />
-                    </Link>
-                    <Link href={`/rooms/${r.slug}`} className="border-b border-kr-charcoal/40 pb-1 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors hover:border-kr-charcoal">Photos & details</Link>
-                  </div>
+                    </SearchLink>                  </div>
                 </div>
               </article>
             );

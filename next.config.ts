@@ -26,6 +26,20 @@ const nextConfig: NextConfig = {
     // child processes; worker threads avoid them. Node 24.13.1+ ignores this with a warning (safe fallback).
     turbopackPluginRuntimeStrategy: "workerThreads",
   },
+  async headers() {
+    const headers = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      // Nobody should embed the site in a frame (clickjacking).
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+    ];
+    // HTTPS only: browsers ignore it on plain http, but keep it out of local development.
+    if (process.env.NODE_ENV === "production") {
+      headers.push({ key: "Strict-Transport-Security", value: "max-age=31536000" });
+    }
+    return [{ source: "/:path*", headers }];
+  },
   async redirects() {
     // The room search now lives on the home page. Query strings (dates, guests) are carried over by Next.
     return [{ source: "/book", destination: "/#accommodation", permanent: false }];

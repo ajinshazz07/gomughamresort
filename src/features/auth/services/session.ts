@@ -12,6 +12,8 @@ export type CurrentUser = {
   email: string;
   role: AppRole;
   fullName: string | null;
+  phone: string | null;
+  createdAt: string;
   isActive: boolean;
   permissions: Permission[];
 };
@@ -32,7 +34,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!user) return null;
 
   const [{ data: profile }, { data: permissions }] = await Promise.all([
-    supabase.from("profiles").select("full_name, role, is_active").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, phone, created_at, role, is_active").eq("id", user.id).single(),
     supabase.rpc("get_my_permissions"),
   ]);
   if (!profile) return null;
@@ -42,6 +44,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     email: user.email ?? "",
     role: profile.role,
     fullName: profile.full_name,
+    phone: profile.phone,
+    createdAt: profile.created_at,
     isActive: profile.is_active,
     permissions: (permissions ?? []) as Permission[],
   };

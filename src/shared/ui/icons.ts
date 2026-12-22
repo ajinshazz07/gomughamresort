@@ -12,7 +12,7 @@ export type { Icon, IconWeight } from "@phosphor-icons/react";
 export {
   // Actions and navigation
   XIcon, ListIcon, PlusIcon, MinusIcon, CheckIcon, PlayIcon, PauseIcon, ImagesIcon,
-  CaretLeftIcon, CaretRightIcon, CaretUpIcon,
+  CaretLeftIcon, CaretRightIcon, CaretUpIcon, CaretDownIcon,
   ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, ArrowDownRightIcon, ArrowSquareOutIcon,
   CircleIcon, CircleNotchIcon, WarningCircleIcon, MagnifyingGlassIcon,
   // Booking

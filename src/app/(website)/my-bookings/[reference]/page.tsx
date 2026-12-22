@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingSummary } from "@/features/bookings/components/website/booking-summary";
+import { CheckoutSteps } from "@/features/bookings/components/website/checkout-steps";
 import { CancelBookingButton } from "@/features/bookings/components/website/cancel-booking-button";
 import { HoldCountdown } from "@/features/bookings/components/website/hold-countdown";
 import { BookingProgress } from "@/features/bookings/components/website/booking-progress";
@@ -21,8 +22,8 @@ export const instant = false;
 
 export const metadata: Metadata = { title: "Booking", robots: { index: false } };
 
-export default async function MyBookingPage({ params }: PageProps<"/my-bookings/[reference]">) {
-  const { reference } = await params;
+export default async function MyBookingPage({ params, searchParams }: PageProps<"/my-bookings/[reference]">) {
+  const [{ reference }, { pay }] = await Promise.all([params, searchParams]);
   const user = await requireCustomer(`/my-bookings/${encodeURIComponent(reference)}`);
   const db = (await createClient()) as unknown as Db;
   const booking = await getBooking(db, reference, { ownerId: user.id });
@@ -53,6 +54,7 @@ export default async function MyBookingPage({ params }: PageProps<"/my-bookings/
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
       <Link href="/my-bookings" className="text-sm underline underline-offset-4">← My bookings</Link>
+      {payable ? <CheckoutSteps current={3} /> : booking.status === "confirmed" ? <CheckoutSteps current={4} /> : null}
       <div className="grid gap-1">
         <h1 className="wordmark text-2xl leading-tight md:text-4xl">Booking {booking.reference}</h1>
         <p className="font-medium">{statusLine}</p>
@@ -69,7 +71,7 @@ export default async function MyBookingPage({ params }: PageProps<"/my-bookings/
         <p role="alert" className="rounded-card border border-destructive/40 p-4">This booking has expired. Its rooms are released.</p>
       ) : null}
       {snapshot && booking.status !== "hold" ? <BookingProgress key={`${snapshot.status}-${snapshot.payment}-${snapshot.refund}`} bookingId={booking.id} initial={snapshot} /> : null}
-      <PayButton bookingId={booking.id} amountLabel={formatInr(booking.totalMinor)} payable={payable} />
+      <PayButton bookingId={booking.id} amountLabel={formatInr(booking.totalMinor)} payable={payable} autoStart={pay === "1"} />
       {stillHeld ? (
         <Link href={`/book/${booking.reference}`} className="justify-self-start underline underline-offset-4">Finish this booking</Link>
       ) : null}

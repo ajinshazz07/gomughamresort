@@ -27,20 +27,20 @@ test("a guest searches, logs in, books, sees My bookings and cancels", async ({ 
   const checkOut = resortDate(8);
   expect(await roomsLeft(page, rt.id, checkIn, checkOut)).toBe(2);
 
-  // search while signed out
-  await page.goto(`/book?checkIn=${checkIn}&checkOut=${checkOut}&adults=2`);
-  await expect(page.getByRole("heading", { name: "Book your stay" })).toBeVisible();
-  const offer = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: rt.name }) });
-  await expect(offer).toContainText("₹13,650");
-  await expect(offer).toContainText("for 2 nights, incl. GST");
-  await expect(offer).toContainText("2 left");
-  await offer.getByRole("button", { name: "Book" }).click();
+  // choose dates while signed out
+  await page.goto(`/book/room/${rt.slug}?checkIn=${checkIn}&checkOut=${checkOut}&adults=2`);
+  await expect(page.getByRole("heading", { name: rt.name })).toBeVisible();
+  const stay = page.getByRole("region", { name: "Your stay" });
+  await expect(stay).toContainText("₹13,650");
+  await expect(stay).toContainText("2 nights");
+  const next = page.getByRole("button", { name: "Continue to guest details" });
+  await next.click();
 
-  // sent to log in, then back to the same search
+  // sent to log in, then back to the same room and dates
   await expect(page).toHaveURL(/\/login\?next=/);
   await logIn(page, me.email, me.password);
-  await expect(page).toHaveURL(new RegExp(`/book\\?.*checkIn=${checkIn}`));
-  await page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: rt.name }) }).getByRole("button", { name: "Book" }).click();
+  await expect(page).toHaveURL(new RegExp(`/book/room/${rt.slug}\\?checkIn=${checkIn}`));
+  await next.click();
 
   // held: countdown and details form
   await expect(page).toHaveURL(/\/book\/KR-[A-Z2-9]{6}$/);
@@ -55,9 +55,10 @@ test("a guest searches, logs in, books, sees My bookings and cancels", async ({ 
   await noSidewaysScroll(page);
   await page.setViewportSize({ width: 1280, height: 800 });
 
-  await page.getByRole("textbox", { name: "Phone" }).fill("+91 98470 22222");
+  await page.getByRole("textbox", { name: "Mobile number" }).fill("98470 22222");
   await page.getByRole("textbox", { name: "Special requests" }).fill("Sea-facing if possible");
-  await page.getByRole("button", { name: "Continue to payment" }).click();
+  await page.getByRole("button", { name: "Confirm & Pay" }).click();
+  await page.getByRole("dialog", { name: "Test payment (no money moves)" }).getByRole("button", { name: "Close" }).click();
 
   // My bookings: detail and list
   await expect(page).toHaveURL(new RegExp(`/my-bookings/${reference}$`));
@@ -91,8 +92,8 @@ test("RF#5: another customer gets the 404 page for my booking", async ({ page, b
   await page.goto("/login");
   await logIn(page, me.email, me.password);
   await expect(page).toHaveURL(/localhost:3000\/$/);
-  await page.goto(`/book?checkIn=${resortDate(3)}&checkOut=${resortDate(4)}&adults=1`);
-  await page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: rt.name }) }).getByRole("button", { name: "Book" }).click();
+  await page.goto(`/book/room/${rt.slug}?checkIn=${resortDate(3)}&checkOut=${resortDate(4)}&adults=1`);
+  await page.getByRole("button", { name: "Continue to guest details" }).click();
   await expect(page).toHaveURL(/\/book\/KR-/);
   const reference = page.url().split("/").at(-1)!;
 
@@ -114,15 +115,13 @@ test("RF#5: another customer gets the 404 page for my booking", async ({ page, b
 
 test("bad searches explain themselves and the room page links to booking", async ({ page }) => {
   const rt = await createTestRoomType({ rooms: 1 });
-  await page.goto(`/book?checkIn=${resortDate(5)}&checkOut=${resortDate(5)}&adults=2`);
+  await page.goto(`/book/room/${rt.slug}?checkIn=${resortDate(5)}&checkOut=${resortDate(5)}&adults=2`);
   // (Next's route announcer is an empty role=alert too)
   await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveText("Check-out must be after check-in.");
 
   await page.goto(`/rooms/${rt.slug}`);
-  await page.getByRole("link", { name: "Check availability" }).click();
-  await expect(page).toHaveURL(new RegExp(`/book\\?roomType=${rt.slug}`));
-  await expect(page.getByLabel("Check-in")).toHaveValue(resortDate(1));
-  await expect(page.getByLabel("Check-out")).toHaveValue(resortDate(3));
-  await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: rt.name }) })).toBeVisible();
-  await expect(page.getByRole("banner").getByRole("link", { name: "Book" })).toBeVisible();
+  await page.locator("a:visible", { hasText: "Check dates" }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/book/room/${rt.slug}$`));
+  await expect(page.getByLabel("Check-in")).toHaveValue("");
+  await expect(page.getByText("Choose your dates and press Search to see the price.")).toBeVisible();
 });

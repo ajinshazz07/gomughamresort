@@ -25,19 +25,17 @@ test("a guest books, pays with the test payment and sees the booking confirmed",
   const me = await createTestUser({ role: "customer" });
   await logIn(page, me.email, me.password);
 
-  await page.goto(`/book?checkIn=${resortDate(5)}&checkOut=${resortDate(7)}&adults=2`);
-  await page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: rt.name }) }).getByRole("button", { name: "Book" }).click();
+  await page.goto(`/book/room/${rt.slug}?checkIn=${resortDate(5)}&checkOut=${resortDate(7)}&adults=2`);
+  await page.getByRole("button", { name: "Continue to guest details" }).click();
   await expect(page).toHaveURL(/\/book\/KR-[A-Z2-9]{6}$/);
   const reference = page.url().split("/").at(-1)!;
-  await page.getByRole("textbox", { name: "Phone" }).fill("+91 98470 33333");
-  await page.getByRole("button", { name: "Continue to payment" }).click();
+  await page.getByRole("textbox", { name: "Mobile number" }).fill("98470 33333");
+  await page.getByRole("button", { name: "Confirm & Pay" }).click();
 
-  // the pay screen: total, countdown, pay button
+  // the pay screen opens the payment by itself
   await expect(page).toHaveURL(new RegExp(`/my-bookings/${reference}$`));
+  await expect(testPayment(page)).toBeVisible();
   await expect(page.getByText(/Waiting for payment until \d{2}:\d{2}/)).toBeVisible();
-  await expect(page.getByRole("timer")).toHaveText(/[0-3]\d:\d{2}/);
-  await expect(page.getByText("₹13,650").first()).toBeVisible();
-  await page.getByRole("button", { name: "Pay ₹13,650 now" }).click();
 
   await testPayment(page).getByRole("button", { name: "Pay", exact: true }).click();
   await expect(page.getByText("Confirmed. Paid ₹13,650.")).toBeVisible();

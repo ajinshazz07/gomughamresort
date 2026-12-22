@@ -3,6 +3,7 @@ import { getPublicSettings } from "@/features/cms/services/public-cms.service";
 import { getSiteImages } from "@/features/cms/services/site-images.service";
 import { GallerySection } from "@/features/website/home/gallery-section";
 import { HeroSlideshow } from "@/features/website/home/hero-slideshow";
+import { SearchUrlSync } from "@/features/website/home/search-url-sync";
 import { MobileAvailabilityDock } from "@/features/website/home/mobile-availability-dock";
 import { AboutSection, ContactSection, DiningSection, PolicySection, PrinciplesSection, WellnessSection } from "@/features/website/home/home-sections";
 import { ExperiencesSection } from "@/features/website/home/experiences-section";
@@ -19,6 +20,7 @@ export default async function HomePage() {
   return (
     <>
       <HeroSlideshow images={images} />
+      <SearchUrlSync />
       <MobileAvailabilityDock />
       <AboutSection />
       <SuitesSection />

@@ -1,4 +1,5 @@
 import { formatInr } from "@/shared/lib/money";
+import { plural } from "@/shared/lib/format";
 import type { BookingView, PlanQuote } from "@/features/bookings/services/bookings.service";
 
 /**
@@ -8,7 +9,9 @@ import type { BookingView, PlanQuote } from "@/features/bookings/services/bookin
 export function PriceBreakdown({ booking: b, roomOnly }: { booking: BookingView; roomOnly?: PlanQuote }) {
   const hasBreakfast = b.mealPlan === "breakfast" && roomOnly !== undefined;
   const room = hasBreakfast ? roomOnly.subtotalMinor : b.subtotalMinor;
-  const rows: [string, number][] = [["Room", room]];
+  const rooms = b.rooms > 1 ? ` × ${plural(b.rooms, "room")}` : "";
+  const nightly = Math.round(room / Math.max(1, b.nights) / Math.max(1, b.rooms) / 100) * 100;
+  const rows: [string, number][] = [[`Room (${formatInr(nightly)} × ${plural(b.nights, "night")}${rooms})`, room]];
   if (hasBreakfast) rows.push(["Breakfast", b.subtotalMinor - roomOnly.subtotalMinor]);
   rows.push(["GST", b.taxMinor]);
   return (

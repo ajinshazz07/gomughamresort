@@ -1,49 +1,14 @@
 "use client";
 
 import { CalendarBlankIcon } from "@/shared/ui/icons";
-import { Suspense, use, useSyncExternalStore } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { BookButton } from "@/features/bookings/components/website/book-button";
 import { perNightMinor, pickRoomOnlyOffer } from "@/features/bookings/lib/room-only";
-import type { AvailabilityOffer } from "@/features/availability/services/availability.service";
+import { useAvailability } from "@/features/availability/hooks/use-availability";
+import { type Search } from "@/features/website/lib/search-params";
+import { useUrlSearch } from "@/features/website/lib/use-url-search";
 import { formatInr } from "@/shared/lib/money";
 import { plural } from "@/shared/lib/format";
-
-type Search = { checkIn: string; checkOut: string; adults: number; children: number; rooms: number };
-type Result = { offers: AvailabilityOffer[] } | { error: string };
-
-const subscribeNever = () => () => {};
-/** False while rendering on the server and during hydration, true afterwards: prices are fetched in the browser only. */
-const useInBrowser = () => useSyncExternalStore(subscribeNever, () => true, () => false);
-
-const KEY = (s: Search) => `checkIn=${s.checkIn}&checkOut=${s.checkOut}&adults=${s.adults}&children=${s.children}&rooms=${s.rooms}`;
-
-/** One request per search, shared by every room card on the page. The promise is cached so `use` can read it. */
-const requests = new Map<string, Promise<Result>>();
-function load(search: Search): Promise<Result> {
-  const key = KEY(search);
-  let p = requests.get(key);
-  if (!p) {
-    p = fetch(`/api/availability?${key}`, { cache: "no-store" })
-      .then(async (res) => {
-        const body = (await res.json()) as { offers?: AvailabilityOffer[]; error?: string };
-        return body.offers ? { offers: body.offers } : { error: body.error ?? "Could not check availability. Please try again." };
-      })
-      .catch(() => ({ error: "Could not check availability. Please try again." }));
-    requests.set(key, p);
-  }
-  return p;
-}
-
-/** The dates in the address bar (the search bar sends them here), or null when there are none or they are incomplete. */
-function useSearch(): Search | null {
-  const sp = useSearchParams();
-  const checkIn = sp.get("checkIn") ?? "";
-  const checkOut = sp.get("checkOut") ?? "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(checkIn) || !/^\d{4}-\d{2}-\d{2}$/.test(checkOut)) return null;
-  const num = (name: string, fallback: number) => { const n = Number(sp.get(name)); return Number.isInteger(n) && n >= 0 ? n : fallback; };
-  return { checkIn, checkOut, adults: Math.max(1, num("adults", 2)), children: num("children", 0), rooms: Math.max(1, num("rooms", 1)) };
-}
 
 const short = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const box = "mt-7 rounded-media bg-kr-mint/40 p-4 font-kr-label text-sm";
@@ -58,9 +23,11 @@ function Nudge() {
 }
 
 function Priced({ search, slug }: { search: Search; slug: string }) {
-  const result = use(load(search));
-  if ("error" in result) return <p role="alert" className={`${box} text-destructive`}>{result.error}</p>;
-  const offer = pickRoomOnlyOffer(result.offers.filter((o) => o.roomTypeSlug === slug));
+  // One request per search, shared by every room card on the page (same query key).
+  const q = useAvailability(search);
+  if (q.isPending) return <Checking />;
+  if (q.isError) return <p role="alert" className={`${box} text-destructive`}>{q.error.message}</p>;
+  const offer = pickRoomOnlyOffer(q.data.filter((o) => o.roomTypeSlug === slug));
   if (!offer) return <p className={`${box} text-kr-charcoal/80`}>Not available for these dates. Try other dates.</p>;
   return (
     <div className={`${box} grid gap-3`}>
@@ -79,10 +46,8 @@ function Checking() {
 }
 
 function Inner({ slug }: { slug: string }) {
-  const search = useSearch();
-  const inBrowser = useInBrowser();
-  if (!search) return <Nudge />;
-  return inBrowser ? <Priced search={search} slug={slug} /> : <Checking />;
+  const search = useUrlSearch();
+  return search ? <Priced search={search} slug={slug} /> : <Nudge />;
 }
 
 /** The live Room only price and Book button for one room card; a prompt to pick dates when the visitor has not searched yet. */
@@ -95,7 +60,7 @@ export function RoomOffer({ slug }: { slug: string }) {
 }
 
 function SummaryInner() {
-  const search = useSearch();
+  const search = useUrlSearch();
   if (!search) return null;
   const guests = `${search.adults + search.children} ${search.adults + search.children === 1 ? "guest" : "guests"}`;
   return (

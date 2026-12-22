@@ -188,8 +188,15 @@
 .ed-h3 { font-family: var(--font-cormorant), Georgia, serif; letter-spacing: 0.02em; font-size: clamp(1.45rem, 2.2vw, 2.15rem); line-height: 1.2; font-weight: 400; }
 .gm-zoom { animation: gm-slow-zoom 14s ease-out both; }
 .gm-rise { animation: gm-fade-up 1s ease-out both; }
+/* The scroll-down hint: a slow, small nudge downwards. */
+@keyframes gm-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+.gm-nudge { animation: gm-nudge 1.8s ease-in-out infinite; }
+/* The ring that breathes behind the WhatsApp enquiry button. */
+@keyframes gm-pulse-ring { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(1.55); opacity: 0; } }
+.gm-pulse-ring { animation: gm-pulse-ring 2.4s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .gm-zoom, .gm-rise { animation: none; }
+  .gm-zoom, .gm-rise, .gm-nudge, .gm-pulse-ring { animation: none; }
+  .gm-pulse-ring { opacity: 0; }
 }
 /* The public website re-skins the shared form, button and card components: rounded corners, a pastel candy palette, soft plum and the Manrope text face. */
 .gm-theme {
@@ -225,7 +232,8 @@
 .gm-theme [data-slot="textarea"], .gm-theme [data-slot="card"], .gm-theme [data-slot="alert"] { border-radius: var(--radius-card); }
 .gm-theme h2, .gm-theme h3 { font-family: var(--font-cormorant), Georgia, serif; font-weight: 400; letter-spacing: 0.02em; }
 /* On a page that opens with the cinematic hero, the header floats over the photo and turns solid once the page scrolls. */
-body:has([data-cinematic-hero]) [data-site-header] {
+/* Only a hero on screen counts: Next.js keeps the page you left in the DOM with display: none. */
+body:has([data-cinematic-hero]:not([style*="display: none"], [style*="display: none"] *)) [data-site-header] {
   position: fixed;
   inset-inline: 0;
   top: 0;
@@ -234,17 +242,17 @@ body:has([data-cinematic-hero]) [data-site-header] {
   color: white;
   transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
-body:has([data-cinematic-hero]) [data-site-header][data-scrolled] {
+body:has([data-cinematic-hero]:not([style*="display: none"], [style*="display: none"] *)) [data-site-header][data-scrolled] {
   border-color: var(--color-kr-outline-variant);
   background: var(--color-kr-forest);
   color: var(--color-kr-ivory);
 }
-body:has([data-cinematic-hero]) [data-site-header] a,
-body:has([data-cinematic-hero]) [data-site-header] button { color: inherit; }
+body:has([data-cinematic-hero]:not([style*="display: none"], [style*="display: none"] *)) [data-site-header] a,
+body:has([data-cinematic-hero]:not([style*="display: none"], [style*="display: none"] *)) [data-site-header] button { color: inherit; }
 
 /* Over the hero, the Book a stay button is a solid white block (reference look); it returns to an outline once the header turns solid. */
 @media (min-width: 80rem) {
-  body:has([data-cinematic-hero]) [data-site-header]:not([data-scrolled]) [data-book-cta] {
+  body:has([data-cinematic-hero]:not([style*="display: none"], [style*="display: none"] *)) [data-site-header]:not([data-scrolled]) [data-book-cta] {
     background: white;
     color: var(--color-kr-ink);
     border-color: white;
@@ -255,8 +263,8 @@ body:has([data-cinematic-hero]) [data-site-header] button { color: inherit; }
    once the page has scrolled: at the top the hero stays clear and the Menu button is shown instead. On every other page desktop
    keeps the Menu button. The home page is the one with the cinematic hero; its header is fixed, so showing the row moves no content. */
 @media (min-width: 80rem) {
-  body:has([data-cinematic-hero]) [data-site-header][data-scrolled] [data-menu-drawer] { display: none; }
-  body:has([data-cinematic-hero]) [data-site-header][data-scrolled] [data-desktop-nav] { display: flex; }
+  body:has([data-cinematic-hero]:not([style*="display: none"], [style*="display: none"] *)) [data-site-header][data-scrolled] [data-menu-drawer] { display: none; }
+  body:has([data-cinematic-hero]:not([style*="display: none"], [style*="display: none"] *)) [data-site-header][data-scrolled] [data-desktop-nav] { display: flex; }
 }
 
 /* Section links on the home page land just below the fixed header, and scroll smoothly. */

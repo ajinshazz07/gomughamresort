@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SearchLink } from "@/features/website/components/search-link";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@/shared/ui/button";
 import { ArrowLeftIcon, UsersIcon } from "@/shared/ui/icons";
@@ -31,7 +32,7 @@ export default async function RoomPage({ params }: PageProps<"/rooms/[slug]">) {
   if (!room) notFound();
   const photos = room.images.length ? room.images : roomFallbackGallery(room.slug, room.name);
   const others = all.filter((r) => r.slug !== room.slug);
-  const bookHref = "/#accommodation";
+  const bookHref = `/book/room/${room.slug}`;
 
   return (
     <article className="mx-auto grid max-w-6xl gap-8 px-6 py-8 pb-28 md:py-12 lg:pb-12">
@@ -79,7 +80,7 @@ export default async function RoomPage({ params }: PageProps<"/rooms/[slug]">) {
                 ))}
               </ul>
             ) : null}
-            <Link href={bookHref} className={buttonVariants({ size: "lg" })}>Check dates</Link>
+            <SearchLink href={bookHref} className={buttonVariants({ size: "lg" })}>Check dates</SearchLink>
           </section>
         </aside>
       </div>
@@ -90,7 +91,7 @@ export default async function RoomPage({ params }: PageProps<"/rooms/[slug]">) {
         </section>
       ) : null}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 p-3 backdrop-blur lg:hidden">
-        <Link href={bookHref} className={buttonVariants({ size: "lg" }) + " w-full"}>Check dates</Link>
+        <SearchLink href={bookHref} className={buttonVariants({ size: "lg" }) + " w-full"}>Check dates</SearchLink>
       </div>
     </article>
   );
