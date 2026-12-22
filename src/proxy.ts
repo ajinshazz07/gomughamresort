@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isMissingPage } from "@/server/routing/missing-page";
 import { updateSession } from "@/server/supabase/proxy-session";
 
 /**
@@ -22,6 +23,13 @@ export async function proxy(request: NextRequest) {
     url.pathname = "/admin/login";
     url.search = "";
     return NextResponse.redirect(url);
+  }
+
+  if ((request.method === "GET" || request.method === "HEAD") && (await isMissingPage(pathname))) {
+    // An address no route matches: the router answers it with a real 404 before anything is sent.
+    const missing = NextResponse.rewrite(new URL("/_missing/page", request.url), { request });
+    response.cookies.getAll().forEach((cookie) => missing.cookies.set(cookie));
+    return missing;
   }
 
   return response;
