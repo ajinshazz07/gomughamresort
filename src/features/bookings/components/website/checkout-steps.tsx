@@ -16,7 +16,8 @@ export function CheckoutSteps({ current, selectRoomHref }: { current: 1 | 2 | 3 
       <ol aria-label="Booking steps" className="grid grid-cols-4 gap-2">
         {STEPS.map((label, i) => {
           const n = i + 1;
-          const done = n < current;
+          // Reaching Confirmation means the booking is confirmed, so the last step is done too.
+          const done = n < current || (n === current && n === STEPS.length);
           const body = (
             <>
               <span className={`grid size-7 place-items-center rounded-full ${done ? "bg-primary text-primary-foreground" : n === current ? "border-2 border-primary text-primary" : "border"}`}>

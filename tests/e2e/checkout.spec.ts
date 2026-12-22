@@ -72,7 +72,7 @@ for (const [device, viewport] of [["desktop", { width: 1280, height: 800 }], ["p
       await expect(page).toHaveURL(new RegExp(`/my-bookings/${reference}$`));
       await dialog.getByRole("button", { name: "Pay", exact: true }).click();
       await expect(page.getByText("Confirmed. Paid ₹13,650.")).toBeVisible();
-      await expect(page.getByRole("list", { name: "Booking steps" }).locator('[aria-current="step"]')).toContainText("Confirmation");
+      await expect(page.getByRole("list", { name: "Booking steps" }).locator('[aria-current="step"]')).toHaveText("Confirmation (done)"); // ticked, not a waiting "4"
       await expect(page.getByRole("list", { name: "Booking steps" }).getByRole("link")).toHaveCount(0);
 
       const { data } = await serviceClient().from("bookings").select("guest_phone, special_requests").eq("reference", reference).single();
