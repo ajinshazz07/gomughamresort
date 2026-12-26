@@ -43,6 +43,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"admin_notification_reads": {
+                  Row: {
+                    "seen_id": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "seen_id"?: number,"user_id": string
+                  }
+                  Update: {
+                    "seen_id"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admin_notification_reads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"admin_notifications": {
+                  Row: {
+                    "created_at": string,"id": number,"kind": string,"link": string,"permission": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"kind": string,"link": string,"permission": string,"title": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"kind"?: string,"link"?: string,"permission"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admin_notifications_permission_fkey"
+      columns: ["permission"]
+isOneToOne: false
+      referencedRelation: "permissions"
+      referencedColumns: ["code"]
+    }
+                  ]
                 },"booking_guests": {
                   Row: {
                     "booking_id": string,"full_name": string,"id": string,"is_lead": boolean
@@ -829,6 +869,11 @@ isOneToOne: false
 "ota_sync_payload":
 { Args: { "p_id": string }; Returns: Json
                            },
+"quote_hold_rate_plans":
+{ Args: { "p_booking_id": string }; Returns: {
+              "meal_plan": Database["public"]['Enums']["meal_plan"],"rate_plan_id": string,"rate_plan_name": string,"subtotal_minor": number,"tax_minor": number,"total_minor": number
+            }[]
+                           },
 "record_payment_captured":
 { Args: { "p_amount_minor": number,"p_currency": string,"p_method": string,"p_order_id": string,"p_payment_id": string }; Returns: string
                            },
@@ -843,11 +888,6 @@ isOneToOne: false
                            },
 "request_refund":
 { Args: { "p_amount_minor": number,"p_payment_id": string,"p_reason": string }; Returns: string
-                           },
-"quote_hold_rate_plans":
-{ Args: { "p_booking_id": string }; Returns: {
-              "meal_plan": Database["public"]['Enums']["meal_plan"],"rate_plan_id": string,"rate_plan_name": string,"subtotal_minor": number,"tax_minor": number,"total_minor": number
-            }[]
                            },
 "search_availability":
 { Args: { "p_adults": number,"p_check_in": string,"p_check_out": string,"p_children": number,"p_rooms": number }; Returns: {
