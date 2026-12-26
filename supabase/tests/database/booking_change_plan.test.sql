@@ -32,15 +32,20 @@ grant execute on function pg_temp.hold() to authenticated;
 create function pg_temp.last() returns uuid language sql stable as $$ select id from h order by k desc limit 1 $$;
 grant execute on function pg_temp.last() to authenticated;
 
+-- Expected quote, read as the owner: customers can't read daily_rates (rolled back).
+create function pg_temp.breakfast_total() returns bigint language sql stable security definer as $$
+  select (sum(price_minor) + sum(private.gst_minor(price_minor, tax_rule)))::bigint
+  from public.daily_rates where rate_plan_id = 'e8000000-0000-0000-0000-000000000002'
+    and stay_date >= private.resort_today() + 3 and stay_date < private.resort_today() + 5 $$;
+grant execute on function pg_temp.breakfast_total() to authenticated;
+
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c8000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
 select lives_ok($$ select pg_temp.hold() $$, 'hold the room only plan');
 select is((select count(*)::int from public.quote_hold_rate_plans(pg_temp.last())), 2, 'both plans of the room type are offered');
 select is((select total_minor from public.quote_hold_rate_plans(pg_temp.last()) where meal_plan = 'breakfast'),
-          (select (sum(price_minor) + sum(private.gst_minor(price_minor, tax_rule)))::bigint
-           from public.daily_rates where rate_plan_id = 'e8000000-0000-0000-0000-000000000002'
-             and stay_date >= private.resort_today() + 3 and stay_date < private.resort_today() + 5),
+          pg_temp.breakfast_total(),
           'the breakfast quote is the plan price plus GST for the two nights');
 
 select lives_ok($$ select public.change_hold_rate_plan(pg_temp.last(), 'e8000000-0000-0000-0000-000000000002') $$, 'switch to bed and breakfast');

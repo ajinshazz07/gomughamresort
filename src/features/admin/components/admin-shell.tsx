@@ -1,12 +1,14 @@
 "use client";
 
-import { ArrowSquareOutIcon, BedIcon, BellSimpleIcon, CalendarCheckIcon, ChartBarIcon, ChatCircleIcon, CreditCardIcon, FileTextIcon, GearIcon, GlobeIcon, ImageIcon, ListIcon, MagnifyingGlassIcon, SquaresFourIcon, TagIcon, UsersIcon, WarehouseIcon, XIcon } from "@/shared/ui/icons";
+import { ArrowSquareOutIcon, BedIcon, CalendarCheckIcon, ChartBarIcon, ChatCircleIcon, CreditCardIcon, FileTextIcon, GearIcon, GlobeIcon, ImageIcon, ListIcon, MagnifyingGlassIcon, SquaresFourIcon, TagIcon, UsersIcon, WarehouseIcon, XIcon } from "@/shared/ui/icons";
 import type { Icon } from "@/shared/ui/icons";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import type { NavIcon } from "../lib/nav";
+import type { NotificationFeed } from "../services/notifications.service";
+import { NotificationBell } from "./notification-bell";
 
 const ICONS: Record<NavIcon, Icon> = {
   dashboard: SquaresFourIcon, cms: FileTextIcon, siteImages: ImageIcon, rooms: BedIcon, rates: TagIcon, inventory: WarehouseIcon,
@@ -25,18 +27,18 @@ function initials(name: string) {
  * One sidebar serves both desktop and phone (on a phone it slides in from the left).
  */
 export function AdminShell({
-  items, user, canSearch, alerts, signOut, children,
+  items, user, canSearch, alerts, notifications, signOut, children,
 }: {
   items: ShellNavItem[];
   user: { name: string; email: string; role: string };
   canSearch: boolean;
   alerts: ShellAlert[];
+  notifications: NotificationFeed | null;
   signOut: ReactNode;
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const totalAlerts = alerts.reduce((n, a) => n + a.count, 0);
 
   return (
     <div className="admin-shell min-h-screen bg-background text-foreground md:grid md:grid-cols-[256px_1fr]">
@@ -124,25 +126,7 @@ export function AdminShell({
             <div className="flex-1" />
           )}
 
-          <details className="relative">
-            <summary aria-label={`Alerts${totalAlerts ? `, ${totalAlerts} need attention` : ""}`} className="relative grid size-10 cursor-pointer list-none place-items-center rounded-xl border bg-card [&::-webkit-details-marker]:hidden">
-              <BellSimpleIcon className="size-5" aria-hidden="true" />
-              {totalAlerts ? <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[11px] font-semibold text-white">{totalAlerts}</span> : null}
-            </summary>
-            <div className="absolute right-0 mt-2 w-72 rounded-xl border bg-card p-2 text-sm shadow-xl">
-              <p className="px-2 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Needs attention</p>
-              {alerts.length ? (
-                alerts.map((a) => (
-                  <Link key={a.href} href={a.href} className="flex items-center justify-between rounded-lg px-2 py-2 hover:bg-muted">
-                    <span>{a.label}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${a.count ? "bg-rose-100 text-rose-700" : "bg-muted text-muted-foreground"}`}>{a.count}</span>
-                  </Link>
-                ))
-              ) : (
-                <p className="px-2 py-2 text-muted-foreground">Nothing to review right now.</p>
-              )}
-            </div>
-          </details>
+          <NotificationBell alerts={alerts} initial={notifications} />
 
           <div className="flex items-center gap-3">
             <div className="hidden text-right leading-tight sm:block">
