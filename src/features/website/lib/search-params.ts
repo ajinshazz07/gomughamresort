@@ -26,5 +26,6 @@ export function withSearch(path: string, search: Search | null): string {
     checkIn: search.checkIn, checkOut: search.checkOut,
     adults: String(search.adults), children: String(search.children), rooms: String(search.rooms),
   });
-  return `${path}?${q}`;
+  const [address, section] = path.split("#");
+  return `${address}?${q}${section === undefined ? "" : `#${section}`}`;
 }

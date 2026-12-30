@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SearchLink } from "@/features/website/components/search-link";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@/shared/ui/button";
@@ -37,9 +36,9 @@ export default async function RoomPage({ params }: PageProps<"/rooms/[slug]">) {
   return (
     <article className="mx-auto grid max-w-6xl gap-8 px-6 py-8 pb-28 md:py-12 lg:pb-12">
       <div className="grid gap-4">
-        <Link href="/#accommodation" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+        <SearchLink href="/#accommodation" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeftIcon className="size-4" aria-hidden="true" /> Back to accommodation
-        </Link>
+        </SearchLink>
         <h1 className="wordmark text-2xl leading-tight md:text-4xl">{room.name}</h1>
         <p className="inline-flex items-center gap-2 text-sm text-muted-foreground"><UsersIcon className="size-4" aria-hidden="true" />{guestsLine(room)}</p>
       </div>

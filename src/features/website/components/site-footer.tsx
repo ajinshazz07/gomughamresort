@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SearchLink } from "@/features/website/components/search-link";
 import { getPublicSettings } from "@/features/cms/services/public-cms.service";
 import { sectionIcon } from "@/features/website/lib/section-icons";
 import {
@@ -43,7 +44,7 @@ export async function SiteFooter() {
               return (
                 <li key={href} className={row}>
                   {Mark ? <Mark weight="light" className={mark} aria-hidden="true" /> : null}
-                  <Link href={href} className={link}>{t}</Link>
+                  <SearchLink href={href} className={link}>{t}</SearchLink>
                 </li>
               );
             })}

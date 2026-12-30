@@ -10,6 +10,9 @@ describe("withSearch", () => {
     const q = new URLSearchParams(url.split("?")[1]);
     expect(searchFromParams((n) => q.get(n))).toEqual(search);
   });
+  it("puts the search before a #section, not after it", () => {
+    expect(withSearch("/#accommodation", search)).toBe("/?checkIn=2027-02-10&checkOut=2027-02-12&adults=2&children=1&rooms=1#accommodation");
+  });
   it("leaves the address alone without a search", () => {
     expect(withSearch("/book/room/garden-cottage", null)).toBe("/book/room/garden-cottage");
   });

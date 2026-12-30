@@ -139,3 +139,20 @@ test("on a phone, tabbing to the next card's link scrolls it into view", async (
     await expect(link).toBeInViewport({ ratio: 1 });
   }
 });
+
+test("the dates and guests survive the trip to a room page and back to accommodation", async ({ page }) => {
+  const dates = "checkIn=2027-02-10&checkOut=2027-02-12&adults=3&children=1&rooms=1";
+  const ways = [
+    () => page.getByRole("link", { name: "Back to accommodation" }).click(),
+    () => page.locator("footer").getByRole("link", { name: "Accommodation" }).click(),
+    () => page.locator("a[data-book-cta]").click(),
+  ];
+  for (const back of ways) {
+    await page.goto(`/?${dates}#accommodation`);
+    await card(page, names[0]).getByRole("link", { name: "Explore suite" }).click();
+    await expect(page).toHaveURL(new RegExp(`/rooms/deluxe-sea-view\\?${dates}$`));
+    await back();
+    await expect(page).toHaveURL(new RegExp(`/\\?${dates}#accommodation$`));
+    await expect(page.locator("#accommodation:visible")).toContainText("4 guests · 1 room");
+  }
+});

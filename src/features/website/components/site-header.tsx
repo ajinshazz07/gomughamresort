@@ -1,5 +1,6 @@
 import { EnvelopeSimpleIcon, PhoneIcon, WavesIcon } from "@/shared/ui/icons";
 import Link from "next/link";
+import { SearchLink } from "@/features/website/components/search-link";
 import { BookStayLink } from "@/features/website/components/book-stay-link";
 import { Suspense } from "react";
 import { HeaderAccount } from "@/features/auth/components/header-account";
@@ -21,10 +22,10 @@ export async function SiteHeader() {
         {SECTIONS.map(([label, href]) => {
           const Icon = sectionIcon(href);
           return (
-            <Link key={href} href={href} className="flex items-center gap-4">
+            <SearchLink key={href} href={href} className="flex items-center gap-4">
               {Icon ? <Icon weight="light" className="size-6 shrink-0 text-kr-lilac" aria-hidden="true" /> : null}
               {label}
-            </Link>
+            </SearchLink>
           );
         })}
         {extra.map((p) => (
@@ -33,7 +34,7 @@ export async function SiteHeader() {
       </nav>
       <div className="eyebrow flex flex-col gap-4 border-t border-white/20 pt-6">
         <Link href="/rooms" className="flex items-center gap-3"><BedIcon weight="duotone" className="size-5 shrink-0" aria-hidden="true" />All rooms & rates</Link>
-        <Link href="/#accommodation" className="flex items-center gap-3"><CalendarCheckIcon weight="duotone" className="size-5 shrink-0" aria-hidden="true" />Book a stay</Link>
+        <SearchLink href="/#accommodation" className="flex items-center gap-3"><CalendarCheckIcon weight="duotone" className="size-5 shrink-0" aria-hidden="true" />Book a stay</SearchLink>
         <Link href="/my-bookings" className="flex items-center gap-3"><ReceiptIcon weight="duotone" className="size-5 shrink-0" aria-hidden="true" />My bookings & payment status</Link>
         <Suspense fallback={<Link href="/login">Login</Link>}>
           <HeaderAccount />
@@ -63,11 +64,11 @@ export async function SiteHeader() {
               ) : null}
             </div>
           </div>
-          <Link href="/" className="flex min-w-0 flex-col items-center gap-1 justify-self-center text-center">
+          <SearchLink href="/" className="flex min-w-0 flex-col items-center gap-1 justify-self-center text-center">
             <WavesIcon weight="light" className="size-4 opacity-80 xl:size-5" aria-hidden="true" />
             <span className="wordmark text-sm leading-none max-[399px]:tracking-[0.15em]! max-[339px]:text-[0.6875rem] max-[339px]:tracking-[0.08em]! min-[400px]:text-base sm:text-lg md:text-xl xl:text-2xl xl:tracking-[0.25em]!">{settings.resort_name || "Gomugham"}</span>
             <span className="eyebrow mt-1 hidden text-[0.625rem] opacity-80 xl:block">Kovalam · Kerala</span>
-          </Link>
+          </SearchLink>
           <div className="flex items-center gap-1 justify-self-end sm:gap-3">
             <Suspense fallback={<HeaderLoginFallback />}>
               <HeaderLogin />
@@ -79,7 +80,7 @@ export async function SiteHeader() {
         </div>
         <nav aria-label="Main" data-desktop-nav className="hidden items-center justify-center gap-8 border-t border-current/20 2xl:gap-12">
           {SECTIONS.map(([label, href]) => (
-            <Link key={href} href={href} className="eyebrow whitespace-nowrap py-3 tracking-[0.2em]! opacity-90 transition-opacity hover:opacity-100">{label}</Link>
+            <SearchLink key={href} href={href} className="eyebrow whitespace-nowrap py-3 tracking-[0.2em]! opacity-90 transition-opacity hover:opacity-100">{label}</SearchLink>
           ))}
           {extra.map((p) => (
             <Link key={p.slug} href={`/${p.slug}`} className="eyebrow whitespace-nowrap py-3 tracking-[0.2em]! opacity-90 transition-opacity hover:opacity-100">{p.title}</Link>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SearchLink } from "@/features/website/components/search-link";
 import { CmsImage } from "@/features/cms/components/website/cms-image";
 import { amenityIcon, roomFallbackImage } from "@/features/rooms/lib/room-visuals";
 import type { PublicRoomType } from "@/features/rooms/services/public-rooms.service";
@@ -14,7 +14,7 @@ export function RoomCardList({ roomTypes, headingLevel = 2, label = "Rooms" }: {
     <ul aria-label={label} className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
       {roomTypes.map((t) => (
         <li key={t.id} className="flex">
-          <Link
+          <SearchLink
             href={`/rooms/${t.slug}`}
             className="group flex h-full w-full flex-col overflow-hidden rounded-card border border-kr-outline-variant bg-kr-surface-lowest transition-colors duration-100 hover:border-kr-primary"
           >
@@ -42,7 +42,7 @@ export function RoomCardList({ roomTypes, headingLevel = 2, label = "Rooms" }: {
                 </ul>
               ) : null}
             </div>
-          </Link>
+          </SearchLink>
         </li>
       ))}
     </ul>
