@@ -23,11 +23,10 @@ function scrollToNextSection() {
 
 /**
  * A small "more below" arrow that nudges up and down. It shows near the top of a page that has more to read, goes away
- * the moment the visitor scrolls, and comes back only if they return to the top and stop. `suppressed` hides it while
- * something else (the enquiry card) is open.
+ * the moment the visitor scrolls, and comes back only if they return to the top and stop.
  */
-export function ScrollDownButton({ suppressed }: { suppressed: boolean }) {
-  const [hint, setHint] = useState(false);
+export function ScrollDownButton() {
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -35,7 +34,7 @@ export function ScrollDownButton({ suppressed }: { suppressed: boolean }) {
     const canScroll = () => document.documentElement.scrollHeight > window.innerHeight + 120;
     const showWhenIdleAtTop = (delay: number) => {
       clearTimeout(timer);
-      timer = setTimeout(() => setHint(window.scrollY < TOP_ZONE && canScroll()), delay);
+      timer = setTimeout(() => setVisible(window.scrollY < TOP_ZONE && canScroll()), delay);
     };
 
     showWhenIdleAtTop(1200);
@@ -44,7 +43,7 @@ export function ScrollDownButton({ suppressed }: { suppressed: boolean }) {
       const y = window.scrollY;
       if (Math.abs(y - lastY) < MIN_SCROLL_DELTA) return;
       lastY = y;
-      setHint(false);
+      setVisible(false);
       showWhenIdleAtTop(IDLE_MS);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -54,7 +53,6 @@ export function ScrollDownButton({ suppressed }: { suppressed: boolean }) {
     };
   }, []);
 
-  const visible = hint && !suppressed;
   return (
     <button
       type="button"
