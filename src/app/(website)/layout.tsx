@@ -1,3 +1,4 @@
+import { Analytics } from "@/features/analytics/components/analytics";
 import { SiteFooter } from "@/features/website/components/site-footer";
 import { SiteHeader } from "@/features/website/components/site-header";
 import { WhatsappFab } from "@/features/website/components/whatsapp-fab";
@@ -13,6 +14,7 @@ export default function WebsiteLayout({ children }: LayoutProps<"/">) {
       </Providers>
       <SiteFooter />
       <WhatsappFab />
+      <Analytics />
     </div>
   );
 }

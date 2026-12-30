@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SearchLink } from "@/features/website/components/search-link";
+import { CookieSettings } from "@/features/analytics/components/analytics";
 import { getPublicSettings } from "@/features/cms/services/public-cms.service";
 import { sectionIcon } from "@/features/website/lib/section-icons";
 import {
@@ -79,7 +80,7 @@ export async function SiteFooter() {
           <p className={`${row} text-kr-ivory/50`}><LockKeyIcon weight="light" className="size-4 shrink-0" aria-hidden="true" /><Link href="/admin/login" className={link}>Staff login</Link></p>
         </div>
       </div>
-      <p className="border-t border-white/10 px-4 py-6 text-center text-xs text-kr-ivory/50">© {name}. All rights reserved.</p>
+      <p className="border-t border-white/10 px-4 py-6 text-center text-xs text-kr-ivory/50">© {name}. All rights reserved.<CookieSettings className="underline underline-offset-4 hover:text-kr-ivory" /></p>
     </footer>
   );
 }
