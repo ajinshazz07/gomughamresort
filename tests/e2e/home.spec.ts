@@ -102,3 +102,16 @@ test("on a phone the room cards swipe sideways and the next one peeks in", async
   await card(page, names[2]).scrollIntoViewIfNeeded();
   await expect(card(page, names[2])).toBeInViewport({ ratio: 0.5 });
 });
+
+test("with dates chosen the priced cards keep their Book buttons lined up", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?checkIn=2027-02-10&checkOut=2027-02-12&adults=2&children=0&rooms=1#accommodation");
+  for (const name of names) await expect(card(page, name).getByRole("button", { name: "Book", exact: true })).toBeVisible();
+  // read every position in one go: the page is still scrolling to #accommodation, and separate reads would differ
+  const boxes = await page.locator("#accommodation article").evaluateAll((articles) =>
+    articles.slice(0, 3).map((a) => ({ buttonY: a.querySelector("button")!.getBoundingClientRect().y, height: a.getBoundingClientRect().height })),
+  );
+  expect(boxes).toHaveLength(3);
+  for (const b of boxes) expect(Math.abs(b.buttonY - boxes[0].buttonY)).toBeLessThan(2);
+  expect(boxes[0].height).toBeLessThan(680);
+});
