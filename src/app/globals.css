@@ -259,12 +259,10 @@ body:has([data-cinematic-hero]:not([style*="display: none"], [style*="display: n
   }
 }
 
-/* The desktop section menu (a row of links to home-page sections) is for the home page only, where those sections are, and only
-   once the page has scrolled: at the top the hero stays clear and the Menu button is shown instead. On every other page desktop
-   keeps the Menu button. The home page is the one with the cinematic hero; its header is fixed, so showing the row moves no content. */
+/* Wide screens show the row of section links in place of the Menu button; narrower ones keep the button, as the row does not fit. */
 @media (min-width: 80rem) {
-  body:has([data-cinematic-hero]:not([style*="display: none"], [style*="display: none"] *)) [data-site-header][data-scrolled] [data-menu-drawer] { display: none; }
-  body:has([data-cinematic-hero]:not([style*="display: none"], [style*="display: none"] *)) [data-site-header][data-scrolled] [data-desktop-nav] { display: flex; }
+  [data-site-header] [data-menu-drawer] { display: none; }
+  [data-site-header] [data-desktop-nav] { display: flex; }
 }
 
 /* Section links on the home page land just below the fixed header, and scroll smoothly. */

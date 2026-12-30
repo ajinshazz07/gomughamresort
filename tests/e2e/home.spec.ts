@@ -156,3 +156,13 @@ test("the dates and guests survive the trip to a room page and back to accommoda
     await expect(page.locator("#accommodation:visible")).toContainText("4 guests · 1 room");
   }
 });
+
+test("wide screens show the link row instead of the Menu button, on every page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const path of ["/", "/rooms/garden-cottage"]) {
+    await page.goto(path);
+    const header = page.locator("[data-site-header]:visible");
+    await expect(header.getByRole("navigation", { name: "Main" })).toBeVisible();
+    await expect(header.getByRole("button", { name: "Menu" })).toBeHidden();
+  }
+});
