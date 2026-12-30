@@ -11,7 +11,7 @@ import { formatInr } from "@/shared/lib/money";
 import { plural } from "@/shared/lib/format";
 
 const short = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-const box = "mt-7 rounded-media bg-kr-mint/40 p-4 font-kr-label text-sm";
+const box = "rounded-media bg-kr-mint/40 p-3 font-kr-label text-sm";
 
 function Nudge() {
   return (
@@ -30,9 +30,9 @@ function Priced({ search, slug }: { search: Search; slug: string }) {
   const offer = pickRoomOnlyOffer(q.data.filter((o) => o.roomTypeSlug === slug));
   if (!offer) return <p className={`${box} text-kr-charcoal/80`}>Not available for these dates. Try other dates.</p>;
   return (
-    <div className={`${box} grid gap-3`}>
+    <div className={`${box} grid gap-2`}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <p className="text-2xl font-semibold text-kr-charcoal">{formatInr(perNightMinor(offer))}<span className="text-xs font-normal text-kr-charcoal/65"> / night</span></p>
+        <p className="text-xl font-semibold text-kr-charcoal">{formatInr(perNightMinor(offer))}<span className="text-xs font-normal text-kr-charcoal/65"> / night</span></p>
         {offer.roomsLeft <= 3 ? <span className="rounded-full bg-kr-lemon px-3 py-1 text-xs font-semibold text-kr-charcoal">Only {offer.roomsLeft} left</span> : null}
       </div>
       <p className="text-xs text-kr-charcoal/70">{short(search.checkIn)} → {short(search.checkOut)} · {plural(offer.nights, "night")} · {formatInr(offer.totalMinor)} incl. GST · Room only</p>
