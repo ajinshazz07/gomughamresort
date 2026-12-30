@@ -3,6 +3,7 @@ import Image from "next/image";
 import { SearchLink } from "@/features/website/components/search-link";
 import { roomFallbackImage } from "@/features/rooms/lib/room-visuals";
 import { RoomOffer, StaySummary } from "@/features/website/home/room-offer";
+import { plural } from "@/shared/lib/format";
 import { getPublicRoomTypes } from "@/features/rooms/services/public-rooms.service";
 
 /** The accommodation cards, one per live room type. Occupancy, amenities and photos come from the rooms set up in the admin. */
@@ -10,41 +11,39 @@ export async function SuitesSection() {
   const rooms = await getPublicRoomTypes();
   if (!rooms.length) return null;
   return (
-    <section id="accommodation" aria-labelledby="accommodation-heading" className="bg-kr-ivory py-20 text-kr-charcoal md:py-28">
+    <section id="accommodation" aria-labelledby="accommodation-heading" className="bg-kr-ivory py-14 text-kr-charcoal md:py-16">
       <div className="mx-auto max-w-[1200px] px-4 md:px-6">
         <p className="eyebrow text-kr-secondary">Accommodation</p>
         <h2 id="accommodation-heading" className="ed-h2 mt-4 max-w-2xl">Rooms, Cottages & Suites</h2>
         <p className="mt-4 max-w-xl font-kr-label text-[15px] leading-[1.8] font-light text-kr-charcoal/80">Each room faces the sea or the garden and has its own quiet sit-out.</p>
         <StaySummary />
-        <div className="mt-14 space-y-16 md:mt-16 lg:space-y-24">
-          {rooms.map((r, i) => {
+        <div className="-mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-3">
+          {rooms.map((r) => {
             const img = r.images[0] ?? roomFallbackImage(r.slug, r.name);
-            const flip = i % 2 === 1;
             return (
-              <article key={r.id} className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-14">
-                <div className={`relative aspect-[4/3] overflow-hidden rounded-media bg-kr-sand lg:col-span-7 ${flip ? "lg:order-2" : "lg:order-1"}`}>
-                  {img ? <Image src={img.url} alt={img.alt} fill sizes="(min-width: 1024px) 700px, 100vw" className="object-cover" /> : null}
+              <article key={r.id} className="flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-media border border-kr-sand md:w-auto">
+                <div className="relative aspect-[3/2] bg-kr-sand">
+                  {img ? <Image src={img.url} alt={img.alt} fill sizes="(min-width: 1024px) 370px, (min-width: 768px) 50vw, 82vw" className="object-cover" /> : null}
                 </div>
-                <div className={`lg:col-span-5 ${flip ? "lg:order-1 lg:pr-4" : "lg:order-2 lg:pl-4"}`}>
-                  <p className="eyebrow mb-3 text-[0.625rem] text-kr-secondary">0{i + 1}</p>
+                <div className="flex flex-1 flex-col p-5">
                   <h3 className="ed-h3">{r.name}</h3>
-                  {r.description ? <p className="mt-4 font-kr-label text-sm leading-[1.8] font-light text-kr-charcoal/75 sm:text-[15px]">{r.description}</p> : null}
-                  <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-kr-sand py-5 font-kr-label text-xs">
-                    <div><dt className="text-[10px] tracking-[0.18em] text-kr-charcoal/60 uppercase">Occupancy</dt><dd className="mt-1 font-medium">Up to {r.maxOccupancy} guests</dd></div>
-                    <div><dt className="text-[10px] tracking-[0.18em] text-kr-charcoal/60 uppercase">Adults / children</dt><dd className="mt-1 font-medium">{r.maxAdults} / {r.maxChildren}</dd></div>
-                  </dl>
+                  {r.description ? <p className="mt-2 line-clamp-2 font-kr-label text-sm leading-[1.8] font-light text-kr-charcoal/75">{r.description}</p> : null}
+                  <p className="mt-3 font-kr-label text-xs font-medium">
+                    Up to {plural(r.maxOccupancy, "guest")} · {plural(r.maxAdults, "adult")}, {plural(r.maxChildren, "child", "children")}
+                  </p>
                   {r.amenities.length ? (
-                    <ul className="mt-6 space-y-2 font-kr-label text-xs text-kr-charcoal/85">
-                      {r.amenities.slice(0, 6).map((a) => (
-                        <li key={a} className="flex items-center gap-3"><span className="h-px w-3 shrink-0 bg-kr-secondary" aria-hidden="true" /><span>{a}</span></li>
+                    <ul className="mt-2 flex flex-wrap font-kr-label text-xs leading-5 text-kr-charcoal/75">
+                      {r.amenities.slice(0, 3).map((a) => (
+                        <li key={a} className="not-last:after:mx-1.5 not-last:after:content-['·']">{a}</li>
                       ))}
                     </ul>
                   ) : null}
-                  <RoomOffer slug={r.slug} />
-                  <div className="mt-8 flex flex-wrap items-center gap-5">
-                    <SearchLink href={`/rooms/${r.slug}`} className="inline-flex items-center gap-2.5 rounded-full bg-kr-forest px-6 py-3.5 text-[11px] font-medium tracking-[0.2em] text-kr-ivory uppercase transition-colors hover:bg-kr-charcoal">
+                  <div className="mt-auto flex flex-col pt-4">
+                    <RoomOffer slug={r.slug} />
+                    <SearchLink href={`/rooms/${r.slug}`} className="mt-4 inline-flex items-center gap-2.5 self-start rounded-full bg-kr-forest px-6 py-3 text-[11px] font-medium tracking-[0.2em] text-kr-ivory uppercase transition-colors hover:bg-kr-charcoal">
                       Explore suite <ArrowRightIcon className="size-4" aria-hidden="true" />
-                    </SearchLink>                  </div>
+                    </SearchLink>
+                  </div>
                 </div>
               </article>
             );

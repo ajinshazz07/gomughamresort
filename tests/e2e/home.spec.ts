@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("the home page shows the room cards, each linking to its room page and on to checkout", async ({ page }) => {
   await page.goto("/");
@@ -66,4 +66,39 @@ test("the MENU panel lists the sections, the rooms and the booking pages", async
   for (const name of ["About", "Accommodation", "Gallery", "All rooms & rates", "My bookings & payment status"]) {
     await expect(menu.getByRole("link", { name })).toBeVisible();
   }
+});
+
+const names = ["Deluxe Sea View", "Garden Cottage", "Family Suite"];
+const card = (page: Page, name: string) =>
+  page.locator("#accommodation article").filter({ has: page.getByRole("heading", { name }) });
+
+test("on desktop the three room cards sit side by side with lined-up links", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const cards = [], links = [];
+  for (const name of names) {
+    cards.push((await card(page, name).boundingBox())!);
+    links.push((await card(page, name).getByRole("link", { name: "Explore suite" }).boundingBox())!);
+  }
+  for (const i of [1, 2]) {
+    expect(Math.abs(cards[i].y - cards[0].y)).toBeLessThan(2);
+    expect(Math.abs(cards[i].height - cards[0].height)).toBeLessThan(2);
+    expect(Math.abs(links[i].y - links[0].y)).toBeLessThan(2);
+    expect(cards[i].x).toBeGreaterThan(cards[i - 1].x);
+  }
+  expect(cards[0].height).toBeLessThan(650);
+});
+
+test("on a phone the room cards swipe sideways and the next one peeks in", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const first = (await card(page, names[0]).boundingBox())!;
+  const second = (await card(page, names[1]).boundingBox())!;
+  expect(Math.abs(second.y - first.y)).toBeLessThan(2);
+  expect(second.x).toBeGreaterThan(first.x);
+  expect(second.x).toBeLessThan(390);
+  expect(second.x + second.width).toBeGreaterThan(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await card(page, names[2]).scrollIntoViewIfNeeded();
+  await expect(card(page, names[2])).toBeInViewport({ ratio: 0.5 });
 });
