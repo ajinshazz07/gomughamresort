@@ -40,10 +40,11 @@ export async function SuitesSection() {
                     </ul>
                   ) : null}
                   <div className="mt-auto flex flex-col pt-4">
-                    <RoomOffer slug={r.slug} />
-                    <SearchLink href={`/rooms/${r.slug}`} className="mt-4 inline-flex items-center gap-2.5 self-start rounded-full bg-kr-forest px-6 py-3 text-[11px] font-medium tracking-[0.2em] text-kr-ivory uppercase transition-colors hover:bg-kr-charcoal">
-                      Explore suite <ArrowRightIcon className="size-4" aria-hidden="true" />
-                    </SearchLink>
+                    <RoomOffer slug={r.slug}>
+                      <SearchLink href={`/rooms/${r.slug}`} className="inline-flex items-center gap-2.5 rounded-full border border-kr-forest px-5 py-[11px] text-[11px] font-medium tracking-[0.2em] text-kr-forest uppercase transition-colors hover:bg-kr-forest hover:text-kr-ivory">
+                        Explore suite <ArrowRightIcon className="size-4" aria-hidden="true" />
+                      </SearchLink>
+                    </RoomOffer>
                   </div>
                 </div>
               </article>
