@@ -45,7 +45,7 @@ test("the hero availability bar prices the rooms for the chosen dates, ready to 
   await page.goBack();
   await page.goto(`/?${dates}#accommodation`);
   // booking needs an account: signed out, Book leads to log in (no room is held)
-  await cottage.getByRole("button", { name: "Book", exact: true }).click();
+  await cottage.getByRole("button", { name: "Book now" }).click();
   await expect(page).toHaveURL(/\/login\?next=.*checkIn%3D2027-02-10/);
 });
 
@@ -103,10 +103,17 @@ test("on a phone the room cards swipe sideways and the next one peeks in", async
   await expect(card(page, names[2])).toBeInViewport({ ratio: 0.5 });
 });
 
+test("every room card has a Book now button that opens that room's booking page", async ({ page }) => {
+  await page.goto("/");
+  for (const [name, slug] of [[names[0], "deluxe-sea-view"], [names[1], "garden-cottage"], [names[2], "family-suite"]]) {
+    await expect(card(page, name).getByRole("link", { name: "Book now" })).toHaveAttribute("href", `/book/room/${slug}`);
+  }
+});
+
 test("with dates chosen the priced cards keep their Book buttons lined up", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?checkIn=2027-02-10&checkOut=2027-02-12&adults=2&children=0&rooms=1#accommodation");
-  for (const name of names) await expect(card(page, name).getByRole("button", { name: "Book", exact: true })).toBeVisible();
+  for (const name of names) await expect(card(page, name).getByRole("button", { name: "Book now" })).toBeVisible();
   // read every position in one go: the page is still scrolling to #accommodation, and separate reads would differ
   const boxes = await page.locator("#accommodation article").evaluateAll((articles) =>
     articles.slice(0, 3).map((a) => ({ buttonY: a.querySelector("button")!.getBoundingClientRect().y, height: a.getBoundingClientRect().height })),
@@ -124,6 +131,8 @@ test("on a phone, tabbing to the next card's link scrolls it into view", async (
   for (const name of [names[1], names[2]]) {
     await page.keyboard.press("Tab"); // that card's "Select dates" link
     await expect(card(page, name).getByRole("link", { name: "Select dates to see prices" })).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Tab"); // that card's "Book now"
+    await expect(card(page, name).getByRole("link", { name: "Book now" })).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Tab");
     const link = card(page, name).getByRole("link", { name: "Explore suite" });
     await expect(link).toBeFocused();

@@ -1,7 +1,8 @@
 "use client";
 
 import { CalendarBlankIcon } from "@/shared/ui/icons";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
+import { SearchLink } from "@/features/website/components/search-link";
 import { BookButton } from "@/features/bookings/components/website/book-button";
 import { perNightMinor, pickRoomOnlyOffer } from "@/features/bookings/lib/room-only";
 import { useAvailability } from "@/features/availability/hooks/use-availability";
@@ -22,39 +23,60 @@ function Nudge() {
   );
 }
 
-function Priced({ search, slug }: { search: Search; slug: string }) {
+const pill = "h-auto rounded-full bg-kr-forest px-5 py-3 text-[11px] font-medium tracking-[0.2em] text-kr-ivory uppercase transition-colors hover:bg-kr-charcoal";
+
+/** The price box, then the card's buttons at the bottom: "Book now" first, whatever the card passes in after it. */
+function Offer({ box: info, book, children }: { box: ReactNode; book: ReactNode; children: ReactNode }) {
+  return (
+    <>
+      {info}
+      <div className="mt-4 flex flex-wrap items-start gap-3">
+        {book}
+        {children}
+      </div>
+    </>
+  );
+}
+
+/** With no price to hold yet, "Book now" opens the room's booking page, where the dates are picked. */
+function BookLink({ slug }: { slug: string }) {
+  return <SearchLink href={`/book/room/${slug}`} className={`${pill} inline-flex items-center`}>Book now</SearchLink>;
+}
+
+function Priced({ search, slug, children }: { search: Search; slug: string; children: ReactNode }) {
   // One request per search, shared by every room card on the page (same query key).
   const q = useAvailability(search);
-  if (q.isPending) return <Checking />;
-  if (q.isError) return <p role="alert" className={`${box} text-destructive`}>{q.error.message}</p>;
+  const link = <BookLink slug={slug} />;
+  if (q.isPending) return <Offer box={<Checking />} book={link}>{children}</Offer>;
+  if (q.isError) return <Offer box={<p role="alert" className={`${box} text-destructive`}>{q.error.message}</p>} book={link}>{children}</Offer>;
   const offer = pickRoomOnlyOffer(q.data.filter((o) => o.roomTypeSlug === slug));
-  if (!offer) return <p className={`${box} text-kr-charcoal/80`}>Not available for these dates. Try other dates.</p>;
-  return (
+  if (!offer) return <Offer box={<p className={`${box} text-kr-charcoal/80`}>Not available for these dates. Try other dates.</p>} book={link}>{children}</Offer>;
+  const price = (
     <div className={`${box} grid gap-2`}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <p className="text-xl font-semibold text-kr-charcoal">{formatInr(perNightMinor(offer))}<span className="text-xs font-normal text-kr-charcoal/65"> / night</span></p>
         {offer.roomsLeft <= 3 ? <span className="rounded-full bg-kr-lemon px-3 py-1 text-xs font-semibold text-kr-charcoal">Only {offer.roomsLeft} left</span> : null}
       </div>
       <p className="text-xs text-kr-charcoal/70">{short(search.checkIn)} → {short(search.checkOut)} · {plural(offer.nights, "night")} · {formatInr(offer.totalMinor)} incl. GST · Room only</p>
-      <BookButton request={{ ...search, ratePlanId: offer.ratePlanId }} roomType={slug} />
     </div>
   );
+  return <Offer box={price} book={<BookButton request={{ ...search, ratePlanId: offer.ratePlanId }} roomType={slug} label="Book now" className={pill} />}>{children}</Offer>;
 }
 
 function Checking() {
   return <div className={`${box} text-kr-charcoal/60`} role="status">Checking your dates…</div>;
 }
 
-function Inner({ slug }: { slug: string }) {
+function Inner({ slug, children }: { slug: string; children: ReactNode }) {
   const search = useUrlSearch();
-  return search ? <Priced search={search} slug={slug} /> : <Nudge />;
+  return search ? <Priced search={search} slug={slug}>{children}</Priced> : <Offer box={<Nudge />} book={<BookLink slug={slug} />}>{children}</Offer>;
 }
 
-/** The live Room only price and Book button for one room card; a prompt to pick dates when the visitor has not searched yet. */
-export function RoomOffer({ slug }: { slug: string }) {
+/** The live Room only price and "Book now" for one room card; a prompt to pick dates when the visitor has not searched yet. */
+export function RoomOffer({ slug, children }: { slug: string; children: ReactNode }) {
   return (
-    <Suspense fallback={<Checking />}>
-      <Inner slug={slug} />
+    <Suspense fallback={<Offer box={<Checking />} book={<BookLink slug={slug} />}>{children}</Offer>}>
+      <Inner slug={slug}>{children}</Inner>
     </Suspense>
   );
 }
