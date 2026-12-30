@@ -25,12 +25,12 @@ export function PaymentsTable({
   );
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       <FormMessage error={result.error} message={result.message} />
       {payments.length === 0 ? (
         <p className="text-sm text-muted-foreground">{emptyText}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table
             aria-label="Payments"
             className="w-full min-w-[40rem] text-left text-sm"

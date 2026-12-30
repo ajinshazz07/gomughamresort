@@ -23,7 +23,7 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/admin/paym
   const tab = (active: boolean) => cn(buttonVariants({ variant: active ? "default" : "outline", size: "sm" }));
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <h2 className="text-lg font-semibold">Payments</h2>
       <nav aria-label="Payment lists" className="flex flex-wrap gap-2">
         <Link href="/admin/payments" aria-current={!attention ? "page" : undefined} className={tab(!attention)}>All</Link>
