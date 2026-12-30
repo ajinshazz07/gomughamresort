@@ -259,21 +259,19 @@ body:has([data-cinematic-hero]:not([style*="display: none"], [style*="display: n
   }
 }
 
-/* Wide screens show the row of section links in place of the Menu button; narrower ones keep the button, as the row does not fit. */
-@media (min-width: 80rem) {
-  [data-site-header] [data-menu-drawer] { display: none; }
-  [data-site-header] [data-desktop-nav] { display: flex; }
-}
-
 /* Section links on the home page land just below the fixed header, and scroll smoothly. */
 html { scroll-behavior: smooth; }
 /* Always reserve the scrollbar's width. Without it, a page that starts short (search results still loading) and then grows past
    the screen gets a scrollbar late, the page narrows by ~15px and the centred header jumps sideways. */
 html { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-section[id] { scroll-margin-top: 4.5rem; }
+/* The header's height at each width. */
+section[id] { scroll-margin-top: 7.2rem; }
+@media (min-width: 48rem) {
+  section[id] { scroll-margin-top: 7.45rem; }
+}
 @media (min-width: 80rem) {
-  section[id] { scroll-margin-top: 7.1rem; }
+  section[id] { scroll-margin-top: 8.7rem; }
 }
 
 /* Admin panel: a soft grey page, white cards and an indigo accent. Every admin page inherits it through the shadcn tokens. */

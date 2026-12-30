@@ -58,16 +58,6 @@ test("searching without dates stays on the home page and opens the calendar", as
   await expect(form.getByRole("button", { name: "Next month" })).toBeVisible();
 });
 
-test("the MENU panel lists the sections, the rooms and the booking pages", async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 800 });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Menu" }).click();
-  const menu = page.getByRole("dialog", { name: "Menu" });
-  for (const name of ["About", "Accommodation", "Gallery", "All rooms & rates", "My bookings & payment status"]) {
-    await expect(menu.getByRole("link", { name })).toBeVisible();
-  }
-});
-
 const names = ["Deluxe Sea View", "Garden Cottage", "Family Suite"];
 const card = (page: Page, name: string) =>
   page.locator("#accommodation article").filter({ has: page.getByRole("heading", { name }) });
@@ -157,12 +147,17 @@ test("the dates and guests survive the trip to a room page and back to accommoda
   }
 });
 
-test("wide screens show the link row instead of the Menu button, on every page", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  for (const path of ["/", "/rooms/garden-cottage"]) {
-    await page.goto(path);
-    const header = page.locator("[data-site-header]:visible");
-    await expect(header.getByRole("navigation", { name: "Main" })).toBeVisible();
-    await expect(header.getByRole("button", { name: "Menu" })).toBeHidden();
+test("every screen size has the link row and no Menu button", async ({ page }) => {
+  for (const width of [1280, 1024, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["/", "/rooms/garden-cottage"]) {
+      await page.goto(path);
+      const header = page.locator("[data-site-header]:visible");
+      await expect(header.getByRole("button", { name: "Menu" })).toHaveCount(0);
+      const row = header.getByRole("navigation", { name: "Main" });
+      await row.getByRole("link", { name: "Contact" }).scrollIntoViewIfNeeded();
+      await expect(row.getByRole("link", { name: "Contact" })).toBeInViewport({ ratio: 1 });
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }
 });

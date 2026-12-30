@@ -207,8 +207,7 @@ test("menu changes on a published page wait for Publish", async ({ page, browser
     await v.setViewportSize({ width: 1024, height: 800 });
     await v.goto("/");
     await v.waitForLoadState("networkidle");
-    await v.getByRole("banner").getByRole("button", { name: "Menu" }).click();
-    const count = await v.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: title }).count();
+    const count = await v.getByRole("banner").getByRole("navigation", { name: "Main" }).getByRole("link", { name: title }).count();
     await v.close();
     return count;
   };

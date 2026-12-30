@@ -22,7 +22,7 @@ export async function CinematicHero({ content, media, first }: SectionProps<"her
       ) : null}
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/20 to-black/65" />
 
-      <div className="flex flex-1 flex-col items-center justify-center px-4 pt-28 pb-10 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center px-4 pt-32 pb-10 text-center">
         <svg className="gm-rise mb-8 h-9 w-9 text-kr-ivory/80" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
           <circle cx="16" cy="5" r="2" />
           <path d="M16 7v12M12 11h8M8 22c2.7 0 2.7-2 5.3-2s2.7 2 5.4 2 2.7-2 5.3-2" strokeLinecap="round" />

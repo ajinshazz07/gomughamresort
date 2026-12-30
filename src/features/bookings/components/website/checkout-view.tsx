@@ -53,7 +53,7 @@ export function CheckoutView({ booking, room, quotes, defaults }: { booking: Boo
       </p>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-10">
-        <aside aria-label="Your booking" className="grid gap-5 rounded-card border bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-28 lg:order-2 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+        <aside aria-label="Your booking" className="grid gap-5 rounded-card border bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-40 lg:order-2 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto">
           <SummaryToggle total={total}>
             {photo ? (
               <div className="relative aspect-[16/10] overflow-hidden rounded-media bg-muted">

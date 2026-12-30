@@ -65,7 +65,7 @@ export default async function RoomPage({ params }: PageProps<"/rooms/[slug]">) {
             </p>
           </section>
         </div>
-        <aside className="grid content-start gap-4 lg:sticky lg:top-28">
+        <aside className="grid content-start gap-4 lg:sticky lg:top-40">
           <section className="grid gap-4 rounded-card border bg-card p-5 shadow-sm">
             <h2 className="font-semibold">Ways to stay</h2>
             {room.ratePlans.length ? (

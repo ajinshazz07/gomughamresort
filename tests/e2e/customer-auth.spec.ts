@@ -118,25 +118,16 @@ test("My bookings has the site header and footer and uses the site font", async 
   expect(await page.evaluate(() => getComputedStyle(document.querySelector("main")!).fontFamily)).toMatch(/manrope/i);
 });
 
-test("the menu shows Login when signed out and My bookings + Sign out when signed in", async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 800 });
-  const openMenu = async () => {
-    await page.waitForLoadState("networkidle");
-    await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
-    return page.getByRole("dialog", { name: "Menu" });
-  };
-
+test("the header offers Log in when signed out, and the profile with My bookings + Sign out when signed in", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  let menu = await openMenu();
-  await expect(menu.getByRole("link", { name: "Login", exact: true })).toBeVisible();
-  await expect(menu.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Log in" })).toBeVisible();
 
   await register(page, `cust+${Date.now()}-hd@example.test`);
   await expect(page).toHaveURL(/\/my-bookings$/);
-  menu = await openMenu();
-  await expect(menu.getByRole("link", { name: "My bookings", exact: true })).toBeVisible();
-  await expect(menu.getByRole("button", { name: "Sign out" })).toBeVisible();
-  await expect(menu.getByRole("link", { name: "Login", exact: true })).toHaveCount(0);
+  await page.getByRole("banner").getByRole("link", { name: /: my profile$/ }).click();
+  await expect(page.getByRole("main").getByRole("link", { name: /bookings/i })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("button", { name: "Sign out" })).toBeVisible();
 });
 
 test("the profile page is for signed-in customers and shows their details read-only", async ({ page }) => {
