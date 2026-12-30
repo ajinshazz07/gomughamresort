@@ -115,3 +115,18 @@ test("with dates chosen the priced cards keep their Book buttons lined up", asyn
   for (const b of boxes) expect(Math.abs(b.buttonY - boxes[0].buttonY)).toBeLessThan(2);
   expect(boxes[0].height).toBeLessThan(680);
 });
+
+test("on a phone, tabbing to the next card's link scrolls it into view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await card(page, names[0]).getByRole("link", { name: "Explore suite" }).focus();
+  for (const name of [names[1], names[2]]) {
+    await page.keyboard.press("Tab"); // that card's "Select dates" link
+    await expect(card(page, name).getByRole("link", { name: "Select dates to see prices" })).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Tab");
+    const link = card(page, name).getByRole("link", { name: "Explore suite" });
+    await expect(link).toBeFocused();
+    await expect(link).toBeInViewport({ ratio: 1 });
+  }
+});

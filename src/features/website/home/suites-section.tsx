@@ -1,5 +1,6 @@
 import { ArrowRightIcon } from "@/shared/ui/icons";
 import Image from "next/image";
+import { CardRow } from "@/features/website/home/card-row";
 import { SearchLink } from "@/features/website/components/search-link";
 import { roomFallbackImage } from "@/features/rooms/lib/room-visuals";
 import { RoomOffer, StaySummary } from "@/features/website/home/room-offer";
@@ -17,7 +18,7 @@ export async function SuitesSection() {
         <h2 id="accommodation-heading" className="ed-h2 mt-4 max-w-2xl">Rooms, Cottages & Suites</h2>
         <p className="mt-4 max-w-xl font-kr-label text-[15px] leading-[1.8] font-light text-kr-charcoal/80">Each room faces the sea or the garden and has its own quiet sit-out.</p>
         <StaySummary />
-        <div className="-mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-3">
+        <CardRow className="-mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-3">
           {rooms.map((r) => {
             const img = r.images[0] ?? roomFallbackImage(r.slug, r.name);
             return (
@@ -48,7 +49,7 @@ export async function SuitesSection() {
               </article>
             );
           })}
-        </div>
+        </CardRow>
       </div>
     </section>
   );
