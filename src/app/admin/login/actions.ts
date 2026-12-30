@@ -1,5 +1,6 @@
 "use server";
 
+import { signInAllowed, TOO_MANY_ATTEMPTS } from "@/features/auth/services/attempt-limit";
 import { redirect } from "next/navigation";
 import { createClient } from "@/server/supabase/server";
 import { canAccessAdminPanel } from "@/shared/lib/permissions/permissions";
@@ -14,6 +15,7 @@ export async function adminLoginAction(values: LoginInput): Promise<ActionResult
     return { ok: false, error: "Check the highlighted fields.", fieldErrors: parsed.error.flatten().fieldErrors };
   }
 
+  if (!(await signInAllowed(parsed.data.email))) return { ok: false, error: TOO_MANY_ATTEMPTS };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { ok: false, error: authErrorMessage(error.code) };

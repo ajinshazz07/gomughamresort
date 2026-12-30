@@ -2,6 +2,7 @@ import "server-only";
 import { BOOKING_STATUSES, type BookingStatus } from "@/features/bookings/lib/status";
 import { cancelReasonSchema, roomIdsSchema, staffBookingSchema, staffNoteSchema, type StaffBookingInput } from "@/features/bookings/schemas/staff-schemas";
 import { UserFacingError } from "@/shared/lib/action-error";
+import { createAdminClient } from "@/server/supabase/admin";
 import { createClient } from "@/server/supabase/server";
 import type { Db } from "@/server/supabase/request";
 import { requirePermission } from "@/features/auth/services/session";
@@ -87,7 +88,7 @@ export async function listGuestBookings(customerId: string): Promise<BookingView
 }
 
 type ExtraRow = OtaRow & {
-  customer_id: string | null; staff_note: string; cancel_reason: string | null; confirmed_at: string | null; cancelled_at: string | null;
+  customer_id: string | null; confirmed_at: string | null; cancelled_at: string | null;
   checked_in_at: string | null; checked_out_at: string | null;
   booking_rooms: { room_id: string; rooms: { room_number: string } | null }[];
 };
@@ -99,13 +100,16 @@ export async function getStaffBooking(reference: string): Promise<StaffBookingVi
   const client = await db();
   const { data, error } = await client
     .from("bookings")
-    .select(`${BOOKING_COLUMNS}, customer_id, staff_note, cancel_reason, confirmed_at, cancelled_at, checked_in_at, checked_out_at, ${OTA_COLUMNS}, booking_rooms(room_id, rooms(room_number))`)
+    .select(`${BOOKING_COLUMNS}, customer_id, confirmed_at, cancelled_at, checked_in_at, checked_out_at, ${OTA_COLUMNS}, booking_rooms(room_id, rooms(room_number))`)
     .eq("reference", ref)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
   const row = data as unknown as BookingRow & ExtraRow;
   const view = toBookingView(row);
+  // Guests can read their own booking row, so signed-in accounts have no access to these two columns.
+  const { data: internal, error: internalError } = await createAdminClient().from("bookings").select("staff_note, cancel_reason").eq("id", view.id).single();
+  if (internalError) throw internalError;
 
   const assignedRooms = row.booking_rooms
     .map((r) => ({ id: r.room_id, roomNumber: r.rooms?.room_number ?? "?" }))
@@ -134,8 +138,8 @@ export async function getStaffBooking(reference: string): Promise<StaffBookingVi
     ...view,
     ...otaFields(row),
     customerId: row.customer_id,
-    staffNote: row.staff_note,
-    cancelReason: row.cancel_reason,
+    staffNote: internal.staff_note,
+    cancelReason: internal.cancel_reason,
     confirmedAt: row.confirmed_at,
     cancelledAt: row.cancelled_at,
     checkedInAt: row.checked_in_at,

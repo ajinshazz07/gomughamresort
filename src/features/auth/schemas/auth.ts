@@ -1,10 +1,13 @@
 import { z } from "zod";
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address."));
+/** The first guesses of any attack: common words and keyboard runs, or one repeated character. */
+const EASY = /password|passw0rd|12345|qwerty|^(admin|welcome|letmein)[^a-z]*$|^(.)\2+$/i;
 const newPassword = z
   .string()
-  .min(8, "Use at least 8 characters.")
-  .max(72, "Use at most 72 characters.");
+  .min(10, "Use at least 10 characters.")
+  .max(72, "Use at most 72 characters.")
+  .refine((p) => !EASY.test(p), "That password is easy to guess. Choose another.");
 
 export const loginSchema = z.object({
   email,

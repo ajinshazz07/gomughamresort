@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
+import { contentSecurityPolicy } from "./src/server/security/csp";
 
 const supabaseUrl = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321");
 const isLocalSupabase = ["127.0.0.1", "localhost"].includes(supabaseUrl.hostname);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  poweredByHeader: false,
   partialPrefetching: true,
   images: {
     // Only CMS photos from our own Supabase media bucket.
@@ -28,6 +30,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const headers = [
+      { key: "Content-Security-Policy", value: contentSecurityPolicy({ supabaseOrigin: supabaseUrl.origin, dev: process.env.NODE_ENV !== "production" }) },
       { key: "X-Content-Type-Options", value: "nosniff" },
       // Nobody should embed the site in a frame (clickjacking).
       { key: "X-Frame-Options", value: "DENY" },

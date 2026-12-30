@@ -1,5 +1,6 @@
 "use server";
 
+import { signUpAllowed, TOO_MANY_ATTEMPTS } from "@/features/auth/services/attempt-limit";
 import { redirect } from "next/navigation";
 import { createClient } from "@/server/supabase/server";
 import { publicEnv } from "@/shared/lib/env";
@@ -13,6 +14,7 @@ export async function registerAction(values: RegisterInput): Promise<ActionResul
   }
   const { fullName, email, phone, password } = parsed.data;
 
+  if (!(await signUpAllowed())) return { ok: false, error: TOO_MANY_ATTEMPTS };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,

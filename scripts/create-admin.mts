@@ -32,7 +32,7 @@ const name = values.name?.trim();
 const role = values.role as StaffRole;
 
 if (!email || !/^\S+@\S+\.\S+$/.test(email)) fail("--email is required and must be a valid address");
-if (!password || password.length < 8 || password.length > 72) fail("--password is required (8–72 characters)");
+if (!password || password.length < 12 || password.length > 72) fail("--password is required (12–72 characters)");
 if (!name) fail("--name is required");
 if (!ROLES.includes(role)) fail(`--role must be one of: ${ROLES.join(", ")}`);
 
