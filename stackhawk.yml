@@ -1,0 +1,32 @@
+# HawkScan settings for the resort site. Run from this folder: hawk scan
+# WARNING: a scan sends attack-style requests. Do not run it while the local server uses the hosted
+# Supabase project (.env.local), and never point it at ajinsha.art without the owner's say-so.
+app:
+  applicationId: ${APP_ID:03c49702-06fe-40e8-b672-940255b190ab}
+  env: ${APP_ENV:Development}
+  host: ${APP_HOST:http://localhost:3000}
+  openApiConf:
+    filePath: stackhawk-openapi.json
+hawk:
+  spider:
+    base: true
+    maxDurationMinutes: 5
+    seedPaths:
+      - /rooms
+      - /rooms/deluxe-sea-view?checkIn=2027-02-10&checkOut=2027-02-12&adults=2&children=0&rooms=1
+      - /book/room/deluxe-sea-view?checkIn=2027-02-10&checkOut=2027-02-12&adults=2&children=0&rooms=1
+      - /login
+      - /register
+      - /forgot-password
+      - /reset-password
+      - /contact
+      - /occasions/weddings
+      - /admin/login
+      - /auth/callback?next=/account
+tags:
+  - name: _STACKHAWK_AGENT
+    value: ${HAWK_AGENT:none}
+  - name: _STACKHAWK_GIT_COMMIT_SHA
+    value: ${COMMIT_SHA:none}
+  - name: _STACKHAWK_GIT_BRANCH
+    value: ${BRANCH_NAME:none}
