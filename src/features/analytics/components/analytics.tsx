@@ -19,7 +19,17 @@ export function Analytics() {
   useEffect(() => {
     if (consent === "off") return;
     (window as unknown as Record<string, boolean>)[`ga-disable-${GA_ID}`] = consent !== "granted";
-    if (consent === "granted") return;
+    if (consent === "granted") {
+      // Google's start-up snippet, run from here: the script policy blocks inline scripts. gtag.js reads the queue when it loads.
+      const w = window as unknown as { dataLayer?: unknown[] };
+      const queue = (w.dataLayer ??= []);
+      if (queue.length) return; // already started on this page
+      // gtag.js only accepts an `arguments` object, not an array.
+      const gtag: (...args: unknown[]) => void = function () { queue.push(arguments); }; // eslint-disable-line prefer-rest-params
+      gtag("js", new Date());
+      gtag("config", GA_ID);
+      return;
+    }
     const domains = ["", `; domain=${location.hostname}`, `; domain=.${location.hostname.replace(/^www\./, "")}`];
     for (const cookie of document.cookie.split("; ")) {
       const name = cookie.split("=")[0];
@@ -28,14 +38,7 @@ export function Analytics() {
   }, [consent]);
 
   if (consent === "granted") {
-    return (
-      <>
-        <Script id="ga-init" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${GA_ID}');`}
-        </Script>
-        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
-      </>
-    );
+    return <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />;
   }
   if (consent !== "ask") return null;
   return (

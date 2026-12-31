@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const headers = [
+      // For files the proxy skips. On pages the proxy replaces it with one that carries the visit's nonce.
       { key: "Content-Security-Policy", value: contentSecurityPolicy({ supabaseOrigin: supabaseUrl.origin, dev: process.env.NODE_ENV !== "production" }) },
       { key: "X-Content-Type-Options", value: "nosniff" },
       // Nobody should embed the site in a frame (clickjacking).

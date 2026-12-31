@@ -4,9 +4,13 @@ import { contentSecurityPolicy } from "@/server/security/csp";
 const rule = (csp: string, name: string) => csp.split("; ").find((d) => d.startsWith(`${name} `))?.split(" ").slice(1) ?? [];
 
 describe("contentSecurityPolicy", () => {
-  const live = contentSecurityPolicy({ supabaseOrigin: "https://db.example", dev: false });
-  it("runs scripts only from the site, Google Analytics and Razorpay", () => {
-    expect(rule(live, "script-src")).toEqual(["'self'", "'unsafe-inline'", "https://*.googletagmanager.com", "https://*.razorpay.com"]);
+  const live = contentSecurityPolicy({ supabaseOrigin: "https://db.example", dev: false, nonce: "abc123" });
+  it("runs inline scripts only when they carry this visit's nonce", () => {
+    expect(rule(live, "script-src")).toEqual(["'self'", "'nonce-abc123'", "https://*.googletagmanager.com", "https://*.razorpay.com"]);
+  });
+  it("runs no inline script at all without a nonce (static files)", () => {
+    const files = contentSecurityPolicy({ supabaseOrigin: "https://db.example", dev: false });
+    expect(rule(files, "script-src")).toEqual(["'self'", "https://*.googletagmanager.com", "https://*.razorpay.com"]);
   });
   it("blocks plugins, framing, and forms or base addresses pointing elsewhere", () => {
     expect(rule(live, "object-src")).toEqual(["'none'"]);

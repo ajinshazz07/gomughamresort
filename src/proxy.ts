@@ -1,13 +1,30 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { publicEnv } from "@/shared/lib/env";
+import { contentSecurityPolicy } from "@/server/security/csp";
 import { isMissingPage } from "@/server/routing/missing-page";
 import { updateSession } from "@/server/supabase/proxy-session";
+
+const CSP = "Content-Security-Policy";
+
+/** Gives each request its own script nonce: Next reads it from the request header, the browser from the response's. */
+export async function proxy(request: NextRequest) {
+  const csp = contentSecurityPolicy({
+    supabaseOrigin: new URL(publicEnv().NEXT_PUBLIC_SUPABASE_URL).origin,
+    dev: process.env.NODE_ENV !== "production",
+    nonce: btoa(crypto.randomUUID()),
+  });
+  request.headers.set(CSP, csp);
+  const response = await route(request);
+  response.headers.set(CSP, csp);
+  return response;
+}
 
 /**
  * Refreshes the Supabase session and sends signed-out visitors to the right login page.
  * Only checks "is anyone signed in": role and permission checks happen in server layouts,
  * actions and route handlers, because the proxy is not a security boundary on its own.
  */
-export async function proxy(request: NextRequest) {
+async function route(request: NextRequest): Promise<NextResponse> {
   const { response, user } = await updateSession(request);
   const { pathname, search } = request.nextUrl;
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { connection } from "next/server";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,7 +18,14 @@ export const metadata: Metadata = {
   description: "Beachside stays in Kovalam, Kerala.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/*
+ * Every page is built per request: its scripts carry a one-time nonce (src/proxy.ts), which a page built in advance
+ * can't have. Data stays cached through 'use cache'.
+ */
+export const instant = false;
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  await connection();
   return (
     <html
       lang="en"
