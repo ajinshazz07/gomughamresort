@@ -37,8 +37,8 @@ function Month({ year, month, range, min, onPick }: { year: number; month: numbe
   );
 }
 
-/** Two months side by side. Past days (before `min`) are disabled. */
-export function RangeCalendar({ checkIn, checkOut, min, onChange }: { checkIn: string; checkOut: string; min: string; onChange: (r: DateRange) => void }) {
+/** Two months side by side (one with `months={1}`, for narrow panels). Past days (before `min`) are disabled. */
+export function RangeCalendar({ checkIn, checkOut, min, onChange, months = 2 }: { checkIn: string; checkOut: string; min: string; onChange: (r: DateRange) => void; months?: 1 | 2 }) {
   const start = checkIn || min || new Date().toLocaleDateString("en-CA");
   const [view, setView] = useState({ y: Number(start.slice(0, 4)), m: Number(start.slice(5, 7)) - 1 });
   const shift = (by: number) => setView(({ y, m }) => { const t = y * 12 + m + by; return { y: Math.floor(t / 12), m: t % 12 }; });
@@ -56,7 +56,7 @@ export function RangeCalendar({ checkIn, checkOut, min, onChange }: { checkIn: s
         <CaretRightIcon className="size-4" aria-hidden="true" />
       </button>
       <Month year={view.y} month={view.m} range={range} min={min} onPick={pick} />
-      <div className="hidden sm:block"><Month year={next.y} month={next.m} range={range} min={min} onPick={pick} /></div>
+      {months === 2 ? <div className="hidden sm:block"><Month year={next.y} month={next.m} range={range} min={min} onPick={pick} /></div> : null}
     </div>
   );
 }

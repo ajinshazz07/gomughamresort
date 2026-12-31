@@ -14,9 +14,7 @@ test("the home page shows the room cards, each linking to its room page and on t
     .click();
   await expect(page).toHaveURL(/\/rooms\/garden-cottage$/);
   await expect(page.getByRole("heading", { level: 1, name: "Garden Cottage" })).toBeVisible();
-  await page.locator("a:visible", { hasText: "Check dates" }).first().click();
-  await expect(page).toHaveURL(/\/book\/room\/garden-cottage$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Garden Cottage" })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Book this room" })).toBeVisible();
 });
 
 test("the hero availability bar prices the rooms for the chosen dates, ready to book", async ({ page }) => {
@@ -36,13 +34,8 @@ test("the hero availability bar prices the rooms for the chosen dates, ready to 
   const dates = "checkIn=2027-02-10&checkOut=2027-02-12&adults=2&children=0&rooms=1";
   await cottage.getByRole("link", { name: "Explore suite" }).click();
   await expect(page).toHaveURL(new RegExp(`/rooms/garden-cottage\\?${dates}$`));
-  await page.locator("a:visible", { hasText: "Check dates" }).first().click();
-  await expect(page).toHaveURL(new RegExp(`/book/room/garden-cottage\\?${dates}$`));
-  await expect(page.locator("#book-check-in:visible")).toHaveValue("2027-02-10");
+  await expect(page.getByRole("complementary", { name: "Book this room" })).toContainText("Wed 10 Feb 2027");
   await expect(page.getByRole("region", { name: "Your stay" })).toContainText("2 nights");
-  await page.getByRole("link", { name: "Back to the room" }).click();
-  await expect(page).toHaveURL(new RegExp(`/rooms/garden-cottage\\?${dates}$`));
-  await page.goBack();
   await page.goto(`/?${dates}#accommodation`);
   // booking needs an account: signed out, Book leads to log in (no room is held)
   await cottage.getByRole("button", { name: "Book now" }).click();

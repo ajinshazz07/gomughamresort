@@ -120,8 +120,5 @@ test("bad searches explain themselves and the room page links to booking", async
   await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveText("Check-out must be after check-in.");
 
   await page.goto(`/rooms/${rt.slug}`);
-  await page.locator("a:visible", { hasText: "Check dates" }).first().click();
-  await expect(page).toHaveURL(new RegExp(`/book/room/${rt.slug}$`));
-  await expect(page.getByLabel("Check-in")).toHaveValue("");
-  await expect(page.getByText("Choose your dates and press Search to see the price.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Select dates" })).toBeVisible();
 });

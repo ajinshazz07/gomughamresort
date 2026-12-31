@@ -14,8 +14,7 @@ for (const [device, viewport] of [["desktop", { width: 1280, height: 800 }], ["p
     try {
       await refreshPublicCms(); // the room list is cached; the admin screens refresh it, a direct insert does not
       await page.goto(`/rooms/${rt.slug}`);
-      await page.locator("a:visible", { hasText: "Check dates" }).first().click();
-      await expect(page).toHaveURL(new RegExp(`/book/room/${rt.slug}$`));
+      await page.goto(`/book/room/${rt.slug}`);
       await page.getByLabel("Check-in").fill(resortDate(5));
       await page.getByLabel("Check-out").fill(resortDate(7));
       await page.getByRole("button", { name: "Search" }).click();

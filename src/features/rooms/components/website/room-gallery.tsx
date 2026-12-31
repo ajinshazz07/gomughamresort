@@ -61,11 +61,14 @@ export function RoomGallery({ images, name, layout = "mosaic" }: { images: Media
       {stagger ? null : <div className="relative hidden gap-3 sm:grid sm:grid-cols-4 sm:grid-rows-2">
         <button type="button" onClick={() => setOpen(0)} aria-label={`Open photo 1 of ${count}`} className={`${thumb} col-span-2 row-span-2 aspect-[4/3] rounded-card`}>{img(images[0], "(min-width: 1024px) 40rem, 50vw", true)}</button>
         {smalls.map((m, i) => (
-          <button key={m.id} type="button" onClick={() => setOpen(i + 1)} aria-label={`Open photo ${i + 2} of ${count}`} className={`${thumb} rounded-card ${span(i)}`}>{img(m, "(min-width: 1024px) 20rem, 25vw")}</button>
+          <button key={m.id} type="button" onClick={() => setOpen(i + 1)} aria-label={`Open photo ${i + 2} of ${count}`} className={`${thumb} rounded-card ${span(i)}`}>
+            {img(m, "(min-width: 1024px) 20rem, 25vw")}
+            {i === smalls.length - 1 && count > 5 ? <span className="pointer-events-none absolute inset-0 grid place-items-center bg-kr-ink/55 text-base font-semibold text-white">+{count - 5} more</span> : null}
+          </button>
         ))}
         {count > 1 ? (
           <button type="button" onClick={() => setOpen(0)} className="absolute right-3 bottom-3 inline-flex items-center gap-2 rounded-full bg-kr-surface px-4 py-2 text-xs font-semibold text-kr-charcoal shadow">
-            <ImagesIcon className="size-4" aria-hidden="true" /> Show all {count} photos
+            <ImagesIcon className="size-4" aria-hidden="true" /> View photos
           </button>
         ) : null}
       </div>}
