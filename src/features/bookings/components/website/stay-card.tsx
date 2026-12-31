@@ -2,15 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { guestsText, rememberedStay, roomsText } from "@/features/bookings/lib/stay-card";
+import { CARD_BAND, CARD_BUTTON, cardDate, guestsText, rememberedStay, roomsText } from "@/features/bookings/lib/stay-card";
 import { GuestsPopover } from "@/features/website/home/guests-popover";
 import { RangeCalendar } from "@/features/website/home/range-calendar";
 import type { DateRange } from "@/features/website/lib/date-range-pick";
 import { withSearch } from "@/features/website/lib/search-params";
 import { useSearchStore, type Guests } from "@/features/website/lib/search.store";
 import { useUrlSearch } from "@/features/website/lib/use-url-search";
-import { stayDateLabel } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/button";
+import { CaretDownIcon } from "@/shared/ui/icons";
 
 type Props = { action: string; minDate: string; checkInTime: string; checkOutTime: string; children: ReactNode };
 
@@ -52,31 +52,37 @@ function Card({ action, minDate, checkInTime, checkOutTime, children }: Props) {
   // The price below belongs to the address; hide it while the tiles show something else.
   const priced = url !== null && url.checkIn === range.checkIn && url.checkOut === range.checkOut;
 
-  const tile = "grid content-start gap-0.5 px-3 py-3 text-left hover:bg-kr-mint/40";
-  const label = "text-xs text-muted-foreground";
-  const popover = "absolute inset-x-0 z-20 rounded-card border bg-card p-4 shadow-lg";
+  const tile = "grid min-w-0 content-start gap-0.5 rounded-[8px] px-2 py-2 text-left hover:bg-kr-sky/20";
+  const label = "flex items-center gap-1.5 text-sm whitespace-nowrap text-muted-foreground";
+  const caret = <CaretDownIcon className="size-3 text-kr-secondary" aria-hidden="true" />;
+  const value = "text-[15px] leading-snug font-semibold tracking-tight";
+  const popover = "absolute -inset-x-3 z-20 rounded-card border bg-card p-3 shadow-lg";
   const toggle = (which: "dates" | "guests") => () => setOpen(open === which ? null : which);
-  const date = (title: string, iso: string, time: string, edge = "") => (
-    <button type="button" aria-expanded={open === "dates"} onClick={toggle("dates")} className={`${tile} ${edge}`}>
-      <span className={label}>{title}</span>
-      <span className="text-sm font-semibold">{iso ? stayDateLabel(iso) : "Select date"}</span>
-      <span className={label}>{time}</span>
+  const date = (title: string, iso: string, time: string) => (
+    <button type="button" aria-expanded={open === "dates"} onClick={toggle("dates")} className={tile}>
+      <span className={label}>{title}{caret}</span>
+      <span className={value}>{iso ? cardDate(iso) : "Select date"}</span>
+      <span className="text-xs font-medium text-muted-foreground">{time}</span>
     </button>
   );
 
   return (
-    <div className="grid gap-4">
+    <div>
+      <div className="rounded-t-[12px] bg-linear-to-br from-[#fde8d3] via-[#e9e8e8] to-[#cfe5fb] px-4 pt-7 pb-5">
       <div ref={tiles} className="relative">
-        <div className="grid grid-cols-2 rounded-card border">
+        <div className="grid grid-cols-[1fr_1px_1fr] gap-x-1 gap-y-2 rounded-[10px] bg-white p-2">
           {date("Check-in", range.checkIn, checkInTime)}
-          {date("Check-out", range.checkOut, checkOutTime, "border-l")}
-          <button type="button" aria-expanded={open === "guests"} onClick={toggle("guests")} className={`${tile} border-t`}>
-            <span className={label}>Guests</span>
-            <span className="text-sm font-semibold">{guestsText(guests.adults, guests.children)}</span>
+          <span className="my-1 bg-black/10" aria-hidden="true" />
+          {date("Check-out", range.checkOut, checkOutTime)}
+          <span className="col-span-3 mx-2 h-px bg-black/10" aria-hidden="true" />
+          <button type="button" aria-expanded={open === "guests"} onClick={toggle("guests")} className={tile}>
+            <span className={label}>Guests{caret}</span>
+            <span className={value}>{guestsText(guests.adults, guests.children)}</span>
           </button>
-          <button type="button" aria-expanded={open === "guests"} onClick={toggle("guests")} className={`${tile} border-t border-l`}>
-            <span className={label}>No. of rooms</span>
-            <span className="text-sm font-semibold">{roomsText(guests.rooms)}</span>
+          <span className="my-1 bg-black/10" aria-hidden="true" />
+          <button type="button" aria-expanded={open === "guests"} onClick={toggle("guests")} className={tile}>
+            <span className={label}>No. of Rooms</span>
+            <span className={value}>{roomsText(guests.rooms)}</span>
           </button>
         </div>
         {open === "dates" ? (
@@ -90,8 +96,10 @@ function Card({ action, minDate, checkInTime, checkOutTime, children }: Props) {
           </div>
         ) : null}
       </div>
-      {pending ? <p role="status" className="text-sm text-muted-foreground">Checking your dates…</p> : priced ? children : (
-        <Button type="button" size="lg" className="h-12 w-full text-base" onClick={(e) => { e.stopPropagation(); setOpen("dates"); }}>Select dates</Button>
+      </div>
+      {pending ? <p role="status" className={`${CARD_BAND} text-sm text-muted-foreground`}>Checking your dates…</p> : priced ? children : (
+        <><p className={`${CARD_BAND} text-sm text-muted-foreground`}>Pick your dates to see the total.</p>
+        <Button type="button" size="lg" className={CARD_BUTTON} onClick={(e) => { e.stopPropagation(); setOpen("dates"); }}>Select dates</Button></>
       )}
     </div>
   );

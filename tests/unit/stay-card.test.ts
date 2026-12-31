@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guestsText, rememberedStay, roomsText } from "@/features/bookings/lib/stay-card";
+import { cardDate, guestsText, rememberedStay, roomsText } from "@/features/bookings/lib/stay-card";
 
 const guests = { adults: 3, children: 1, rooms: 2 };
 
@@ -17,9 +17,14 @@ describe("rememberedStay: dates picked earlier in the visit, for a room page who
 });
 
 describe("card labels", () => {
+  it("writes dates short, without the year", () => {
+    expect(cardDate("2026-12-29")).toBe("Tue, 29 Dec");
+    expect(cardDate("2027-02-01")).toBe("Mon, 1 Feb");
+  });
   it("names adults and children", () => {
-    expect(guestsText(2, 0)).toBe("2 Adults, 0 Children");
+    expect(guestsText(2, 0)).toBe("2 Adults, 0 Child");
     expect(guestsText(1, 1)).toBe("1 Adult, 1 Child");
+    expect(guestsText(2, 2)).toBe("2 Adults, 2 Children");
   });
   it("names rooms", () => {
     expect(roomsText(1)).toBe("1 Room");

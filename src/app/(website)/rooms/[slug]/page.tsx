@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RoomPrice, RoomPriceBar } from "@/features/bookings/components/website/room-booking";
 import { StayCard } from "@/features/bookings/components/website/stay-card";
+import { CARD_BAND } from "@/features/bookings/lib/stay-card";
 import { POLICY } from "@/features/website/home/content";
 import { todayInResort } from "@/shared/lib/date-range";
 import { ArrowLeftIcon, UsersIcon } from "@/shared/ui/icons";
@@ -127,11 +128,11 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/roo
               </ul>
             </div>
           </div>
-          <aside id="book" aria-label="Book this room" className="scroll-mt-[calc(var(--header-h)+3.5rem)] rounded-card border bg-card p-5 shadow-sm lg:sticky lg:top-[calc(var(--header-h)+4rem)]">
-            <div className="grid gap-4">
-              <h2 className="font-semibold">Book your stay</h2>
+          <aside id="book" aria-label="Book this room" className="scroll-mt-[calc(var(--header-h)+3.5rem)] lg:sticky lg:top-[calc(var(--header-h)+4rem)]">
+            <div>
+              <h2 className="sr-only">Book your stay</h2>
               <StayCard action={`/rooms/${room.slug}`} minDate={todayInResort()} checkInTime={TIME("Check-in")} checkOutTime={TIME("Check-out")}>
-                <Suspense key={JSON.stringify(values)} fallback={<p role="status" className="text-sm text-muted-foreground">Checking your dates…</p>}>
+                <Suspense key={JSON.stringify(values)} fallback={<p role="status" className={`${CARD_BAND} text-sm text-muted-foreground`}>Checking your dates…</p>}>
                   <RoomPrice slug={room.slug} values={values} />
                 </Suspense>
               </StayCard>

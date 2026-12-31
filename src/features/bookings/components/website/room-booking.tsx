@@ -3,6 +3,7 @@ import { cache } from "react";
 import { searchAvailability } from "@/features/availability/services/availability.service";
 import { TOO_MANY_SEARCHES, searchAllowed } from "@/features/availability/services/search-limit";
 import { BookButton } from "@/features/bookings/components/website/book-button";
+import { CARD_BAND, CARD_BUTTON } from "@/features/bookings/lib/stay-card";
 import { pickRoomOnlyOffer } from "@/features/bookings/lib/room-only";
 import { availabilityQuerySchema, type AvailabilityQuery } from "@/features/rooms/schemas/schemas";
 import { UserFacingError } from "@/shared/lib/action-error";
@@ -29,25 +30,29 @@ type Props = { slug: string; values: Record<"checkIn" | "checkOut" | "adults" | 
 export async function RoomPrice({ slug, values }: Props) {
   if (!values.checkIn || !values.checkOut) return null; // the card shows "Select dates"
   const query = availabilityQuerySchema.safeParse(values);
-  if (!query.success) return <p role="alert" className="text-sm text-destructive">{query.error.issues[0]?.message ?? "Check the search details."}</p>;
+  if (!query.success) return <p role="alert" className={`${CARD_BAND} text-sm text-destructive`}>{query.error.issues[0]?.message ?? "Check the search details."}</p>;
   const { offer, error } = await findOffer(slug, JSON.stringify(query.data));
-  if (error) return <p role="alert" className="text-sm text-destructive">{error}</p>;
-  if (!offer) return <p role="status" className="text-sm">Not available for these dates and guests. Try other dates.</p>;
+  if (error) return <p role="alert" className={`${CARD_BAND} text-sm text-destructive`}>{error}</p>;
+  if (!offer) return <p role="status" className={`${CARD_BAND} text-sm`}>Not available for these dates and guests. Try other dates.</p>;
+  const row = "flex justify-between gap-3";
   return (
-    <section aria-label="Your stay" className="grid gap-3">
-      <div className="grid gap-2 rounded-card bg-kr-peach/40 p-4">
-        <p className="flex items-center justify-between gap-3"><span className="text-lg font-semibold">Total</span><span className="text-2xl font-semibold">{formatInr(offer.totalMinor)}</span></p>
-        <p className="text-right text-xs text-muted-foreground">includes {formatInr(offer.taxMinor)} GST, for {plural(offer.nights, "night")}</p>
+    <section aria-label="Your stay">
+      <div className={CARD_BAND}>
+        <p className="flex items-center justify-between gap-3 text-2xl font-semibold"><span>Total</span><span>{formatInr(offer.subtotalMinor)}</span></p>
         <details className="text-sm">
-          <summary className="cursor-pointer text-kr-primary underline underline-offset-4">See details</summary>
-          <dl className="mt-2 grid gap-1">
-            <div className="flex justify-between gap-3"><dt>{stayDateLabel(query.data.checkIn)} → {stayDateLabel(query.data.checkOut)}</dt><dd>{plural(offer.nights, "night")}</dd></div>
-            <div className="flex justify-between gap-3"><dt>Room price</dt><dd>{formatInr(offer.subtotalMinor)}</dd></div>
-            <div className="flex justify-between gap-3"><dt>GST</dt><dd>{formatInr(offer.taxMinor)}</dd></div>
+          <summary className="flex cursor-pointer list-none items-baseline justify-between gap-3 [&::-webkit-details-marker]:hidden">
+            <span className="shrink-0 text-[#0b6bcb] underline underline-offset-2">See details</span>
+            <span className="text-right text-xs font-medium text-muted-foreground">+ {formatInr(offer.taxMinor)} Taxes (For {offer.nights} {offer.nights === 1 ? "Night" : "Nights"})</span>
+          </summary>
+          <dl className="mt-3 grid gap-1 border-t border-black/10 pt-3">
+            <div className={row}><dt>{stayDateLabel(query.data.checkIn)} → {stayDateLabel(query.data.checkOut)}</dt><dd>{plural(offer.nights, "night")}</dd></div>
+            <div className={row}><dt>Room price</dt><dd>{formatInr(offer.subtotalMinor)}</dd></div>
+            <div className={row}><dt>GST</dt><dd>{formatInr(offer.taxMinor)}</dd></div>
+            <div className={`${row} font-semibold`}><dt>You pay</dt><dd>{formatInr(offer.totalMinor)}</dd></div>
           </dl>
         </details>
       </div>
-      <BookButton request={{ ...query.data, ratePlanId: offer.ratePlanId }} roomType={slug} fromRoomPage label="Book now" className="h-12 w-full justify-self-stretch text-base" />
+      <BookButton request={{ ...query.data, ratePlanId: offer.ratePlanId }} roomType={slug} fromRoomPage label="Book Now" className={`${CARD_BUTTON} justify-self-stretch`} />
     </section>
   );
 }
